@@ -10,19 +10,77 @@ summary: A tiny parser-driven game engine: rooms, exits, items, locked doors and
 Game engines are a great design exercise: **data** (rooms, items) is kept apart from **logic** (commands). The engine knows nothing about any particular story, so the same code runs any map you give it.
 
 --- task
-**Part 1: `Room`**: a class (a dataclass is fine) with `name`, `description`, `exits` (dict direction → room name), `items` (list) and `locked` (dict direction → item needed). The last three default to empty.
+Build a tiny text-adventure engine: rooms connected by exits, items to pick up, and locked doors. The engine reads typed commands and **returns** the text the player would see.
 
-**Part 2: `Game(rooms, start)`** takes a dict of name → Room and the start room's name, and has `inventory` (list) and `do(command) -> str`. Commands are case-insensitive and extra spaces are ignored.
+**Part 1: `Room`**: a dataclass with these fields:
+- `name` and `description` (text)
+- `exits`: a dict from direction to the name of the room in that direction, like `{"north": "library"}`
+- `items`: a list of item names lying in the room
+- `locked`: a dict from direction to the item needed to go that way, like `{"east": "key"}`
+- `exits`, `items` and `locked` default to **empty, separate** containers for each room
+
+**Part 2: `Game(rooms, start)`**
+- `rooms` is a dict of room name → `Room`, and `start` is the name of the starting room.
+- The game keeps an `inventory` list (starting empty).
+- `do(command)` **returns** the reply text for one command. Commands ignore upper/lower case and extra spaces.
 
 | Command | Reply |
 |---|---|
-| `look` | `"<name>\n<description>\nExits: east, north"` (exits sorted) plus `"\nItems: key, lamp"` (sorted) if the room has items |
-| `go north`, `north`, `n` (also s, e, w, u, d for up/down) | the `look` text of the new room, or `"You can't go that way."` |
-| a locked exit without its item | `"The way north is locked."` |
-| `take lamp` | `"Taken: lamp."` or `"There is no lamp here."` |
-| `drop lamp` | `"Dropped: lamp."` or `"You don't have lamp."` |
+| `look` | `"<name>\n<description>\nExits: east, north"` (exit names sorted A→Z, joined by `", "`). If the room has items, add a fourth line `"\nItems: key, lamp"` (sorted). |
+| `go north`, or just `north`, or `n` | moves there and returns the `look` text of the new room. Short forms: `n` `s` `e` `w` `u` `d` for north, south, east, west, up, down. No exit that way → `"You can't go that way."` |
+| a locked direction without the needed item | `"The way north is locked."` (with the real direction) |
+| `take lamp` | moves it from the room to the inventory → `"Taken: lamp."`. Not in the room → `"There is no lamp here."` |
+| `drop lamp` | moves it from the inventory to the room → `"Dropped: lamp."`. Not carried → `"You don't have lamp."` |
 | `inventory` or `i` | `"You carry: key, lamp."` (sorted) or `"You carry nothing."` |
-| anything else | `"I don't understand 'dance'."` (lowercased, extra spaces removed) |
+| anything else | `"I don't understand 'dance wildly'."`, quoting the command lowercased with extra spaces removed |
+
+--- toolbox
+### Dataclass fields with container defaults
+
+```python
+from dataclasses import dataclass, field
+
+@dataclass
+class Room:
+    name: str
+    exits: dict = field(default_factory=dict)
+
+hall = Room("Hall")
+print(hall.exits)   # {}
+```
+
+### Splitting a command into a verb and the rest
+
+```python
+words = "  Take   Brass Lamp ".lower().split()
+verb, noun = words[0], " ".join(words[1:])
+print(verb, "|", noun)   # take | brass lamp
+```
+
+### Swapping short forms for full words
+A dict plus `.get(word, word)` replaces a word if it's in the dict, and leaves it alone otherwise.
+
+```python
+ALIASES = {"n": "north", "i": "inventory"}
+print([ALIASES.get(w, w) for w in ["n", "look"]])   # ['north', 'look']
+```
+
+### A table of actions
+Methods can be stored in a dict and called later. That replaces a long `if`/`elif` chain of commands.
+
+```python
+class Bot:
+    def hello(self, name):
+        return f"hi {name}"
+    def run(self, verb, arg):
+        actions = {"hello": self.hello}
+        return actions[verb](arg)
+
+print(Bot().run("hello", "ada"))   # hi ada
+```
+
+### A value worked out on demand: `@property`
+`@property` lets `self.here` compute "the current Room object" from the current room's name every time it's used.
 
 --- starter
 from dataclasses import dataclass, field
@@ -110,11 +168,25 @@ def test_unknown():
     expect(g.do("  Dance   wildly "), "I don't understand 'dance wildly'.")
 
 --- hints
-- `field(default_factory=list)` / `field(default_factory=dict)` for the defaults.
-- Normalize first: `words = command.lower().split()`, then `verb, noun = words[0], " ".join(words[1:])`.
-- An `ALIASES = {"n": "north", ...}` dict plus a `DIRECTIONS` set lets `n`, `north` and `go north` share one code path.
-- Keep `self.room` as the current room's name and look it up in `self.rooms` when you need it.
-- A dict dispatch table, `{"look": self._look, "take": self._take, ...}`, keeps `do()` short.
+### Part 1: Room
+- `@dataclass` above `class Room:`, with `name: str` and `description: str` first, since they have no defaults.
+- The other three: `exits: dict = field(default_factory=dict)`, `items: list = field(default_factory=list)` and `locked: dict = field(default_factory=dict)`.
+### Part 2: setup and look
+- In `__init__`, store `self.rooms`, the current room's **name** as `self.room = start`, and `self.inventory = []`.
+- A property `here` that returns `self.rooms[self.room]` saves a lot of typing.
+- `look`: build a list of lines: `[room.name, room.description, "Exits: " + ", ".join(sorted(room.exits))]`, add the Items line only `if room.items`, and `"\n".join(...)` it.
+### Part 2: understanding commands
+- Normalize first: lowercase, split, and expand short forms with an `ALIASES` dict, so `"N"`, `"north"` and `"go north"` all end up as verb `go` with noun `north`.
+- If the first word is a direction (keep a `DIRECTIONS` set) and there's nothing after it, treat it as `verb, noun = "go", direction`.
+- Use a dict of verb → method (`"look": self._look`, `"go": self._go`, …). If the verb isn't in it, return the "I don't understand" message with `" ".join(words)`.
+### Part 2: go
+- `if direction not in self.here.exits:` → `"You can't go that way."`
+- Locked check: `needed = self.here.locked.get(direction)`. If something is needed and it isn't in `self.inventory`, return the locked message.
+- Otherwise move: `self.room = self.here.exits[direction]`, and return the new room's look text.
+### Part 2: take, drop, inventory
+- `take`: if the item isn't in `self.here.items`, return the "There is no" message; otherwise `.remove()` it from the room and `.append()` it to the inventory.
+- `drop` is the mirror image.
+- `inventory`: empty → `"You carry nothing."`, otherwise `"You carry: " + ", ".join(sorted(self.inventory)) + "."`.
 
 --- solution
 from dataclasses import dataclass, field
@@ -221,23 +293,76 @@ returns: parse_line, summarize, brute_force_ips
 summary: Parse server logs, summarize them, and flag IPs with bursts of failed logins.
 
 --- task
-Log lines look like:
+Server logs are text files with one event per line, like:
 
 ```text
 2026-12-07 03:14:15 ERROR [auth] 10.0.0.5 Login failed for user=admin
 ```
 
-That's a date, a time, a level (`DEBUG`, `INFO`, `WARNING`, `ERROR` or `CRITICAL`), a `[component]`, an IPv4 address, and a message.
+Each line has a **date**, a **time**, a **level** (`DEBUG`, `INFO`, `WARNING`, `ERROR` or `CRITICAL`), a **[component]** in square brackets, an **IP address**, and a free-text **message**. Build three tools.
 
-**Part 1: `parse_line(line)`** returns a dict `{"ts": datetime, "level": str, "component": str, "ip": str, "message": str}`, or `None` for a malformed line (wrong shape, unknown level, an impossible date such as month 13, or an IP part over 255).
+**Part 1: `parse_line(line)`**
+- **Returns:** a dict `{"ts": <datetime>, "level": str, "component": str, "ip": str, "message": str}`. `ts` is a real `datetime` object, and the component is given without its brackets.
+- **Returns `None`** for a malformed line: wrong shape, a level that isn't one of the five, an impossible date like month 13, or an IP part above 255.
 
-**Part 2: `summarize(lines)`** returns:
-- `"total"`: count of well-formed lines; `"malformed"`: count of the rest (blank lines are ignored entirely)
-- `"by_level"`: a dict level → count, only levels that occur, in severity order DEBUG → CRITICAL
-- `"top_error_ips"`: up to 3 `(ip, count)` pairs for ERROR and CRITICAL lines, most first, ties by IP string
-- `"errors_per_hour"`: a dict `"YYYY-MM-DD HH"` → count of ERROR and CRITICAL lines, in time order
+**Part 2: `summarize(lines)`**: **returns** a dict with:
+- `"total"`: how many lines parsed OK, and `"malformed"`: how many didn't (blank lines don't count as either)
+- `"by_level"`: a dict level → count, only for levels that appear, ordered DEBUG, INFO, WARNING, ERROR, CRITICAL
+- `"top_error_ips"`: up to 3 `(ip, count)` pairs counting only ERROR and CRITICAL lines, most first, ties by IP text
+- `"errors_per_hour"`: a dict `"YYYY-MM-DD HH"` → number of ERROR and CRITICAL lines in that hour, in time order
 
-**Part 3: `brute_force_ips(lines, threshold=3, window_minutes=5)`** returns a sorted list of IPs with at least `threshold` messages containing `"Login failed"` within any window of `window_minutes` (inclusive). Lines may be out of order.
+**Part 3: `brute_force_ips(lines, threshold=3, window_minutes=5)`**
+- **Returns:** a sorted list of IPs that have at least `threshold` lines with `"Login failed"` in the message, all within **some** `window_minutes`-minute stretch (inclusive). The lines may be out of order.
+
+--- toolbox
+### Regex with named groups
+`(?P<name>...)` names a group, and `m["name"]` reads it back, which is clearer than counting groups.
+
+```python
+import re
+m = re.fullmatch(r"(?P<level>[A-Z]+) \[(?P<comp>[^\]]+)\]", "ERROR [auth]")
+print(m["level"], m["comp"])   # ERROR auth
+```
+
+### Text to datetime, with validation built in
+`datetime.strptime(text, format)` parses text and raises `ValueError` for impossible dates.
+
+```python
+from datetime import datetime
+print(datetime.strptime("2026-12-07 03:14:15", "%Y-%m-%d %H:%M:%S"))   # 2026-12-07 03:14:15
+try:
+    datetime.strptime("2026-13-07 03:14:15", "%Y-%m-%d %H:%M:%S")
+except ValueError:
+    print("no month 13")
+```
+
+### Counting things: `Counter`
+
+```python
+from collections import Counter
+c = Counter(["a", "b", "a"])
+print(c["a"], c["zzz"])   # 2 0   (missing keys count as 0)
+```
+
+### Hour labels: `strftime("%Y-%m-%d %H")`
+
+```python
+from datetime import datetime
+print(datetime(2026, 12, 7, 3, 14).strftime("%Y-%m-%d %H"))   # 2026-12-07 03
+```
+
+### A sliding window: `deque` and `timedelta`
+A `deque` is a list that's fast to remove from the left with `.popleft()`. Subtracting datetimes gives a `timedelta`, which you can compare with another one.
+
+```python
+from collections import deque
+from datetime import datetime, timedelta
+window = deque([datetime(2026, 1, 1, 3, 0), datetime(2026, 1, 1, 3, 4)])
+now = datetime(2026, 1, 1, 3, 9)
+while now - window[0] > timedelta(minutes=5):
+    window.popleft()
+print(len(window))   # 1   only the 3:04 entry is within 5 minutes of 3:09
+```
 
 --- starter
 import re
@@ -309,11 +434,21 @@ def test_brute_force_unordered():
     expect(brute_force_ips(list(reversed(LOG))), ["10.0.0.5"])
 
 --- hints
-- One regex with groups: `r"(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}) (\w+) \[([^\]]+)\] (\d{1,3}(?:\.\d{1,3}){3}) (.*)"`.
-- `datetime.strptime(text, "%Y-%m-%d %H:%M:%S")` raises ValueError for impossible dates. Catch it and return None.
-- `all(int(part) <= 255 for part in ip.split("."))`
-- Sort `Counter.items()` by `(-count, ip)` and slice `[:3]`.
-- Sliding window per IP: sort that IP's timestamps, then use a `deque` and pop from the left while `ts - window[0] > limit`.
+### Part 1: parse_line
+- Write one regex with named groups for the five parts: `ts` (`\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}`), `level` (`[A-Z]+`), the component inside `\[...\]`, `ip` (`\d{1,3}(?:\.\d{1,3}){3}`) and `message` (`.*`), with single spaces between them.
+- Use `fullmatch` on the stripped line. If it doesn't match, or `m["level"]` isn't in your `LEVELS` list, return `None`.
+- IP check: `any(int(part) > 255 for part in m["ip"].split("."))` means it's bad.
+- Date check: put `datetime.strptime(m["ts"], "%Y-%m-%d %H:%M:%S")` inside `try` and return `None` on `ValueError`. If everything passed, build and return the dict.
+### Part 2: summarize
+- First, a helper that parses every non-blank line and gives back two things: the list of good entries and the count of bad ones.
+- `by_level`: `levels = Counter(e["level"] for e in entries)`, then `{level: levels[level] for level in LEVELS if levels[level]}` keeps the severity order.
+- Keep just the serious entries: `serious = [e for e in entries if e["level"] in ("ERROR", "CRITICAL")]`. Count their IPs with a `Counter`, then sort the pairs with `key=lambda kv: (-kv[1], kv[0])` and take `[:3]`.
+- Hours: `Counter(e["ts"].strftime("%Y-%m-%d %H") for e in serious)`, then `dict(sorted(hours.items()))` puts them in time order.
+### Part 3: brute_force_ips
+- Group the failed-login times by IP: a `defaultdict(list)` where each IP maps to a list of `ts` values from messages containing `"Login failed"`.
+- For each IP, go through its times in `sorted()` order, adding each one to a `deque`.
+- After adding, pop from the left while the newest time minus the oldest is more than `timedelta(minutes=window_minutes)`. If `len(window) >= threshold`, flag that IP and stop checking it (`break`).
+- Return `sorted(flagged)`.
 
 --- solution
 import re
@@ -408,16 +543,61 @@ summary: A least-recently-used cache with stats, eviction callbacks and a decora
 A **least recently used (LRU)** cache keeps the most recently touched items and evicts the stalest when it's full. Python dicts remember insertion order, so "move to the end" is just `pop` then reinsert, and the oldest item is `next(iter(d))`.
 
 --- task
-**Part 1: `LRUCache(capacity, on_evict=None)`** (`ValueError` if capacity < 1)
-- `put(key, value)` inserts or updates the item and marks it most recent. When the cache is over capacity, evict the least recently used item and call `on_evict(key, value)` if given.
-- `get(key, default=None)` returns the value and marks it most recent, or returns `default`.
-- `len(cache)`, `key in cache` (doesn't change recency), and `cache.keys()` returns a list from least to most recent.
+Build a **least-recently-used (LRU) cache**: a fixed-size store that, when full, throws out whichever item was used longest ago. Build it on a plain `dict`; `functools.lru_cache` and `OrderedDict` aren't allowed (a test checks).
 
-**Part 2: stats.** `hits`, `misses` and `evictions` counters, and `hit_rate()` returns hits / (hits + misses) rounded to 3 decimals, or 0.0 before any lookups.
+**Part 1: `LRUCache(capacity, on_evict=None)`**
+- Raises `ValueError` if `capacity` is less than 1.
+- `put(key, value)` stores the value (or updates it) and marks that key as **most recently used**. If that makes the cache hold more than `capacity` items, it removes the **least** recently used one and, if an `on_evict` function was given, calls `on_evict(key, value)` for the removed item.
+- `get(key, default=None)` returns the stored value and marks the key as most recently used, or returns `default` if the key isn't there.
+- `len(cache)` gives the number of items.
+- `key in cache` says whether the key is stored, **without** marking it as used.
+- `cache.keys()` returns a list of keys from least to most recently used.
 
-**Part 3: `@lru(capacity)`** is a decorator caching a function by its positional args with an `LRUCache`, exposed as `func.cache`.
+**Part 2: stats**
+- `hits` and `misses` count successful and failed `get` calls, and `evictions` counts removals.
+- `hit_rate()` returns hits ÷ (hits + misses), rounded to 3 decimals, or `0.0` before any `get`.
 
-Don't use `functools.lru_cache` or `OrderedDict`. Build it on a plain dict.
+**Part 3: `@lru(capacity)`**: a decorator that caches a function's results by its arguments, using an `LRUCache`. The cache is available as `func.cache`, and the function keeps its original `__name__`.
+
+--- toolbox
+### Dicts remember order
+A dict keeps keys in the order they were added. To move a key to the **end** (most recent), take it out and put it back. The **first** key is the oldest.
+
+```python
+d = {"a": 1, "b": 2, "c": 3}
+d["a"] = d.pop("a")      # move "a" to the end
+print(list(d))           # ['b', 'c', 'a']
+print(next(iter(d)))     # b   the first (oldest) key
+```
+
+### `pop` with a fallback
+`d.pop(key, fallback)` removes and returns the value, or returns `fallback` if the key isn't there (no error).
+
+```python
+d = {"x": 1}
+print(d.pop("x", None), d.pop("x", None))   # 1 None
+```
+
+### "Not found" vs "found None"
+A cache might legitimately store `None`. Use a unique marker object to tell "missing" apart from "stored None".
+
+```python
+_MISSING = object()
+store = {"k": None}
+print(store.get("k", _MISSING) is _MISSING, store.get("q", _MISSING) is _MISSING)   # False True
+```
+
+### `in` on your own class: `__contains__`
+
+```python
+class Box:
+    def __init__(self):
+        self._data = {"a": 1}
+    def __contains__(self, key):
+        return key in self._data
+
+print("a" in Box())   # True
+```
 
 --- starter
 class LRUCache:
@@ -491,10 +671,20 @@ def test_no_shortcuts():
     check("lru_cache" not in source and "OrderedDict" not in source, "Build it without lru_cache/OrderedDict.")
 
 --- hints
-- `self._data = {}`. To refresh a key: `value = self._data.pop(key)`, then `self._data[key] = value`.
-- The least recent key is `next(iter(self._data))`.
-- Use a private sentinel (`_MISSING = object()`) in `get` so stored `None` values still count as hits.
-- `lru(capacity)` returns a decorator, and inside it make `cache = LRUCache(capacity)`. Wrap with `functools.wraps` and set `wrapper.cache = cache`.
+### Part 1: put
+- In `__init__`: validate `capacity`, then store it, `on_evict`, an empty dict `self._data`, and the three counters at 0.
+- `put`: remove the key first if it's already there (`self._data.pop(key, None)`), then `self._data[key] = value`. That puts it at the end, which means "most recent".
+- If `len(self._data) > self.capacity`: the oldest key is `next(iter(self._data))`. Pop it, count the eviction, and call `self.on_evict(oldest, value)` if `self.on_evict` is set.
+### Part 1: get, len, in, keys
+- `get`: `value = self._data.pop(key, _MISSING)`. If it's `_MISSING`, count a miss and return `default`.
+- Otherwise put it back at the end (`self._data[key] = value`), count a hit, and return it.
+- `__len__` → `len(self._data)`, `__contains__` → `key in self._data`, and `keys()` → `list(self._data)`.
+### Part 2: hit_rate
+- `lookups = self.hits + self.misses`. If it's 0, return `0.0`; otherwise `round(self.hits / lookups, 3)`.
+### Part 3: lru decorator
+- Three layers: `lru(capacity)` returns `decorator(func)`, which returns `wrapper(*args)`. Make `cache = LRUCache(capacity)` inside `decorator`.
+- In the wrapper: `result = cache.get(args, _MISSING)`. If it's missing, compute `func(*args)` and `cache.put(args, result)`. Return `result`.
+- Before returning the wrapper: `wrapper.cache = cache`. Put `@functools.wraps(func)` on the wrapper to keep the name.
 
 --- solution
 import functools
@@ -579,16 +769,62 @@ summary: A publish/subscribe hub with decorator registration, wildcards, one-sho
 An **event bus** decouples code: the sender announces "`user.created`" without knowing who listens. GUIs, game engines and LLM agent frameworks all use this pattern for plugins and hooks.
 
 --- task
-**Part 1: `EventBus`**
-- `on(pattern, handler)` subscribes a handler. `on(pattern)` with no handler returns a **decorator** that subscribes the decorated function and returns it unchanged.
-- `emit(event, **payload)` calls matching handlers **in subscription order** as `handler(event, **payload)` and returns the list of their return values.
-- `off(pattern, handler)` unsubscribes and returns `True`, or `False` if it wasn't subscribed.
+Build an **event bus**: a hub where code can **subscribe** handler functions to named events, and **emit** events to run those handlers. Event names are dot-separated, like `user.created`.
 
-**Part 2: patterns.** Events are dot-separated, like `user.created`. In a pattern, `*` matches exactly one segment and `**` matches any number of segments (including zero). For example, `user.*` matches `user.created` but not `user.profile.updated`, and `user.**` matches both, and also `user`.
+**Part 1: subscribing and emitting**
+- `bus.on(pattern, handler)` subscribes `handler` to events matching `pattern`.
+- `bus.on(pattern)` **without** a handler works as a **decorator**: `@bus.on("ping")` above a `def` subscribes that function, and leaves the function itself unchanged.
+- `bus.emit(event, **payload)` calls every matching handler, **in the order they subscribed**, as `handler(event, **payload)`, and **returns** a list of their return values. With no matches it returns `[]`.
+- `bus.off(pattern, handler)` unsubscribes and returns `True`, or returns `False` if that pair wasn't subscribed.
 
-**Part 3: `once(pattern, handler)`** works like `on` (decorator form too), but the handler is removed after its first call.
+**Part 2: wildcards in patterns**
+- `*` matches exactly **one** segment: `user.*` matches `user.created` but not `user.profile.updated`.
+- `**` matches **any number** of segments, including none: `user.**` matches `user`, `user.created` and `user.profile.updated`, and `**.deleted` matches `post.comment.deleted`.
 
-**Part 4: error isolation.** If a handler raises an `Exception`, `emit` keeps calling the others, leaves that handler's result out, and appends `(event, handler.__name__, exception)` to `bus.errors`.
+**Part 3: `bus.once(pattern, handler)`**: like `on` (including the decorator form), but the handler is removed after its first call.
+
+**Part 4: errors don't break the bus.** If a handler raises an exception, `emit` keeps calling the remaining handlers, leaves that handler out of the results, and appends `(event, handler_name, exception)` to a `bus.errors` list.
+
+--- toolbox
+### Optional argument: "decorator or direct call"
+If the handler is missing, `on` can return a small decorator function instead.
+
+```python
+class Registry:
+    def __init__(self):
+        self.funcs = []
+    def add(self, func=None):
+        if func is None:
+            def decorator(f):
+                self.add(f)
+                return f
+            return decorator
+        self.funcs.append(func)
+        return func
+
+reg = Registry()
+@reg.add()
+def hello(): return "hi"
+print([f() for f in reg.funcs])   # ['hi']
+```
+
+### Comparing lists piece by piece, recursively
+Matching `**` is easiest with a function that compares the first pattern part with the first event part, then calls itself on the rest.
+
+```python
+def same(a, b):
+    if not a or not b:
+        return not a and not b
+    return a[0] == b[0] and same(a[1:], b[1:])
+
+print(same(["user", "created"], ["user", "created"]))   # True
+```
+
+### Looping over a copy
+Changing a list while looping over it skips items. Loop over `list(items)`, a copy, if handlers might be removed during the loop.
+
+### Catching everything, on purpose
+`except Exception as e:` catches almost any error. It's usually too broad, but here isolating handler failures is exactly the goal. `getattr(fn, "__name__", repr(fn))` gets a function's name safely.
 
 --- starter
 class EventBus:
@@ -657,10 +893,21 @@ def test_errors_isolated():
     expect((event, name, str(exc)), ("go", "broken", "boom"))
 
 --- hints
-- Store subscriptions as a list of `[pattern, handler, once]` entries, so order is kept across patterns.
-- Match segments recursively: compare `pattern.split(".")` with `event.split(".")`. On `**`, try consuming 0, 1, 2, … event segments.
-- `on(self, pattern, handler=None)`: if `handler is None`, return `lambda fn: self.on(pattern, fn) or fn`, or write a small inner `decorator`.
-- Copy the subscription list before looping in `emit`, so handlers that unsubscribe (or `once`) don't break iteration.
+### Part 1: on / emit / off
+- Store subscriptions in **one list** of `(pattern_parts, handler, once)` tuples, so the order is kept across different patterns. `pattern.split(".")` gives the parts.
+- `on(pattern, handler=None, once=False)`: if `handler is None`, return a decorator that calls `self.on(pattern, fn, once=once)` and returns `fn`. Otherwise append the tuple and return `handler`.
+- `emit`: split the event the same way, loop over `list(self._subs)`, and for each subscription whose pattern matches, call `handler(event, **payload)` and collect the result.
+- `off`: find the first tuple with equal parts and `h is handler`, delete it, and return `True`. After the loop, return `False`.
+### Part 2: matching
+- Write `_match(pattern, event)`, where both are lists of parts. Base case: an empty pattern matches only an empty event.
+- If the first pattern part is `**`, it can swallow 0, 1, 2, … event parts: `any(_match(rest, event[i:]) for i in range(len(event) + 1))`.
+- Otherwise the event mustn't be empty, the first parts must match (`head == "*" or head == event[0]`), and the rest must match: `_match(pattern[1:], event[1:])`.
+### Part 3: once
+- `once(pattern, handler=None)` can just `return self.on(pattern, handler, once=True)`.
+- In `emit`, when a matching subscription has `once` set, remove it from `self._subs` before calling the handler.
+### Part 4: errors
+- Wrap the handler call in `try` / `except Exception as exc:`.
+- In the `except` block, append `(event, getattr(handler, "__name__", repr(handler)), exc)` to `self.errors` (an empty list made in `__init__`), and don't add to the results.
 
 --- solution
 def _match(pattern, event):
@@ -734,14 +981,65 @@ summary: Parse tabletop dice notation (3d6+2, 4d6kh3), roll with a seeded RNG an
 Pass a `random.Random(seed)` object into functions instead of using the global `random` module. The same seed gives the same rolls, so the code can be tested, and two games never interfere with each other's randomness.
 
 --- task
-Notation: `[count]d<sides>[kh<keep>][+/-modifier]`, where count defaults to 1 and spaces and case are ignored.
-`d20`, `3d6+2`, `2d8 - 1`, `4d6kh3` (roll 4, keep the highest 3).
+Tabletop games write dice rolls like `3d6+2`: roll three six-sided dice and add 2. Build a dice roller that understands this notation.
 
-**Part 1: `parse(notation)`** returns `(count, sides, keep, modifier)`, with `keep` equal to count when there's no `kh`. Raise `ValueError` for bad notation, count outside 1–100, sides outside 2–1000, or keep outside 1–count.
+**The notation:** `[count]d<sides>[kh<keep>][+ or -modifier]`
+- `count` is optional and defaults to 1. `sides` is required.
+- `kh3` means "keep the highest 3 dice".
+- Spaces and upper/lower case don't matter.
+- Examples: `d20`, `3d6+2`, `2D8 - 1`, `4d6kh3`, `4d6kh3+1`
 
-**Part 2: `roll(notation, rng)`** returns a `Roll` dataclass with fields `notation` (as given), `rolls` (all dice in roll order), `kept` (kept dice, sorted high to low) and `total` (sum of kept + modifier). Roll each die with exactly one `rng.randint(1, sides)` call, in order.
+**Part 1: `parse(notation)`**
+- **Returns:** a tuple `(count, sides, keep, modifier)`. Without `kh`, `keep` equals `count`; without a modifier, it's 0.
+- **Raises `ValueError`** for text that isn't dice notation, a count outside 1–100, sides outside 2–1000, or keep outside 1–count.
+- `parse("4d6kh3+1")` returns `(4, 6, 3, 1)`, and `parse("d20")` returns `(1, 20, 1, 0)`.
 
-**Part 3: `stats(notation)`** returns `{"min": .., "max": .., "mean": ..}` computed **exactly** with no rolling, and `mean` rounded to 3 decimals. With `kh`, compute the mean by enumerating every outcome (`itertools.product`). Only do this when `sides ** count <= 100_000`; otherwise raise `ValueError("too many outcomes")`.
+**Part 2: `roll(notation, rng)`**
+- `rng` is a `random.Random` object. Roll each die by calling `rng.randint(1, sides)` once per die, in order.
+- **Returns** a `Roll` dataclass with the fields:
+  - `notation` (the text exactly as given)
+  - `rolls` (every die, in the order rolled)
+  - `kept` (the kept dice, highest first)
+  - `total` (sum of kept dice + modifier)
+
+**Part 3: `stats(notation)`**
+- **Returns:** `{"min": ..., "max": ..., "mean": ...}` for that roll, worked out **exactly** without rolling, with `mean` rounded to 3 decimals.
+- Without `kh`, the average of one die is (sides + 1) ÷ 2. With `kh`, go through **every possible combination** of dice and average the kept totals. Only do that when `sides ** count` is 100,000 or less; otherwise raise `ValueError("too many outcomes")`.
+- `stats("3d6+2")` returns `{"min": 5, "max": 20, "mean": 12.5}`, and `stats("4d6kh3")` returns `{"min": 3, "max": 18, "mean": 12.245}`.
+
+--- toolbox
+### Optional regex groups
+`?` after a group makes it optional. A group that didn't match gives `None` (or `""` for an empty `\d*`), so `or` supplies a default. `m[1]` is short for `m.group(1)`.
+
+```python
+import re
+m = re.fullmatch(r"(\d*)d(\d+)([+-]\d+)?", "d20")
+print(repr(m[1]), m[2], m[3])          # '' 20 None
+print(int(m[1] or 1), int(m[3] or 0))  # 1 0
+```
+
+### Repeatable randomness: `random.Random(seed)`
+A `Random` object with a fixed seed produces the same sequence every time, which is what lets tests check rolls.
+
+```python
+import random
+a, b = random.Random(42), random.Random(42)
+print([a.randint(1, 6) for _ in range(3)] == [b.randint(1, 6) for _ in range(3)])   # True
+```
+
+### The highest few
+
+```python
+print(sorted([3, 6, 1, 5], reverse=True)[:3])   # [6, 5, 3]
+```
+
+### Every combination: `itertools.product`
+`product(range(1, 7), repeat=2)` gives every possible pair of two six-sided dice: (1, 1), (1, 2), … (6, 6).
+
+```python
+from itertools import product
+print(len(list(product(range(1, 7), repeat=2))))   # 36
+```
 
 --- starter
 import itertools
@@ -820,10 +1118,19 @@ def test_stats_limit():
     expect_raises(ValueError, stats, "10d20kh5")
 
 --- hints
-- Remove spaces, lowercase, then `re.fullmatch(r"(\d*)d(\d+)(?:kh(\d+))?([+-]\d+)?", text)`.
-- `int(count or 1)` handles the missing count, and `int(mod or 0)` turns `"-1"` into -1.
-- `@dataclass class Roll: notation: str; rolls: list; kept: list; total: int`
-- Plain mean: `count * (sides + 1) / 2 + modifier`. With kh, average `sum(sorted(combo)[-keep:])` over `itertools.product(range(1, sides + 1), repeat=count)`.
+### Part 1: parse
+- Clean the text first: `notation.replace(" ", "").lower()`.
+- One pattern with four groups: `(\d*)d(\d+)(?:kh(\d+))?([+-]\d+)?`. Use `fullmatch` so extra junk fails, and raise `ValueError` if there's no match.
+- Pull out the numbers with defaults: `count = int(m[1] or 1)`, `sides = int(m[2])`, `keep = int(m[3]) if m[3] else count`, `modifier = int(m[4] or 0)`.
+- Then check the three ranges with `if not 1 <= count <= 100: raise ValueError(...)` and so on, and return the tuple.
+### Part 2: roll
+- `@dataclass class Roll:` with `notation: str`, `rolls: list`, `kept: list` and `total: int`.
+- `count, sides, keep, modifier = parse(notation)`, then `rolls = [rng.randint(1, sides) for _ in range(count)]`.
+- `kept = sorted(rolls, reverse=True)[:keep]`, and the total is `sum(kept) + modifier`.
+### Part 3: stats
+- The smallest total keeps `keep` ones, and the largest keeps `keep` maximum faces: `min = keep + modifier`, `max = keep * sides + modifier`.
+- No `kh` (`keep == count`): `mean = count * (sides + 1) / 2 + modifier`.
+- With `kh`: check the size limit first. Then for every `combo` in `product(range(1, sides + 1), repeat=count)`, the kept total is `sum(sorted(combo)[-keep:])`. Average those totals and add the modifier.
 
 --- solution
 import itertools
@@ -918,15 +1225,73 @@ atom   := NUMBER | '(' expr ')'
 This is **recursive descent**: the call stack itself handles the nesting.
 
 --- task
-**Part 1: `CalcError(ValueError)`** carries a `.pos` attribute (0-based index into the original text, or the text length for "unexpected end").
+Build a calculator that understands text like `"2 * (3 + 4) ^ 2"`, **without** using `eval()`. Read the lesson above first: it explains the plan.
 
-**Part 2: `tokenize(text)`** returns a list of `(kind, value, pos)` tuples, with kind `"num"` (value is an int, or a float if it has a `.`) or `"op"` (one of `+ - * / % ^ ( )`). Spaces are skipped. Any other character raises `CalcError` at its position. A malformed number like `1.2.3` is an error at its start.
+**Part 1: `CalcError`**: an error class that is a kind of `ValueError` and has a `.pos` attribute: the position (counting from 0) in the original text where the problem is.
 
-**Part 3: `evaluate(text)`** follows the grammar above:
-- `/` is true division and `%` is modulo. Integer results stay ints, e.g. `2+3` → `5`.
-- `-2^2` is `-4` (power binds tighter than unary minus), and `2^-1` is `0.5`.
-- Errors raise `CalcError` with a sensible `pos`: unexpected token, missing `)`, empty input, trailing tokens, and division by zero (at the operator's position).
-- Never use `eval()`.
+**Part 2: `tokenize(text)`**
+- **Returns:** a list of tokens, each a tuple `(kind, value, pos)`:
+  - numbers: `("num", 12, 0)`, where the value is an `int`, or a `float` if the number contains a `.`
+  - operators and brackets `+ - * / % ^ ( )`: `("op", "+", 3)`
+- Spaces are skipped. Any other character raises `CalcError` at that character's position. A badly written number like `1.2.3` raises `CalcError` at the number's first character.
+- `tokenize("12 + 3.5*")` returns `[("num", 12, 0), ("op", "+", 3), ("num", 3.5, 5), ("op", "*", 8)]`.
+
+**Part 3: `evaluate(text)`**: **returns** the result, following normal maths rules:
+- `*`, `/` and `%` happen before `+` and `-`. Brackets go first.
+- `^` is "to the power of", it binds tighter than everything else, and it groups from the **right**: `2 ^ 3 ^ 2` is `2 ^ 9` = `512`.
+- A leading `-` is negation, and it binds looser than `^`: `-2 ^ 2` is `-4`, `2 ^ -1` is `0.5`, `--3` is `3`.
+- `/` is true division (`10 / 4` is `2.5`). Results that are whole stay ints: `2 + 3` is `5`.
+- **Errors** raise `CalcError` with a sensible `pos`:
+  - a missing `)`: `"(1 + 2"` → pos 6, the end of the text
+  - an unexpected token: `"1 + * 2"` → pos 4
+  - leftover tokens: `"1 2"` → pos 2
+  - empty input → pos 0
+  - division by zero: `"4 / (2 - 2)"` → pos 2, the position of the `/`
+
+--- toolbox
+### An error that carries extra data
+Give your error class its own `__init__`, pass the message up with `super().__init__(...)`, and store the extra data on `self`.
+
+```python
+class PosError(ValueError):
+    def __init__(self, message, pos):
+        super().__init__(f"{message} at position {pos}")
+        self.pos = pos
+
+try:
+    raise PosError("bad", 4)
+except ValueError as e:
+    print(e, "|", e.pos)   # bad at position 4 | 4
+```
+
+### Walking through text with an index
+
+```python
+text, i, digits = "ab12", 0, ""
+while i < len(text):
+    if text[i].isdigit():
+        digits += text[i]
+    i += 1
+print(digits)   # 12
+```
+
+### `peek` and `take`: reading tokens one at a time
+A parser keeps a position in the token list. `peek()` looks at the next token without using it up, and `take()` returns it and moves on.
+
+```python
+class Reader:
+    def __init__(self, items):
+        self.items, self.i = items, 0
+    def peek(self):
+        return self.items[self.i] if self.i < len(self.items) else None
+    def take(self):
+        item = self.peek()
+        self.i += 1
+        return item
+
+r = Reader(["2", "+", "3"])
+print(r.peek(), r.take(), r.take(), r.peek())   # 2 2 + 3
+```
 
 --- starter
 class CalcError(ValueError):
@@ -989,10 +1354,24 @@ def test_no_eval():
     check(not calls("eval") and not calls("exec"), "Write the parser yourself, without eval/exec.")
 
 --- hints
-- Tokenizer: walk an index `i`. On a digit or `.`, take the longest run of `[0-9.]`, and if it has more than one `.`, raise at the run's start.
-- Parser: keep `self.tokens` and `self.i` in a small class with `peek()` and `take()` helpers. Each grammar rule becomes a method.
-- `power` parses an `atom`, and if the next token is `^`, multiplies by `self.unary()`. Calling `unary` (not `power`) makes `2^-1` work and gives right-associativity.
-- "Unexpected end": when tokens run out, raise with `pos=len(text)`.
+### Part 1: CalcError
+- Copy the `PosError` pattern from the Toolbox: `class CalcError(ValueError):` with an `__init__(self, message, pos)` that calls `super().__init__(...)` and sets `self.pos = pos`.
+### Part 2: tokenize
+- Loop with `while i < len(text):`. Skip spaces (`ch.isspace()`), and turn any character in `"+-*/%^()"` into an `("op", ch, i)` token, moving `i` on by 1.
+- On a digit or `.`: remember `start = i`, then move `i` forward while the characters are digits or dots. `raw = text[start:i]` is the number text.
+- If `raw` has more than one `.`, raise `CalcError(..., start)`. Otherwise append `("num", float(raw) if "." in raw else int(raw), start)`.
+- Any other character: `raise CalcError(f"unexpected character {ch!r}", i)`.
+### Part 3: the parser's shape
+- Make a small class holding the tokens and an index, with `peek()` and `take()` like the Toolbox. `take()` should raise `CalcError("unexpected end", len(text))` when there's nothing left.
+- Write **one method per rule** from the lesson's grammar: `expr`, `term`, `unary`, `power` and `atom`. Each calls the next-tighter one.
+- `expr`: `value = self.term()`, then `while` the next token is `+` or `-`, take it, get `right = self.term()`, and combine. `term` is the same with `* / %` and `self.unary()`.
+### Part 3: unary, power, atom
+- `unary`: if the next token is `-`, take it and `return -self.unary()`. Otherwise `return self.power()`.
+- `power`: `base = self.atom()`. If the next token is `^`, take it and `return base ** self.unary()`. Calling `unary` (not `power`) is what makes `2 ^ -1` work and groups `^` from the right.
+- `atom`: take a token. A number → return its value. A `(` → `inner = self.expr()`, then require a `)` (raise at its position, or at the end of the text if missing) and return `inner`. Anything else → `CalcError(f"unexpected {value!r}", pos)`.
+### Part 3: evaluate and the edge cases
+- `evaluate`: build the parser, `value = parser.expr()`, then if any token is left over, raise at its position. Return `value`.
+- Division by zero: in `term`, when the operator is `/` or `%` and `right == 0`, raise `CalcError("division by zero", pos)` using the operator's own position.
 
 --- solution
 OPS = set("+-*/%^()")
@@ -1127,19 +1506,77 @@ LLM APIs let a model "call tools": you describe functions with a JSON schema, th
 `inspect.signature(fn)` lists parameters with their defaults and annotations, and `inspect.getdoc(fn)` gives the cleaned docstring.
 
 --- task
-**Part 1: `ToolRegistry.tool`** is a decorator (used as `@registry.tool`) that registers a function under its `__name__` and returns it unchanged. Registering the same name twice raises `ValueError`.
+LLM APIs let a model "call tools": you describe your functions to the model, it replies with a tool name and some JSON arguments, and your code runs the matching function. Build the **router** in the middle: it registers Python functions as tools, describes them, and safely runs the model's tool calls. Model output can be wrong, so the router must **never crash**.
 
-**Part 2: `schema()`** returns a list (in registration order) of:
+**Part 1: `@registry.tool`**: a decorator method on `ToolRegistry`. It registers the decorated function under its own name (`fn.__name__`) and returns the function unchanged. Registering the same name twice raises `ValueError`.
+
+**Part 2: `schema()`**: **returns** a list of tool descriptions, in the order the tools were registered:
+
 ```text
-{"name": ..., "description": <first line of docstring, or "">,
- "parameters": {"type": "object", "properties": {...}, "required": [...]}}
+{"name": "weather",
+ "description": "Get the forecast for a city.",            <- first line of the docstring, or "" if none
+ "parameters": {"type": "object",
+                "properties": {"city": {"type": "string"}, "days": {"type": "integer"}},
+                "required": ["city"]}}                     <- parameters without a default, in order
 ```
-Map annotations to JSON types: `str`→`"string"`, `int`→`"integer"`, `float`→`"number"`, `bool`→`"boolean"`, `list`→`"array"`, `dict`→`"object"`. A parameter without an annotation, or with any other annotation, raises `TypeError` at registration. Parameters without defaults are `"required"`, in signature order.
 
-**Part 3: `call(tool_call)`** accepts a dict or a JSON string `{"name": ..., "arguments": {...}}`, where `arguments` may itself be a JSON string. It **never raises**. It returns `{"ok": True, "result": value}` or `{"ok": False, "error": message}`, with errors starting:
-- `"invalid JSON"`, `"unknown tool 'x'"`, `"missing argument 'a'"`, `"unexpected argument 'b'"`
-- `"argument 'a' should be integer"` for a type mismatch: `bool` isn't an integer or number, and an `int` *is* accepted for `"number"`
-- `"ValueError: ..."` when the tool itself raises (exception type and message)
+- Python types map to schema types: `str`→`"string"`, `int`→`"integer"`, `float`→`"number"`, `bool`→`"boolean"`, `list`→`"array"`, `dict`→`"object"`.
+- A parameter with **no** type annotation, or any other type, raises `TypeError` **at registration**.
+
+**Part 3: `call(tool_call)`**
+- **Takes:** a dict like `{"name": "weather", "arguments": {"city": "Reno"}}`, **or** the same thing as a JSON string. The `"arguments"` part may itself be a JSON string.
+- **Never raises.** It **returns** `{"ok": True, "result": <what the tool returned>}` on success, or `{"ok": False, "error": "<message>"}`, with the message starting:
+  - `"invalid JSON"`: text that can't be parsed
+  - `"unknown tool 'launch'"`
+  - `"missing argument 'city'"` or `"unexpected argument 'zip'"`
+  - `"argument 'days' should be integer"`: wrong type. `true`/`false` are **not** integers or numbers, but an integer **is** accepted where a number is expected.
+  - `"ValueError: max 7 days"`: the tool itself raised, giving its error type and message
+
+--- toolbox
+### Looking at a function's parameters: `inspect.signature`
+
+```python
+import inspect
+
+def weather(city: str, days: int = 1):
+    """Get the forecast.
+
+    More detail here."""
+
+for name, p in inspect.signature(weather).parameters.items():
+    has_default = p.default is not inspect.Parameter.empty
+    print(name, p.annotation.__name__, has_default)   # city str False / days int True
+print(inspect.getdoc(weather).splitlines()[0])          # Get the forecast.
+```
+
+### Calling with a dict of arguments: `**`
+
+```python
+def greet(name, punct="!"):
+    return f"hi {name}{punct}"
+args = {"name": "Ada", "punct": "?"}
+print(greet(**args))   # hi Ada?
+```
+
+### String or already-parsed?
+
+```python
+import json
+for raw in ['{"a": 1}', {"a": 1}]:
+    data = json.loads(raw) if isinstance(raw, str) else raw
+    print(data)   # {'a': 1} both times
+```
+
+### One check function per type
+A dict from type name to a small checking function keeps the type rules in one place. Remember that `bool` counts as an `int` in Python.
+
+```python
+CHECKS = {"integer": lambda v: isinstance(v, int) and not isinstance(v, bool)}
+print(CHECKS["integer"](3), CHECKS["integer"](True))   # True False
+```
+
+### An internal error type for "bad request"
+Raising a private exception from helper functions, and catching it in exactly one place, keeps the error handling tidy.
 
 --- starter
 import inspect
@@ -1260,10 +1697,21 @@ def test_call_tool_error():
     _err(make().call({"name": "weather", "arguments": {"city": "x", "days": 9}}), "ValueError: max 7 days")
 
 --- hints
-- `inspect.signature(fn).parameters.items()` gives `(name, Parameter)` pairs. Use `p.annotation` and `p.default is inspect.Parameter.empty`.
-- A `TYPES = {str: "string", int: "integer", ...}` dict maps annotations to schema types.
-- Type check with a `CHECKS` dict of `json_type → predicate`, e.g. `"integer": lambda v: isinstance(v, int) and not isinstance(v, bool)`.
-- Wrap the whole body of `call` in small helper functions that `raise _CallError(msg)`, and catch that once to build the error envelope.
+### Part 1: tool
+- Store tools in a dict, `self._tools = {}`, made in `__init__`. In `tool(self, fn)`: get `name = fn.__name__`, and `raise ValueError(...)` if it's already registered.
+- Build the schema now, at registration (see Part 2), store `self._tools[name] = (fn, schema)`, and `return fn`.
+### Part 2: schema
+- Map the types with a dict: `TYPES = {str: "string", int: "integer", float: "number", bool: "boolean", list: "array", dict: "object"}`.
+- Loop over `inspect.signature(fn).parameters.items()`. If `p.annotation not in TYPES`, raise `TypeError`. Otherwise `properties[name] = {"type": TYPES[p.annotation]}`, and add the name to `required` when `p.default is inspect.Parameter.empty`.
+- Description: `doc = inspect.getdoc(fn) or ""`, and use `doc.splitlines()[0] if doc else ""`. `schema()` then just returns the stored schemas: `[spec for _, spec in self._tools.values()]`.
+### Part 3: validating the call
+- Do all the checking in a helper (say `_prepare`) that raises a private `_CallError(message)` for any bad request, and returns `(fn, args)` when everything's fine.
+- Decode in steps: if the call is a string, `json.loads` it (catch `json.JSONDecodeError` → `_CallError("invalid JSON: ...")`). Do the same for `"arguments"` if that's a string.
+- Then check in the order of the task's list: the name is known; every required parameter is present; every given argument is a known parameter; each value passes `CHECKS[expected_type](value)`.
+### Part 3: running it safely
+- In `call`: `try: fn, args = self._prepare(tool_call)` / `except _CallError as e: return {"ok": False, "error": str(e)}`.
+- Then a second `try` around `fn(**args)`. On success return `{"ok": True, "result": ...}`.
+- `except Exception as e:` → `{"ok": False, "error": f"{type(e).__name__}: {e}"}`. That's how a tool's own failure goes back to the model instead of crashing your agent.
 
 --- solution
 import inspect

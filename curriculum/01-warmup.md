@@ -1093,7 +1093,7 @@ greet("Ada", greeting="Hi")       # keyword argument
 greet("Ada", shout=True)          # after *, shout must be passed by keyword
 ```
 
-## *args and **kwargs collect extras
+## `*args` and `**kwargs` collect extras
 
 ```python
 def total(*nums):            # nums is a tuple
