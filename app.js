@@ -863,7 +863,9 @@ function paintQuiz() {
     c.quiz.map((q, i) => `<div class="q" data-q="${i}"><div class="qn">Question ${i + 1}</div><div class="lesson">${q.q}</div>
       <div class="opts">${q.options.map((o, j) => `<button class="opt ${solved.has(i) && j === q.answer ? "right" : ""}" type="button" data-o="${j}" ${solved.has(i) ? "disabled" : ""}>${o}</button>`).join("")}</div>
       <div class="why" ${solved.has(i) ? "" : "hidden"}>${q.why}</div></div>`).join("") +
-    (p.done ? `<div class="won"><h2>Read and understood</h2><p style="margin:0">${(() => { const n = firstOpen(); return n ? `Next up: <a href="#c/${n.id}">${esc(n.title)}</a>` : "That's the whole path!"; })()}</p></div>` : "");
+    (p.done ? `<div class="won"><h2>Read and understood</h2>${(() => { const n = firstOpen(); return n
+      ? `<p class="muted" style="margin:0 0 12px">Next up: ${esc(n.title)} · ${{ read: "Read", practice: "Practice", build: "Build" }[n.kind]}, level ${n.level}</p><div class="row"><a class="btn" href="#c/${n.id}">Continue →</a><a class="btn ghost" href="#today">Back to Today</a></div>`
+      : `<p style="margin:0 0 12px">That's the whole path!</p><div class="row"><a class="btn" href="#today">Back to Today</a></div>`; })()}</div>` : "");
   enhanceCode(host);
   $$(".q", host).forEach((qEl) => { gloss($(".lesson", qEl)); gloss($(".why", qEl)); });
   $$(".q", host).forEach((qEl) => {
