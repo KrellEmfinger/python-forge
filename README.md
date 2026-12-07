@@ -9,6 +9,7 @@ Each day Python Forge gives you one challenge from a 47-step path. Early on it's
 - **Free code review** three ways: a built-in offline reviewer, a one-click *Copy for Claude review* prompt you paste into your Claude chat (no API key needed), and optional review by a local model (Ollama or LM Studio).
 - **Daily streaks, repeats and progress**: a 12-week activity grid, per-skill progress, and first-try-vs-latest timing.
 - **Reminders**: a daily calendar event (`.ics`), plus in-app banners, notifications and an app-icon badge.
+- **7 themes** (Settings → Look): Daylight, Paper, Midnight (neutral greys), Crimson (black and red), Violet, Forest and High contrast (burnt orange on black), each with matching code colors. Or choose *Match my device* to follow your system's light/dark setting.
 - Installable on **Windows, Mac, Linux, iPhone, iPad and Android**. Works offline after the first visit.
 
 ## Skill levels

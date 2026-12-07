@@ -4,7 +4,7 @@
 (() => {
 "use strict";
 
-const APP_VERSION = "1.0.0";
+const APP_VERSION = "1.1.0";
 const REPO = "https://github.com/KrellEmfinger/python-forge";
 const STORE = "python-forge.v1";
 const REPEAT_DAYS = [3, 7, 21, 60, 120];
@@ -17,6 +17,17 @@ const LEVELS = [
   ["Engineer", "A small system from a spec: structure, error handling and parts working together, your call."],
 ];
 
+// [id, name, note, page bg, hero bg, hero text, accent, spark, code bg, text, keyword, string]
+const THEMES = [
+  ["auto", "Match my device", "Daylight or Midnight", "", "", "", "", "", "", "", "", ""],
+  ["light", "Daylight", "Light · Python blue", "#ffffff", "#2b66a6", "#ffffff", "#2b66a6", "#ffd43b", "#f7f9fc", "#132033", "#8a2fa8", "#1f7a3d"],
+  ["paper", "Paper", "Light · warm", "#fbf7ef", "#1f6f78", "#ffffff", "#1f6f78", "#e0a800", "#f6f0e4", "#2b2620", "#8b3fa0", "#3c7a2e"],
+  ["dark", "Midnight", "Dark · neutral greys", "#202020", "#2e2e2e", "#e6e6e6", "#6aa8ec", "#ffd43b", "#3c3c3c", "#dcdcdc", "#c792ea", "#c3e88d"],
+  ["crimson", "Crimson", "Dark · black and red", "#0b0b0b", "#c8202f", "#ffffff", "#e5484d", "#f5c542", "#121212", "#ececec", "#ff6b6b", "#e6c88f"],
+  ["violet", "Violet", "Dark · deep purple", "#14101f", "#7c5cdb", "#ffffff", "#a78bfa", "#ffd43b", "#100c19", "#ece8f7", "#f0abfc", "#a7f3d0"],
+  ["forest", "Forest", "Dark · pine and moss", "#08110b", "#1f5a36", "#e3f1e6", "#2f8a52", "#d9b54a", "#060d08", "#d5e6da", "#b79be0", "#8fd18a"],
+  ["contrast", "High contrast", "Dark · burnt orange", "#000000", "#cc5500", "#000000", "#e0661a", "#ff8c3a", "#000000", "#ffffff", "#ff9df5", "#7dff9d"],
+];
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
@@ -808,7 +819,7 @@ function viewProgress() {
 function viewSettings() {
   const s = S.settings, perm = "Notification" in window ? Notification.permission : "unsupported";
   return `<section class="band"><h1>Settings</h1><div class="settings">
-    <div class="card"><h2>Look</h2><div class="grid2"><label class="field">Theme<select id="theme"><option value="auto">Match my device</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+    <div class="card"><h2>Look</h2><div class="themes" role="radiogroup" aria-label="Theme">${THEMES.map(themeCard).join("")}</div><div class="grid2">
       <label class="field">Editor text size<select id="fs">${[13, 14, 15, 16, 17, 18, 20].map((n) => `<option ${n === s.fontSize ? "selected" : ""}>${n}</option>`).join("")}</select></label></div>
       <label class="field">Pause the timer after this many idle minutes<select id="idle">${[0, 5, 10, 15, 30].map((n) => `<option value="${n}" ${n === s.idleMin ? "selected" : ""}>${n ? n + " minutes" : "Never"}</option>`).join("")}</select></label></div>
     <div class="card"><h2>Daily reminder</h2>
@@ -831,10 +842,19 @@ function viewSettings() {
     <div class="card"><h2>About</h2><p class="small" style="margin:0">Python Forge ${APP_VERSION} · ${C.challenges.length} challenges · Python engine: ${Py.version ? "Pyodide " + esc(Py.version) : "not loaded yet"} · <a href="${REPO}" target="_blank" rel="noopener">Source on GitHub</a></p></div>
   </div></section>`;
 }
+function themeCard([id, name, note, bg, hero, heroInk, accent, spark, code, ink, kw, str]) {
+  const on = S.settings.theme === id;
+  const pv = id === "auto"
+    ? `<div class="pv" style="background:linear-gradient(135deg,#ffffff 50%,#202020 50%)"><div class="hb" style="background:#2b66a6"><i style="background:#ffd43b"></i></div><div class="cl" style="background:#3c3c3c;color:#dcdcdc;margin-left:40%"><span style="color:#c792ea">def</span> f():</div></div>`
+    : `<div class="pv" style="background:${bg}"><div class="hb" style="background:${hero}"><i style="background:${heroInk};opacity:.85;width:40px"></i><i style="background:${spark}"></i></div><div class="cl" style="background:${code};color:${ink};outline:1px solid ${accent}33"><span style="color:${kw}">def</span> f(): <span style="color:${kw}">return</span> <span style="color:${str}">"hi"</span></div></div>`;
+  return `<button type="button" class="theme" role="radio" aria-checked="${on}" data-theme-id="${id}">${pv}<span class="nm">${esc(name)}<small>${esc(note)}</small></span></button>`;
+}
 function bindSettings() {
   const s = S.settings;
-  $("#theme").value = s.theme;
-  $("#theme").onchange = (e) => { s.theme = e.target.value; applyTheme(); save(); };
+  $$(".theme").forEach((b) => b.addEventListener("click", () => {
+    s.theme = b.dataset.themeId; applyTheme(); save();
+    $$(".theme").forEach((x) => x.setAttribute("aria-checked", x === b));
+  }));
   $("#fs").onchange = (e) => { s.fontSize = +e.target.value; save(); };
   $("#idle").onchange = (e) => { s.idleMin = +e.target.value; save(); };
   $("#remOn").onchange = (e) => { s.reminder.on = e.target.checked; save(); checkReminder(); };
@@ -918,8 +938,12 @@ function setBadge() {
 
 /* ---------------------------------------------------------------- router */
 function applyTheme() {
-  const t = S.settings.theme;
+  let t = S.settings.theme;
+  if (!THEMES.some((x) => x[0] === t)) t = S.settings.theme = "auto";
   if (t === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.dataset.theme = t;
+  const auto = matchMedia("(prefers-color-scheme: dark)").matches ? "#202020" : "#ffffff";
+  const meta = $('meta[name="theme-color"]');
+  if (meta) meta.content = t === "auto" ? auto : THEMES.find((x) => x[0] === t)[3];
 }
 function render() {
   const h = decodeURIComponent(location.hash.slice(1)) || "today";

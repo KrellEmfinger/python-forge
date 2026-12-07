@@ -28,50 +28,200 @@
   --spark-ink: #3a2c00;
   --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --radius: 12px;
+  --gutter-bg: var(--code-bg);
+  --hero-bg: var(--blue);
+  --hero-ink: var(--blue-ink);
+  --hero-btn: var(--spark);
+  --hero-btn-ink: var(--spark-ink);
 }
+/* Themes: Daylight is the :root default above; Midnight is "dark". "Match my device" = no data-theme. */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme=light]) {
+  :root:not([data-theme]) {
   color-scheme: dark;
-  --bg: #0d1a2b;
-  --bg2: #12233a;
-  --bg3: #1a2f4b;
-  --ink: #e8eef7;
-  --ink2: #a9b8cc;
-  --line: #26405f;
-  --blue: #6aa8ec;
-  --blue-ink: #0d1a2b;
-  --ok: #4cc283;
-  --bad: #ff7b70;
-  --warn: #f2b84b;
-  --code-bg: #0a1524;
-  --kw: #d29cf2;
-  --str: #8fd49a;
-  --num: #ffb86b;
-  --com: #6d819c;
-  --fn: #7cc0ff;
-  --bi: #6fd6d6;
+    --bg: #202020;
+    --bg2: #2b2b2b;
+    --bg3: #383838;
+    --ink: #e6e6e6;
+    --ink2: #a8a8a8;
+    --line: #474747;
+    --blue: #6aa8ec;
+    --blue-ink: #141414;
+    --ok: #6cc490;
+    --bad: #ff7b70;
+    --warn: #f2b84b;
+    --code-bg: #3c3c3c;
+    --gutter-bg: #1b1b1b;
+    --hero-bg: #2e2e2e;
+    --hero-ink: #e6e6e6;
+    --hero-btn: #6aa8ec;
+    --hero-btn-ink: #141414;
+    --kw: #c792ea;
+    --str: #c3e88d;
+    --num: #f78c6c;
+    --com: #8a8a8a;
+    --fn: #82aaff;
+    --bi: #89ddff;
+    --spark: #ffd43b;
+    --spark-ink: #3a2c00;
   }
 }
 :root[data-theme=dark] {
   color-scheme: dark;
-  --bg: #0d1a2b;
-  --bg2: #12233a;
-  --bg3: #1a2f4b;
-  --ink: #e8eef7;
-  --ink2: #a9b8cc;
-  --line: #26405f;
+  --bg: #202020;
+  --bg2: #2b2b2b;
+  --bg3: #383838;
+  --ink: #e6e6e6;
+  --ink2: #a8a8a8;
+  --line: #474747;
   --blue: #6aa8ec;
-  --blue-ink: #0d1a2b;
-  --ok: #4cc283;
+  --blue-ink: #141414;
+  --ok: #6cc490;
   --bad: #ff7b70;
   --warn: #f2b84b;
-  --code-bg: #0a1524;
-  --kw: #d29cf2;
-  --str: #8fd49a;
-  --num: #ffb86b;
-  --com: #6d819c;
-  --fn: #7cc0ff;
-  --bi: #6fd6d6;
+  --code-bg: #3c3c3c;
+  --gutter-bg: #1b1b1b;
+  --hero-bg: #2e2e2e;
+  --hero-ink: #e6e6e6;
+  --hero-btn: #6aa8ec;
+  --hero-btn-ink: #141414;
+  --kw: #c792ea;
+  --str: #c3e88d;
+  --num: #f78c6c;
+  --com: #8a8a8a;
+  --fn: #82aaff;
+  --bi: #89ddff;
+  --spark: #ffd43b;
+  --spark-ink: #3a2c00;
+}
+:root[data-theme=paper] {
+  color-scheme: light;
+  --bg: #fbf7ef;
+  --bg2: #f3ecdf;
+  --bg3: #e8dfcd;
+  --ink: #2b2620;
+  --ink2: #6b6255;
+  --line: #ddd2bd;
+  --blue: #1f6f78;
+  --blue-ink: #ffffff;
+  --ok: #2f7d43;
+  --bad: #b3372c;
+  --warn: #8a5d00;
+  --code-bg: #f6f0e4;
+  --gutter-bg: #efe7d7;
+  --kw: #8b3fa0;
+  --str: #3c7a2e;
+  --num: #a85400;
+  --com: #8f8573;
+  --fn: #1f5f9a;
+  --bi: #1f7a7a;
+  --spark: #e0a800;
+  --spark-ink: #2b2000;
+}
+:root[data-theme=crimson] {
+  color-scheme: dark;
+  --bg: #0b0b0b;
+  --bg2: #151213;
+  --bg3: #221a1b;
+  --ink: #ececec;
+  --ink2: #b3a5a6;
+  --line: #3a1d20;
+  --blue: #e5484d;
+  --blue-ink: #0b0b0b;
+  --ok: #5fcf8a;
+  --bad: #ff9966;
+  --warn: #f5c542;
+  --code-bg: #121212;
+  --gutter-bg: #0e0b0b;
+  --hero-bg: #c8202f;
+  --hero-ink: #ffffff;
+  --kw: #ff6b6b;
+  --str: #e6c88f;
+  --num: #f59e8b;
+  --com: #7a6a6b;
+  --fn: #ffa8a8;
+  --bi: #f0b3b3;
+  --spark: #f5c542;
+  --spark-ink: #2a1d00;
+}
+:root[data-theme=violet] {
+  color-scheme: dark;
+  --bg: #14101f;
+  --bg2: #1c1630;
+  --bg3: #282042;
+  --ink: #ece8f7;
+  --ink2: #b0a6cc;
+  --line: #2e2647;
+  --blue: #a78bfa;
+  --blue-ink: #14101f;
+  --ok: #6ee7a8;
+  --bad: #ff7b8a;
+  --warn: #f2c14e;
+  --code-bg: #100c19;
+  --gutter-bg: #0d0a15;
+  --hero-bg: #7c5cdb;
+  --hero-ink: #ffffff;
+  --kw: #f0abfc;
+  --str: #a7f3d0;
+  --num: #fdba74;
+  --com: #7a6f99;
+  --fn: #c4b5fd;
+  --bi: #93c5fd;
+  --spark: #ffd43b;
+  --spark-ink: #3a2c00;
+}
+:root[data-theme=forest] {
+  color-scheme: dark;
+  --bg: #08110b;
+  --bg2: #0d1a11;
+  --bg3: #142619;
+  --ink: #d5e6da;
+  --ink2: #93ad9a;
+  --line: #1f3a28;
+  --blue: #2f8a52;
+  --blue-ink: #eaf6ed;
+  --ok: #4fae72;
+  --bad: #ff7b70;
+  --warn: #d9b54a;
+  --code-bg: #060d08;
+  --gutter-bg: #050a06;
+  --hero-bg: #1f5a36;
+  --hero-ink: #e3f1e6;
+  --kw: #b79be0;
+  --str: #8fd18a;
+  --num: #e0b86a;
+  --com: #5f7d68;
+  --fn: #6fbfa8;
+  --bi: #7fb6d9;
+  --spark: #d9b54a;
+  --spark-ink: #1d1600;
+}
+:root[data-theme=contrast] {
+  color-scheme: dark;
+  --bg: #000000;
+  --bg2: #0d0d0d;
+  --bg3: #2a2a2a;
+  --ink: #ffffff;
+  --ink2: #e6e6e6;
+  --line: #8a8a8a;
+  --blue: #e0661a;
+  --blue-ink: #000000;
+  --ok: #4dff88;
+  --bad: #ff6b6b;
+  --warn: #ffb020;
+  --code-bg: #000000;
+  --gutter-bg: #0d0d0d;
+  --hero-bg: #cc5500;
+  --hero-ink: #000000;
+  --hero-btn: #ffffff;
+  --hero-btn-ink: #000000;
+  --kw: #ff9df5;
+  --str: #7dff9d;
+  --num: #ffd166;
+  --com: #c0c0c0;
+  --fn: #6fd3ff;
+  --bi: #7ff0ff;
+  --spark: #ff8c3a;
+  --spark-ink: #000000;
 }
 * { box-sizing: border-box; min-width: 0 }
 [hidden] { display: none !important }
@@ -165,18 +315,18 @@ pre.code .try { position: absolute; top: 6px; right: 6px }
 @media (max-width: 900px) { .today { grid-template-columns: minmax(0, 1fr) } }
 .hello { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 18px }
 .hello h1 { margin: 0 }
-.anvil { position: relative; overflow: hidden; border-radius: 18px; padding: clamp(20px, 3vw, 32px); background: var(--blue); color: var(--blue-ink); min-height: 300px; display: flex; flex-direction: column; gap: 14px }
+.anvil { position: relative; overflow: hidden; border-radius: 18px; padding: clamp(20px, 3vw, 32px); background: var(--hero-bg); color: var(--hero-ink); min-height: 300px; display: flex; flex-direction: column; gap: 14px }
 .anvil .eyebrow { font-weight: 700; font-size: 14px; opacity: .85 }
 .anvil h2 { font-size: clamp(28px, 3.6vw, 40px); margin: 0; max-width: 18ch }
 .anvil p { margin: 0; max-width: 52ch; font-size: 17px; opacity: .92 }
-.anvil .chips li { background: color-mix(in srgb, var(--blue-ink) 16%, transparent); color: inherit }
-.anvil .pips i { background: color-mix(in srgb, var(--blue-ink) 28%, transparent) }
-.anvil .pips i.on { background: var(--spark) }
+.anvil .chips li { background: color-mix(in srgb, var(--hero-ink) 16%, transparent); color: inherit }
+.anvil .pips i { background: color-mix(in srgb, var(--hero-ink) 28%, transparent) }
+.anvil .pips i.on { background: var(--hero-btn) }
 .anvil .level { color: inherit }
-.anvil .kind { background: color-mix(in srgb, var(--blue-ink) 22%, transparent); color: inherit }
+.anvil .kind { background: color-mix(in srgb, var(--hero-ink) 22%, transparent); color: inherit }
 .anvil .kind.build { background: var(--spark); color: var(--spark-ink) }
-.anvil .btn { background: var(--spark); color: var(--spark-ink); font-size: 17px; padding: 12px 22px }
-.anvil .btn.ghost { background: transparent; color: inherit; border-color: color-mix(in srgb, var(--blue-ink) 40%, transparent) }
+.anvil .btn { background: var(--hero-btn); color: var(--hero-btn-ink); font-size: 17px; padding: 12px 22px }
+.anvil .btn.ghost { background: transparent; color: inherit; border-color: color-mix(in srgb, var(--hero-ink) 40%, transparent) }
 .anvil .actions { margin-top: auto; display: flex; gap: 10px; flex-wrap: wrap; position: relative; z-index: 1 }
 .anvil svg.sparks { position: absolute; right: -36px; top: -24px; width: 230px; height: 230px; opacity: .16; pointer-events: none }
 .anvil.done { background: var(--ok); color: #fff }
@@ -247,7 +397,7 @@ pre.code .try { position: absolute; top: 6px; right: 6px }
 
 /* editor */
 .editor { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; border: 1px solid var(--line); border-radius: 12px; background: var(--code-bg); overflow: auto; max-height: min(62vh, 640px); font-family: var(--mono); font-size: var(--fs, 15px); line-height: 1.55; overscroll-behavior: contain }
-.editor .gutter { position: sticky; left: 0; z-index: 1; min-height: 100%; padding: 12px 8px 12px 10px; text-align: right; color: var(--com); background: var(--code-bg); user-select: none; border-right: 1px solid var(--line); white-space: pre; font-variant-numeric: tabular-nums }
+.editor .gutter { position: sticky; left: 0; z-index: 1; min-height: 100%; padding: 12px 8px 12px 10px; text-align: right; color: var(--com); background: var(--gutter-bg); user-select: none; border-right: 1px solid var(--line); white-space: pre; font-variant-numeric: tabular-nums }
 .editor .gutter b { color: var(--bad) }
 .editor code { background: none; padding: 0; border-radius: 0; font-size: inherit; overflow-wrap: normal }
 .editor .area { position: relative; min-width: 100% }
@@ -320,3 +470,14 @@ pre.code .try { position: absolute; top: 6px; right: 6px }
 @media (max-width: 600px) { .grid2 { grid-template-columns: minmax(0, 1fr) } }
 .confirm { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--bad) 10%, var(--bg)); border: 1px solid var(--bad) }
 @media (max-width: 600px) { table { font-size: 14px } }
+
+/* theme picker */
+.themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px }
+.theme { appearance: none; text-align: left; font: inherit; color: var(--ink); background: var(--bg); border: 2px solid var(--line); border-radius: 12px; padding: 0; overflow: hidden; cursor: pointer }
+.theme[aria-checked=true] { border-color: var(--blue); box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 30%, transparent) }
+.theme .pv { display: grid; gap: 6px; padding: 10px; min-height: 84px }
+.theme .pv .hb { height: 26px; border-radius: 6px; display: flex; align-items: center; padding: 0 8px; gap: 6px }
+.theme .pv .hb i { width: 26px; height: 10px; border-radius: 3px }
+.theme .pv .cl { font-family: var(--mono); font-size: 12px; border-radius: 5px; padding: 4px 6px; white-space: nowrap; overflow: hidden }
+.theme .nm { display: block; padding: 8px 10px; font-weight: 650; font-size: 14px; border-top: 1px solid var(--line) }
+.theme .nm small { display: block; font-weight: 400; color: var(--ink2); font-size: 13px }
