@@ -1,0 +1,12 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "What the Python Forge window may do: open links in the browser and save files the user picks (progress exports, calendar reminders).",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "opener:allow-open-url",
+    "dialog:allow-save",
+    "fs:allow-write-text-file"
+  ]
+}

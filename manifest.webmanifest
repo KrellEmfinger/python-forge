@@ -1,0 +1,21 @@
+{
+  "name": "Python Forge",
+  "short_name": "Forge",
+  "description": "A daily Python challenge: read, practice and build, with real Python running in the app. Works offline.",
+  "id": "./",
+  "start_url": "./#today",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d1a2b",
+  "theme_color": "#0d1a2b",
+  "categories": ["education", "developer", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Today's challenge", "url": "./#today" },
+    { "name": "Playground", "url": "./#play" }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "python-forge",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Build tooling for Python Forge (the app itself needs no build step).",
+  "scripts": {
+    "vendor": "python3 tools/forge.py vendor",
+    "check": "python3 tools/forge.py check && node tools/check-pyodide.mjs",
+    "app": "python3 tools/forge.py app",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.12.2",
+    "pyodide": "314.0.8"
+  }
+}

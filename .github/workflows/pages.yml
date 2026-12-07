@@ -1,0 +1,65 @@
+name: Check and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+      - run: npm ci
+      - name: Check every challenge (CPython) and rebuild curriculum.json
+        run: |
+          python3 tools/forge.py build
+          git diff --exit-code curriculum.json || (echo "::error::curriculum.json is out of date. Run python3 tools/forge.py build and commit it." && exit 1)
+      - name: Check every solution in the in-app engine (Pyodide)
+        run: node tools/check-pyodide.mjs
+      - name: JavaScript syntax
+        run: |
+          node --check app.js
+          node --check worker.js
+          node --check sw.js
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: check
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+      - run: npm ci
+      - name: Bundle the Python engine and assemble the site
+        run: |
+          python3 tools/forge.py vendor
+          python3 tools/forge.py app
+          mv app-dist _site
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v5
