@@ -3,7 +3,7 @@
  * - curriculum.json is fetched fresh when online (new challenges appear) and served from cache offline.
  * - The Python engine (vendor/pyodide, ~10 MB) is cached once and reused.
  * Bump VERSION when the list of app files changes. */
-const VERSION = "v5";
+const VERSION = "v6";
 const CACHE = "forge-" + VERSION;
 const ENGINE = "forge-engine-314.0.8";
 const APP_FILES = ["./", "index.html", "app.css", "app.js", "worker.js", "manifest.webmanifest", "curriculum.json",
@@ -60,3 +60,27 @@ self.addEventListener("notificationclick", (e) => {
     return open ? open.focus() : self.clients.openWindow("./#today");
   }));
 });
+
+/* Android background check-ins (Periodic Background Sync, installed app in Chrome).
+ * The page keeps a small state file in the "pf-state" cache; this decides whether to nudge. */
+self.addEventListener("periodicsync", (e) => {
+  if (e.tag === "forge-daily") e.waitUntil(backgroundReminder());
+});
+async function backgroundReminder() {
+  const cache = await caches.open("pf-state");
+  const res = await cache.match("state.json");
+  if (!res) return;
+  const st = await res.json();
+  if (!st.on) return;
+  const now = new Date(), pad = (n) => String(n).padStart(2, "0");
+  const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  if (st.lastDone === today || st.notified === today) return;
+  const [h, m] = String(st.time || "19:00").split(":").map(Number);
+  if (now.getHours() * 60 + now.getMinutes() < h * 60 + m) return;
+  await self.registration.showNotification("Python Forge", {
+    body: st.title ? `Today's challenge: ${st.title}` : "Time for today's challenge.",
+    icon: "icons/icon-192.png", badge: "icons/icon-192.png", tag: "forge-daily",
+  });
+  st.notified = today;
+  await cache.put("state.json", new Response(JSON.stringify(st), { headers: { "Content-Type": "application/json" } }));
+}

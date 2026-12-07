@@ -92,9 +92,17 @@ The installers aren't code-signed yet. Windows may say "Windows protected your P
 
 ### Reminders
 
-- **Settings → Add daily reminder to my calendar** downloads an `.ics` file with a repeating daily event (with an alert) that links back to the app. This is the most reliable reminder on every device.
-- With **Remind me each day** on, the app shows a banner after your chosen time if you haven't finished today's challenge. If you allow notifications, it also sends one while the app is open or in the background.
-- Installed apps get a badge on their icon until today's challenge is done (Chrome/Edge desktop, and iOS 16.4+ from the Home Screen).
+Turn on **Settings → Daily reminder** and pick a time. From that time until you finish a challenge that day:
+
+| Where | What happens |
+|---|---|
+| **Any browser or installed app** | A banner at the top of the app, and (with **Turn on notifications**) a pop-up notification. |
+| **Website on a PC** | The tab or app window title blinks "⚠ Today's challenge" while you're in another window, so it catches your eye in the taskbar. The installed app's icon also gets a badge (Chrome/Edge). |
+| **Desktop app (installer)** | The taskbar button flashes until you switch to it, and you get a native Windows/Mac/Linux notification. The app needs to be open, but minimized is fine. |
+| **Android (installed from Chrome)** | Background check-ins: Android wakes the app now and then (about once or twice a day, Android decides exactly when) and notifies you only if today's challenge isn't done, even with the app closed. Needs the app installed and notifications on, and Chrome only enables it after you've used the app a bit. Settings shows whether it's active. |
+| **iPhone / iPad** | Notifications and badges work after **Add to Home Screen**, while the app is open or recently used. |
+
+- **Settings → Add daily reminder to my calendar** downloads an `.ics` file with a repeating daily event (with an alert) that links back to the app. It's the one reminder that fires at an exact time on every device, even when Python Forge is closed.
 
 ### Your progress
 

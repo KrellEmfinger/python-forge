@@ -4,7 +4,7 @@
 (() => {
 "use strict";
 
-const APP_VERSION = "1.3.0";
+const APP_VERSION = "1.4.0";
 const REPO = "https://github.com/KrellEmfinger/python-forge";
 const STORE = "python-forge.v1";
 const REPEAT_DAYS = [3, 7, 21, 60, 120];
@@ -777,7 +777,7 @@ function complete() {
   const day = (S.days[k] ||= { count: 0, ms: 0 });
   day.count++; day.ms += attempt.ms;
   Timer.stop();
-  save(true); setBadge(); hideBanner();
+  save(true); setBadge(); hideBanner(); TitleFlash.stop(); syncBackgroundReminder();
   CV.won = true;
   const t = $("#timer"); if (t) { t.className = "timer paused"; $("small", t).textContent = "done"; }
   if (c.kind !== "read") {
@@ -962,8 +962,9 @@ function viewSettings() {
       <label class="field">Pause the timer after this many idle minutes<select id="idle">${[0, 5, 10, 15, 30].map((n) => `<option value="${n}" ${n === s.idleMin ? "selected" : ""}>${n ? n + " minutes" : "Never"}</option>`).join("")}</select></label></div>
     <div class="card"><h2>Daily reminder</h2>
       <div class="grid2"><label class="check"><input type="checkbox" id="remOn" ${s.reminder.on ? "checked" : ""}> Remind me each day</label><label class="field">At<input type="time" id="remTime" value="${esc(s.reminder.time)}"></label></div>
-      <p class="muted small" style="margin:0">The most reliable reminder on every device is your calendar: add a daily event that links back here. In-app reminders also show a banner and, if allowed, a notification while Python Forge is open or in the background, and the app icon gets a badge until you've done today's challenge.</p>
-      <div class="row"><button class="btn" id="ics" type="button">Add daily reminder to my calendar</button><button class="btn ghost" id="notif" type="button" ${perm === "unsupported" ? "disabled" : ""}>${perm === "granted" ? (s.notify ? "Notifications on ✓" : "Turn on notifications") : perm === "denied" ? "Notifications blocked in browser settings" : perm === "unsupported" ? "Notifications not supported here" : "Allow notifications"}</button></div>
+      <p class="muted small" style="margin:0">From your reminder time until you finish a challenge that day, Python Forge shows a banner, badges its app icon and ${ENV.desktop ? "flashes its taskbar button" : "blinks its tab or window title"} while it's open (minimized counts). With notifications on, you also get a pop-up. The calendar event is the one reminder that works even when Python Forge is closed.</p>
+      <div class="row"><button class="btn" id="ics" type="button">Add daily reminder to my calendar</button><button class="btn ghost" id="notif" type="button">${s.notify ? "Notifications on ✓" : "Turn on notifications"}</button></div>
+      <p class="muted small" id="bgStatus" style="margin:0"></p>
       ${ENV.ios && !ENV.standalone ? `<p class="muted small" style="margin:0">On iPhone and iPad, notifications and badges only work after you add Python Forge to your Home Screen (Share → Add to Home Screen).</p>` : ""}</div>
     <div class="card"><h2>Local model review (optional, free)</h2>
       <p class="muted small" style="margin:0">Point Python Forge at a model running on your own computer with <a href="https://ollama.com" target="_blank" rel="noopener">Ollama</a> or <a href="https://lmstudio.ai" target="_blank" rel="noopener">LM Studio</a> (any OpenAI-compatible server). Your code goes only to that server. The built-in offline reviewer and "Copy for Claude review" work without any of this.</p>
@@ -996,15 +997,25 @@ function bindSettings() {
   $("#fs").onchange = (e) => { s.fontSize = +e.target.value; save(); };
   $("#glossOn").onchange = (e) => { s.glossary = e.target.checked; save(); };
   $("#idle").onchange = (e) => { s.idleMin = +e.target.value; save(); };
-  $("#remOn").onchange = (e) => { s.reminder.on = e.target.checked; save(); checkReminder(); };
+  $("#remOn").onchange = (e) => { s.reminder.on = e.target.checked; save(); checkReminder(); paintNotif(); };
   $("#remTime").onchange = (e) => { s.reminder.time = e.target.value || "19:00"; S.notified = ""; save(); checkReminder(); };
   $("#ics").onclick = () => saveFile("python-forge-reminder.ics", icsText(), "text/calendar");
+  const paintNotif = async () => {
+    const perm = await Notify.permission(), b = $("#notif");
+    if (!b) return;
+    b.disabled = perm === "unsupported" || perm === "denied";
+    b.textContent = perm === "unsupported" ? "Notifications not supported here" : perm === "denied" ? "Notifications blocked in your settings" : s.notify && perm === "granted" ? "Notifications on ✓ (tap to turn off)" : "Turn on notifications";
+    const bg = await backgroundStatus(); if ($("#bgStatus")) $("#bgStatus").textContent = bg;
+  };
+  paintNotif();
   $("#notif").onclick = async () => {
-    if (!("Notification" in window)) return;
-    const perm = Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
+    let perm = await Notify.permission();
+    if (perm !== "granted") perm = await Notify.request();
     s.notify = perm === "granted" ? !s.notify : false;
-    if (perm === "granted" && !s.reminder.on) s.reminder.on = true;
-    save(); render(); toast(s.notify ? "Notifications on" : "Notifications off");
+    if (s.notify && !s.reminder.on) { s.reminder.on = true; $("#remOn").checked = true; }
+    save(); await syncBackgroundReminder(); paintNotif();
+    toast(s.notify ? "Notifications on" : perm === "granted" ? "Notifications off" : "Notifications weren't allowed");
+    if (s.notify) Notify.send("Python Forge", "Notifications are on. You'll get a nudge at your reminder time.");
   };
   for (const [id, key] of [["llmUrl", "url"], ["llmModel", "model"], ["llmKey", "key"]]) $("#" + id).oninput = (e) => { s.llm[key] = e.target.value.trim(); save(); };
   $("#llmTest").onclick = async () => {
@@ -1055,6 +1066,75 @@ function reminderDue() {
   return now.getHours() * 60 + now.getMinutes() >= h * 60 + m;
 }
 function hideBanner() { $("#banner").hidden = true; }
+/* Notifications: the desktop app uses Tauri's native ones, browsers use the Web Notification API. */
+const Notify = {
+  tauri: () => (ENV.desktop ? window.__TAURI__?.notification : null),
+  async permission() {
+    const t = this.tauri();
+    if (t) { try { return (await t.isPermissionGranted()) ? "granted" : "default"; } catch (e) { return "unsupported"; } }
+    return "Notification" in window ? Notification.permission : "unsupported";
+  },
+  async request() {
+    const t = this.tauri();
+    if (t) { try { return await t.requestPermission(); } catch (e) { return "denied"; } }
+    return "Notification" in window ? Notification.requestPermission() : "unsupported";
+  },
+  async send(title, body) {
+    const t = this.tauri();
+    if (t) { try { t.sendNotification({ title, body }); } catch (e) { /* ignore */ } return; }
+    const opts = { body, icon: "icons/icon-192.png", badge: "icons/icon-192.png", tag: "forge-daily" };
+    try {
+      const reg = await navigator.serviceWorker?.getRegistration?.();
+      if (reg) await reg.showNotification(title, opts); else new Notification(title, opts);
+    } catch (e) { try { new Notification(title, opts); } catch (e2) { /* ignore */ } }
+  },
+};
+/* Desktop app: flash the taskbar button until the window is focused. */
+function demandAttention() {
+  const w = ENV.desktop ? window.__TAURI__?.window?.getCurrentWindow?.() : null;
+  if (!w?.requestUserAttention) return;
+  const critical = window.__TAURI__.window.UserAttentionType?.Critical ?? 1;
+  w.requestUserAttention(critical).catch(() => { /* not allowed or unsupported */ });
+}
+/* Website: blink the tab / window title while the reminder is due and you're looking elsewhere. */
+const TitleFlash = {
+  timer: 0, alt: false, base: "Python Forge",
+  start() {
+    if (this.timer) return;
+    this.timer = setInterval(() => { this.alt = !this.alt; document.title = this.alt ? "⚠ Today's challenge" : this.base; }, 1200);
+  },
+  stop() { if (!this.timer) return; clearInterval(this.timer); this.timer = 0; this.alt = false; document.title = this.base; },
+};
+/* Android (installed app in Chrome): let the service worker check in the background. It reads this small state file. */
+async function syncBackgroundReminder() {
+  if (ENV.desktop || !("serviceWorker" in navigator) || !("caches" in window) || !C) return;
+  try {
+    const pick = todayPick();
+    const lastDone = Object.keys(S.days).filter((k) => S.days[k].count > 0).sort().at(-1) || "";
+    const state = { on: !!(S.settings.reminder.on && S.settings.notify), time: S.settings.reminder.time, lastDone, title: pick ? pick.title : "", notified: S.notified };
+    const cache = await caches.open("pf-state");
+    const old = await cache.match("state.json").then((r) => (r ? r.json() : {})).catch(() => ({}));
+    if (old.notified && old.notified > (state.notified || "")) state.notified = S.notified = old.notified; // the worker already notified today
+    await cache.put("state.json", new Response(JSON.stringify(state), { headers: { "Content-Type": "application/json" } }));
+    const reg = await navigator.serviceWorker.ready;
+    if (!reg.periodicSync) return;
+    if (state.on) {
+      const st = await navigator.permissions.query({ name: "periodic-background-sync" }).catch(() => null);
+      if (st?.state === "granted") await reg.periodicSync.register("forge-daily", { minInterval: 4 * 3600 * 1000 });
+    } else await reg.periodicSync.unregister("forge-daily");
+  } catch (e) { /* background reminders are best-effort */ }
+}
+async function backgroundStatus() {
+  if (ENV.desktop) return "";
+  try {
+    const reg = await navigator.serviceWorker?.getRegistration?.();
+    if (!reg?.periodicSync) return "Background check-ins aren't supported in this browser (they work in Chrome on Android, after installing the app).";
+    const st = await navigator.permissions.query({ name: "periodic-background-sync" });
+    if (st.state !== "granted") return "Background check-ins need the app installed (menu → Install app) and used for a little while; Chrome decides when to allow them.";
+    const tags = await reg.periodicSync.getTags();
+    return tags.includes("forge-daily") ? "Background check-ins are on. Android wakes the app about once or twice a day and notifies you if today's challenge isn't done (timing is up to Android)." : "Background check-ins are available. Turn on the reminder and notifications to use them.";
+  } catch (e) { return ""; }
+}
 function checkReminder() {
   setBadge();
   if (!C) return;
@@ -1064,13 +1144,18 @@ function checkReminder() {
     b.innerHTML = `<span>Your daily challenge is waiting${pick ? `: ${esc(pick.title)}` : ""}.</span>${pick ? `<a class="btn sm" href="#c/${pick.id}">Start</a>` : ""}`;
     b.hidden = false;
   } else hideBanner();
-  if (due && S.settings.notify && "Notification" in window && Notification.permission === "granted" && S.notified !== dayKey()) {
+  if (due && (document.hidden || !document.hasFocus())) TitleFlash.start(); else TitleFlash.stop();
+  if (due && S.flashed !== dayKey()) { S.flashed = dayKey(); save(); demandAttention(); }
+  syncBackgroundReminder().then(async () => {
+    if (!due || !S.settings.notify || S.notified === dayKey() || (await Notify.permission()) !== "granted") return;
     S.notified = dayKey(); save();
-    const pick = todayPick(), title = "Python Forge", body = pick ? `Today's challenge: ${pick.title}` : "Time for a quick repeat.";
-    const opts = { body, icon: "icons/icon-192.png", badge: "icons/icon-192.png", tag: "forge-daily" };
-    navigator.serviceWorker?.getRegistration?.().then((reg) => (reg ? reg.showNotification(title, opts) : new Notification(title, opts))).catch(() => { try { new Notification(title, opts); } catch (e) { /* ignore */ } });
-  }
+    const pick = todayPick();
+    Notify.send("Python Forge", pick ? `Today's challenge: ${pick.title}` : "Time for a quick repeat.");
+    syncBackgroundReminder();
+  });
 }
+addEventListener("focus", () => checkReminder());
+addEventListener("blur", () => checkReminder());
 function setBadge() {
   try { if (navigator.setAppBadge) (doneToday() ? navigator.clearAppBadge() : navigator.setAppBadge(1)).catch(() => {}); } catch (e) { /* unsupported */ }
 }
@@ -1100,7 +1185,7 @@ function render() {
   else if (name === "settings") { view.innerHTML = viewSettings(); bindSettings(); }
   else view.innerHTML = viewToday();
   if ($("#installBtn")) $("#installBtn").hidden = !ENV.installPrompt;
-  document.title = (name === "c" || name === "r") && BY[arg] ? `${BY[arg].title} · Python Forge` : "Python Forge";
+  document.title = TitleFlash.base = (name === "c" || name === "r") && BY[arg] ? `${BY[arg].title} · Python Forge` : "Python Forge";
   checkReminder();
 }
 let lastRoute = "";
