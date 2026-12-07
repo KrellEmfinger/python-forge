@@ -536,7 +536,10 @@ Making a class that inherits from `ValueError` creates a new error type. It acts
 class TooCold(ValueError):
     """Temperature below the allowed range."""
 
-raise TooCold("line 3: too cold")   # raises it with a message
+try:
+    raise TooCold("line 3: too cold")
+except ValueError as e:              # a TooCold is also a ValueError
+    print(type(e).__name__, e)       # TooCold line 3: too cold
 ```
 
 ### Splitting at the first `=`: `.partition()`
@@ -1624,8 +1627,10 @@ inv["A100"]["qty"] -= 20      # change it in place
 ### Raising `KeyError` yourself
 
 ```python
+inv = {"A100": {"qty": 5}}
+sku = "Z9"
 if sku not in inv:
-    raise KeyError(f"unknown sku {sku!r}")
+    raise KeyError(f"unknown sku {sku!r}")   # KeyError: "unknown sku 'Z9'"
 ```
 
 ### Format-spec widths
@@ -1976,6 +1981,7 @@ print(d.isoformat())            # 2026-12-07
 Subtracting dates gives a `timedelta`, and its `.days` is the whole number of days.
 
 ```python
+from datetime import date
 print((date(2026, 12, 25) - date(2026, 12, 7)).days)   # 18
 ```
 
@@ -1983,6 +1989,7 @@ print((date(2026, 12, 25) - date(2026, 12, 7)).days)   # 18
 `d.weekday()` is 0 for Monday up to 6 for Sunday, so weekdays are the ones below 5. `d.strftime("%A")` gives the name.
 
 ```python
+from datetime import date
 d = date(2026, 12, 7)
 print(d.weekday(), d.strftime("%A"))   # 0 Monday
 ```
@@ -1990,7 +1997,7 @@ print(d.weekday(), d.strftime("%A"))   # 0 Monday
 ### One day later: `timedelta(days=1)`
 
 ```python
-from datetime import timedelta
+from datetime import date, timedelta
 print(date(2026, 12, 31) + timedelta(days=1))   # 2027-01-01
 ```
 

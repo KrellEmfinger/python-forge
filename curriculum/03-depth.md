@@ -103,16 +103,58 @@ returns: deposit, withdraw
 summary: A small class with validation, history and a read-only balance.
 
 --- task
-Write `class Account`:
+Write a class `Account` for a simple bank account, plus an error type for overdrafts.
 
-- `Account(owner, balance=0)` stores the owner and balance. Raise `ValueError` if the starting balance is negative.
-- `deposit(amount)` and `withdraw(amount)` return the new balance.
-  - Amounts must be positive, otherwise `ValueError`.
-  - Withdrawing more than the balance raises `InsufficientFunds`, which you define as a subclass of `ValueError`, with a message like `"balance 50, requested 80"`.
-- `balance` is a **read-only property**: `acct.balance = 5` must raise `AttributeError`.
-- `history` is a list of tuples like `("deposit", 50)` and `("withdraw", 20)`, in order. Failed operations aren't recorded.
-- `transfer(other, amount)` withdraws from this account and deposits into `other`. If the withdrawal fails, nothing changes.
-- `repr(acct)` → `"Account('Ada', balance=30)"`
+**`InsufficientFunds`**: an error class that is a kind of `ValueError` (the starter already has it).
+
+**Creating an account: `Account(owner, balance=0)`**
+- Stores the owner's name and the starting balance. Raises `ValueError` if the starting balance is negative.
+- Each account also starts with an empty `history` list.
+
+**`deposit(amount)`** and **`withdraw(amount)`**
+- Add or remove money, then **return** the new balance.
+- Raise `ValueError` if `amount` is 0 or negative.
+- `withdraw` raises `InsufficientFunds` when `amount` is more than the balance, with the message `"balance 50, requested 80"` (using the real numbers).
+- Each **successful** call adds a tuple to `history`: `("deposit", 50)` or `("withdraw", 20)`. Failed calls add nothing.
+
+**`balance`**: reading `acct.balance` gives the current balance, but **assigning** to it (`acct.balance = 5`) must raise `AttributeError`. It's read-only.
+
+**`transfer(other, amount)`**: withdraws `amount` from this account and deposits it into the `other` account. If the withdrawal fails, nothing changes in either account.
+
+**`repr(acct)`** returns text like `"Account('Ada', balance=30)"`.
+
+--- toolbox
+### Read-only attributes: `@property`
+A method marked with `@property` is read like a plain attribute, without `()`. If you don't define a setter, assigning to it raises `AttributeError`. Store the real value under a "private" name like `self._balance`.
+
+```python
+class Thermostat:
+    def __init__(self):
+        self._temp = 20
+
+    @property
+    def temp(self):
+        return self._temp
+
+t = Thermostat()
+print(t.temp)   # 20
+# t.temp = 30  would raise AttributeError
+```
+
+### A helper that doesn't need `self`: `@staticmethod`
+
+```python
+class Shop:
+    @staticmethod
+    def _check(amount):
+        if amount <= 0:
+            raise ValueError("amount must be positive")
+```
+
+Call it as `self._check(amount)` from inside other methods.
+
+### Each object gets its own list
+Create lists in `__init__` with `self.history = []`. A list written at class level would be **shared** by every account (see the lesson's quiz).
 
 --- starter
 class InsufficientFunds(ValueError):
@@ -180,10 +222,21 @@ def test_separate_history():
     expect(b.history, [])
 
 --- hints
-- Store the real value in `self._balance`, then expose it with `@property def balance(self): return self._balance`. With no setter, assignment raises AttributeError.
-- Create `self.history = []` inside `__init__`, not at class level.
-- A private `_check(amount)` method avoids repeating the positive-amount rule.
-- In `transfer`, call `self.withdraw` first. If it raises, the deposit never happens.
+### __init__
+- Check the starting balance first: `if balance < 0: raise ValueError(...)`.
+- Then store three things: `self.owner = owner`, `self._balance = balance` (underscore, because the public `balance` will be a property), and `self.history = []`.
+### balance
+- Add a method named `balance` that just returns `self._balance`, and put `@property` on the line above it.
+- With no setter defined, `acct.balance = 5` raises `AttributeError` automatically.
+### deposit / withdraw
+- Both need the "amount must be positive" check, so write it once as a helper (see `@staticmethod` in the Toolbox) and call it at the start of each method.
+- `deposit`: add to `self._balance`, append `("deposit", amount)` to `self.history`, and return `self._balance`.
+- `withdraw`: after the positive check, `if amount > self._balance: raise InsufficientFunds(f"balance {self._balance}, requested {amount}")`. Only after that, subtract, record the history and return.
+### transfer
+- Order is everything here. Which step could fail? Do that one first.
+- `self.withdraw(amount)` then `other.deposit(amount)`. If the withdraw raises, Python never reaches the deposit line.
+### __repr__
+- `return f"Account({self.owner!r}, balance={self._balance})"`. The `!r` adds the quotes around the name.
 
 --- solution
 class InsufficientFunds(ValueError):
@@ -263,13 +316,71 @@ class Dog(Animal):
 `abc.ABC` with `@abstractmethod` makes the base class refuse to be instantiated until a subclass implements the method.
 
 --- task
-1. `Shape` is an abstract base class (`ABC`) with abstract methods `area()` and `perimeter()`, plus a normal method `describe()` returning `"<ClassName> with area A and perimeter P"`, with both numbers to 2 decimals.
-2. `Rectangle(width, height)`
-3. `Square(side)` is a subclass of **Rectangle** that uses `super().__init__`.
-4. `Circle(radius)` uses `math.pi`.
-5. `total_area(shapes)` returns the sum of areas, rounded to 2 decimals.
+Build a small family of shape classes.
 
-`Shape()` itself must raise `TypeError`. `Square(3).describe()` → `"Square with area 9.00 and perimeter 12.00"`.
+**1. `Shape`**: an **abstract base class**. It declares two abstract methods, `area()` and `perimeter()`, and has one normal method:
+- `describe()` **returns** `"<ClassName> with area A and perimeter P"`, with both numbers shown to 2 decimals.
+- Trying to create a `Shape()` directly must raise `TypeError` (abstract classes do this automatically; see the Toolbox).
+
+**2. `Rectangle(width, height)`**: area is width × height, and perimeter is 2 × (width + height).
+
+**3. `Square(side)`**: a **subclass of `Rectangle`**. Its `__init__` calls `super().__init__(side, side)`, and it needs nothing else.
+
+**4. `Circle(radius)`**: area is π × radius², and perimeter is 2 × π × radius. Use `math.pi`.
+
+**5. `total_area(shapes)`**: a normal function that **returns** the sum of the areas of a list of shapes, rounded to 2 decimals.
+
+**Examples:** `Square(3).describe()` returns `"Square with area 9.00 and perimeter 12.00"`, and `total_area([Rectangle(2, 5), Square(2), Circle(1)])` returns `17.14`.
+
+--- toolbox
+### Abstract methods
+Inherit from `ABC` and mark methods with `@abstractmethod`. Python then refuses to create the class itself (`TypeError`), but subclasses that fill in every abstract method work normally. The body can be just `...`.
+
+```python
+from abc import ABC, abstractmethod
+
+class Animal(ABC):
+    @abstractmethod
+    def sound(self): ...
+
+class Cat(Animal):
+    def sound(self):
+        return "meow"
+
+print(Cat().sound())   # meow
+# Animal()  would raise TypeError
+```
+
+### Calling the parent's `__init__`: `super()`
+
+```python
+class Pet:
+    def __init__(self, name):
+        self.name = name
+
+class Dog(Pet):
+    def __init__(self, name, breed):
+        super().__init__(name)   # let the parent set up its part first
+        self.breed = breed
+
+rex = Dog("Rex", "shepherd")
+print(rex.name, rex.breed)   # Rex shepherd
+```
+
+### The real class name, from inside a method
+`type(self).__name__` is the name of the actual class, even when the method is defined in a parent.
+
+```python
+class Base:
+    def who(self):
+        return type(self).__name__
+
+class Child(Base): pass
+print(Child().who())   # Child
+```
+
+### π and squares
+`math.pi` is π. `r ** 2` is r squared.
 
 --- starter
 import math
@@ -332,10 +443,19 @@ def test_super_used():
     check(calls("super"), "Use super().__init__(side, side) in Square.")
 
 --- hints
-- Decorate `area` and `perimeter` in `Shape` with `@abstractmethod` and give them a body of `...`.
-- `type(self).__name__` gives the subclass name inside `describe`.
-- `class Square(Rectangle): def __init__(self, side): super().__init__(side, side)`, and nothing else is needed.
-- `round(sum(s.area() for s in shapes), 2)`
+### Shape
+- `class Shape(ABC):` with two methods, `area(self)` and `perimeter(self)`, each decorated with `@abstractmethod` and with `...` as the body.
+- `describe` is a normal method that calls the subclass's methods: `self.area()` and `self.perimeter()`.
+- `return f"{type(self).__name__} with area {self.area():.2f} and perimeter {___________:.2f}"`
+### Rectangle and Circle
+- Each needs `__init__` to store its measurements (`self.width`, `self.height` / `self.radius`), plus `area` and `perimeter` methods that return numbers.
+- Circle: `math.pi * self.radius ** 2` and `2 * math.pi * self.radius`.
+### Square
+- The whole class is `class Square(Rectangle):` plus one `__init__(self, side)` method.
+- Inside it: `super().__init__(____, ____)`. A square is a rectangle whose width and height are both the side.
+### total_area
+- `sum(shape.area() for shape in shapes)` works for any mix of shapes. That's polymorphism.
+- Wrap it in `round(..., 2)`.
 
 --- solution
 import math
@@ -504,16 +624,67 @@ returns: magnitude
 summary: A 2D vector that supports +, -, *, ==, abs and unpacking, and an immutable, sortable Point.
 
 --- task
-**`class Vector`** with `x` and `y`:
-- `Vector(1, 2) + Vector(3, 4)` → `Vector(4, 6)`, and `-` works the same way.
-- `v * 3` **and** `3 * v` scale it. `v * "a"` must raise `TypeError` (return `NotImplemented`).
-- `==` compares x and y. Comparing to a non-Vector returns `False`.
-- `abs(v)` gives the length (`math.hypot`).
-- `x, y = v` unpacking works (`__iter__`).
-- `repr(Vector(1, 2))` → `"Vector(1, 2)"`
-- `magnitude(v)` is a module-level function returning `abs(v)` rounded to 3 decimals.
+**Part 1: `class Vector`** with `x` and `y` (the starter has `__init__`). Add dunder methods so that:
+- `Vector(1, 2) + Vector(3, 4)` gives `Vector(4, 6)`, and `-` subtracts the same way.
+- `Vector(1, 2) * 3` **and** `3 * Vector(1, 2)` both give `Vector(3, 6)`.
+- `Vector(1, 2) * "a"` and `Vector(1, 2) + 5` raise `TypeError` (return `NotImplemented` for types you don't handle; see the Toolbox).
+- `==` is true when both x and y match. Comparing with something that isn't a Vector, like `(1, 2)`, is just `False`.
+- `abs(v)` is the vector's length, `math.hypot(x, y)`: `abs(Vector(3, 4))` is `5.0`.
+- `x, y = v` unpacking works.
+- `repr(Vector(1, 2))` is `"Vector(1, 2)"`.
 
-**`Point`**: a frozen dataclass with `x: float` and `y: float` that sorts by x then y, can be put in a set, and has a method `distance_to(other)`.
+**Part 2: `magnitude(v)`**: a normal function that **returns** `abs(v)` rounded to 3 decimals.
+
+**Part 3: `Point`**: a **frozen dataclass** with `x: float` and `y: float`:
+- it can't be modified after creation, and it can go in a set
+- `sorted()` orders points by x, then y
+- it has a method `distance_to(other)` that **returns** the straight-line distance to another point: `Point(0, 0).distance_to(Point(3, 4))` is `5.0`
+
+--- toolbox
+### "I don't handle that type": `NotImplemented`
+An operator method can return the special value `NotImplemented` (not raise it). Python then tries the other object's method, and if that also gives up, raises `TypeError` for you.
+
+```python
+def __add__(self, other):
+    if not isinstance(other, Vector):
+        return NotImplemented
+    ...
+```
+
+### `3 * v` needs the "right-hand" version: `__rmul__`
+For `v * 3` Python calls `v.__mul__(3)`. For `3 * v`, the number doesn't know about vectors, so Python calls `v.__rmul__(3)`. Since scaling works the same both ways, you can reuse the method: `__rmul__ = __mul__`.
+
+### Checking against several types
+`isinstance(n, (int, float))` is true if `n` is an int **or** a float.
+
+### Length of a 2-D vector: `math.hypot`
+
+```python
+import math
+print(math.hypot(3, 4))   # 5.0
+```
+
+### Unpacking support with `yield`
+`x, y = v` works if the class has an `__iter__` method. The quickest way to write one is with `yield`, which hands out one value at a time (generators get a full lesson next).
+
+```python
+def __iter__(self):
+    yield self.x
+    yield self.y
+```
+
+### Frozen, sortable dataclasses
+
+```python
+from dataclasses import dataclass
+
+@dataclass(frozen=True, order=True)
+class Version:
+    major: int
+    minor: int
+
+print(sorted([Version(1, 2), Version(0, 9)]))   # [Version(major=0, minor=9), Version(major=1, minor=2)]
+```
 
 --- starter
 import math
@@ -573,11 +744,21 @@ def test_point_distance():
     expect(Point(0, 0).distance_to(Point(3, 4)), 5.0)
 
 --- hints
-- `def __add__(self, other): if not isinstance(other, Vector): return NotImplemented` and then build a new Vector.
-- `__rmul__ = __mul__` handles `3 * v`.
-- `isinstance(n, (int, float))` guards the scaling.
-- `def __iter__(self): yield self.x; yield self.y`
-- `@dataclass(frozen=True, order=True)`
+### + and -
+- `__add__(self, other)`: first `if not isinstance(other, Vector): return NotImplemented`.
+- Then build and return a **new** vector: `Vector(self.x + other.x, self.y + other.y)`. `__sub__` is the same with `-`.
+### * and 3 *
+- `__mul__(self, factor)`: return `NotImplemented` unless `isinstance(factor, (int, float))`.
+- Return `Vector(self.x * factor, self.y * factor)`. Then on its own line in the class body: `__rmul__ = __mul__`.
+### ==, abs, iter, repr
+- `__eq__`: return `NotImplemented` for non-Vectors, otherwise compare `(self.x, self.y) == (other.x, other.y)`.
+- `__abs__`: `return math.hypot(self.x, self.y)`. `__iter__`: two `yield` lines (see the Toolbox). `__repr__`: `f"Vector({self.x!r}, {self.y!r})"`.
+### magnitude
+- `return round(abs(v), ___)`
+### Point
+- `@dataclass(frozen=True, order=True)` above `class Point:` with the two typed fields `x: float` and `y: float`.
+- `frozen=True` gives you "can't modify" and "hashable"; `order=True` gives you sorting by x, then y.
+- `distance_to(self, other)`: `return math.hypot(other.x - self.x, other.y - self.y)`.
 
 --- solution
 import math
@@ -751,15 +932,45 @@ returns: take
 summary: Write lazy pipelines: chunking, Fibonacci, running totals and a file-style grep.
 
 --- task
-Write these as **generator functions** (using `yield`):
+Write **four generator functions** (they use `yield`, not `return`, to produce values) and one normal function.
 
-1. `chunked(iterable, size)` yields lists of `size` items, and the last chunk may be shorter. It must work on any iterable, including infinite ones.
-   - `list(chunked(range(5), 2))` → `[[0, 1], [2, 3], [4]]`
-2. `fibonacci()` yields 0, 1, 1, 2, 3, 5, … forever.
-3. `running_total(nums)` yields the running sum.
-4. `grep(lines, word)` yields `(line_number, line)` for lines containing `word` (case-insensitive), numbered from 1, with the trailing newline stripped.
+**1. `chunked(iterable, size)`**: **yields** lists of `size` items at a time. The last list may be shorter. It must work on endless inputs too, so don't turn the input into a list first.
+- `list(chunked(range(5), 2))` gives `[[0, 1], [2, 3], [4]]`.
 
-And one normal function: `take(n, iterable)` returns a **list** of the first `n` items.
+**2. `fibonacci()`**: **yields** 0, 1, 1, 2, 3, 5, 8, … forever. Each number is the sum of the two before it.
+
+**3. `running_total(nums)`**: **yields** the running sum: `list(running_total([3, 1, 4]))` gives `[3, 4, 8]`.
+
+**4. `grep(lines, word)`**: **yields** `(line_number, line)` for each line that contains `word`, ignoring upper/lower case. Lines are numbered from 1, and the newline at the end of each line is removed.
+- `list(grep(["Hello\n", "nothing\n", "say HELLO\n"], "hello"))` gives `[(1, "Hello"), (3, "say HELLO")]`.
+
+**5. `take(n, iterable)`**: a normal function that **returns** a list of the first `n` items, or all of them if there are fewer. `take(3, "abcdef")` returns `["a", "b", "c"]`.
+
+--- toolbox
+### The first few items of anything: `itertools.islice`
+`islice(iterable, n)` gives just the first `n` items. It works even on endless generators, because it stops asking after `n`.
+
+```python
+from itertools import islice, count
+print(list(islice(count(10), 3)))   # [10, 11, 12]
+```
+
+### Swapping two values in one step
+
+```python
+a, b = 0, 1
+a, b = b, a + b
+print(a, b)   # 1 1
+```
+
+### Removing just the trailing newline: `.rstrip("\n")`
+
+```python
+print(repr("say hi\n".rstrip("\n")))   # 'say hi'
+```
+
+### A fresh list vs clearing one
+After yielding a list, make a **new** one with `chunk = []`. Using `chunk.clear()` would empty the same list object the caller already received.
 
 --- starter
 def chunked(iterable, size):
@@ -816,10 +1027,21 @@ def test_take():
     expect(take(5, [1]), [1])
 
 --- hints
-- `chunked`: build a `chunk` list, yield it when it reaches `size`, and yield the leftover after the loop if it isn't empty.
-- `fibonacci`: `a, b = 0, 1`, then loop forever: `yield a; a, b = b, a + b`.
-- `take`: `list(itertools.islice(iterable, n))`.
-- `grep`: `enumerate(lines, start=1)` and `word.lower() in line.lower()`.
+### chunked
+- Keep a `chunk = []` and loop over the iterable, appending each item.
+- When `len(chunk) == size`, `yield chunk`, then start a new list with `chunk = []`.
+- After the loop, there may be leftovers: `if chunk: yield chunk`.
+### fibonacci
+- Start with the first two numbers in two variables: `a, b = 0, 1`.
+- Loop forever with `while True:`. Each pass, `yield a`, then move both along: `a, b = b, a + b`.
+### running_total
+- Keep `total = 0`. For each `n` in `nums`: add it to `total`, then `yield total`.
+### grep
+- Number the lines with `enumerate(lines, start=1)`.
+- Compare lowercased versions: `if word.lower() in line.lower():`.
+- `yield number, line.rstrip("\n")`
+### take
+- `return list(islice(iterable, ___))`, after `from itertools import islice` at the top.
 
 --- solution
 from itertools import islice
@@ -993,10 +1215,70 @@ returns: make_counter
 summary: Build a counter closure, a call counter, a memoizer and a retry decorator factory.
 
 --- task
-1. `make_counter(start=0)` returns a function. Each call returns the next number: `start + 1`, `start + 2`, …
-2. `@count_calls` stores how many times the function was called in `wrapper.calls` (starting at 0). Keep the original `__name__` and docstring.
-3. `@memoize` caches results by positional arguments in a dict exposed as `wrapper.cache`, so repeat calls don't run the function again.
-4. `@retry(times, exceptions=(Exception,))` calls the function up to `times` times in total while it raises one of `exceptions`, then re-raises the last error. Other exceptions propagate immediately.
+Build **four tools** using closures and decorators from the lesson above.
+
+**1. `make_counter(start=0)`**
+- **Returns:** a new **function**. Each time that function is called, it returns the next number: `start + 1`, then `start + 2`, …
+- Separate counters don't affect each other:
+  ```
+  a, b = make_counter(), make_counter(10)
+  a(), a(), b(), a()   →   1, 2, 11, 3
+  ```
+
+**2. `@count_calls`**: a decorator. The decorated function works as before, and also keeps a count of how many times it has been called in an attribute `.calls`, starting at 0. The function keeps its original `__name__` and docstring.
+
+**3. `@memoize`**: a decorator that remembers results. The first call with some arguments runs the function and saves the result in a dict exposed as `.cache` (keyed by the tuple of arguments). Later calls with the same arguments return the saved result **without** running the function again.
+- After `square(3)` and `square(4)`, `square.cache` is `{(3,): 9, (4,): 16}`.
+
+**4. `@retry(times, exceptions=(Exception,))`**: a decorator **with arguments**. The decorated function is tried up to `times` times in total:
+- if it raises one of the listed `exceptions`, try again
+- if the last try still fails, let that error escape (re-raise it)
+- other kinds of errors escape immediately, without retrying
+- as soon as one try succeeds, return its result
+
+--- toolbox
+### Functions can carry attributes
+A function is an object, so you can store values on it, like `wrapper.calls = 0`. That's how a decorator can expose extra information.
+
+```python
+def hello():
+    return "hi"
+hello.times_used = 0
+hello.times_used += 1
+print(hello.times_used)   # 1
+```
+
+### Keeping the original name: `functools.wraps`
+Put `@functools.wraps(func)` above your wrapper function so the decorated result keeps `func`'s `__name__` and docstring.
+
+### Tuples can be dict keys
+`args` (from `*args`) is a tuple, and tuples can be dict keys, which is perfect for a cache.
+
+```python
+cache = {}
+cache[(3,)] = 9
+print((3,) in cache)   # True
+```
+
+### Re-raising the current error: a bare `raise`
+Inside an `except` block, a plain `raise` sends the same error onward, keeping its original traceback.
+
+```python
+def parse(text):
+    try:
+        return int(text)
+    except ValueError:
+        print("logging it")
+        raise   # the same ValueError continues upward
+
+try:
+    parse("x")
+except ValueError as e:
+    print("caller got:", e)   # caller got: invalid literal for int() with base 10: 'x'
+```
+
+### Catching any of several error types
+`except exceptions:` works when `exceptions` is a tuple of error classes.
 
 --- starter
 import functools
@@ -1078,10 +1360,22 @@ def test_retry_other_errors():
     expect(len(attempts), 1)
 
 --- hints
-- `make_counter`: a `count` variable plus an inner function using `nonlocal count`.
-- Function attributes are allowed: set `wrapper.calls = 0`, then `wrapper.calls += 1` inside the wrapper.
-- `memoize`: `wrapper.cache = {}`, and the key is the `args` tuple.
-- `retry`: three layers (factory → decorator → wrapper). Loop `for attempt in range(times):`, `try: return func(...)`, `except exceptions as e: last = e`, then `raise last` after the loop.
+### make_counter
+- Store the current count in a variable inside `make_counter`: `count = start`.
+- Define an inner function `counter()` that adds 1 to `count` and returns it, then `return counter` (the function itself, without brackets).
+- The inner function changes `count`, which belongs to the outer function, so it needs `nonlocal count` as its first line.
+### count_calls
+- Shape: `def count_calls(func):`, then inside it `@functools.wraps(func)` and `def wrapper(*args, **kwargs):`, then `return wrapper`.
+- Before returning, set `wrapper.calls = 0`.
+- Inside `wrapper`: `wrapper.calls += 1`, then `return func(*args, **kwargs)`.
+### memoize
+- Same shape as `count_calls`, but with `wrapper.cache = {}` and a wrapper that takes `*args`.
+- Inside: `if args not in wrapper.cache:` run `func(*args)` and store the result under `wrapper.cache[args]`.
+- Then always `return wrapper.cache[args]`.
+### retry
+- Three layers: `retry(times, exceptions)` returns `decorator(func)`, which returns `wrapper(*args, **kwargs)`.
+- In the wrapper, loop over the attempts: `for attempt in range(1, times + 1):` and inside it, `try: return func(*args, **kwargs)`.
+- `except exceptions:` → `if attempt == times: raise`. Otherwise the loop simply goes round again. Errors not in `exceptions` aren't caught, so they escape on their own.
 
 --- solution
 import functools
@@ -1170,11 +1464,70 @@ def tag(name):
 ```
 
 --- task
-1. `class Indent` writes nested indented text:
-   - `Indent()` has `lines` (a list) and `line(text)`, which appends `text` with 2 spaces of indentation per current level.
-   - Using the object in `with` (`with doc:`) adds one level and removes it on exit, even if an error happens. Errors must **not** be swallowed.
-2. `@contextmanager` function `temp_attr(obj, name, value)` sets `obj.name = value` inside the block and restores the old value afterwards, even on error. If the attribute didn't exist before, delete it afterwards.
-3. `@contextmanager` function `suppress_and_log(log, *exc_types)` swallows the given exception types inside the block and appends `"TypeName: message"` to the list `log`. Other errors propagate.
+Build **three context managers** (things you use with `with`).
+
+**1. `class Indent`**: collects indented lines of text.
+- `Indent()` starts with an empty `lines` list and an indentation level of 0.
+- `line(text)` appends `text` to `lines`, with **2 spaces per level** in front.
+- Using the object in a `with` block raises the level by 1 inside the block, and puts it back afterwards, even if an error happens inside. It must **not** swallow errors.
+  ```
+  doc = Indent()
+  doc.line("root")
+  with doc:
+      doc.line("child")      # stored as "  child"
+  doc.line("end")            # back to "end"
+  ```
+
+**2. `temp_attr(obj, name, value)`**: written with `@contextmanager`. Inside the `with` block, `obj.<name>` is set to `value`. Afterwards (even after an error) the old value is put back. If the attribute didn't exist before, it's deleted afterwards.
+
+**3. `suppress_and_log(log, *exc_types)`**: written with `@contextmanager`. If code inside the block raises one of `exc_types`, the error is swallowed and the text `"TypeName: message"` is appended to the list `log`. Any other error is not caught.
+- After `with suppress_and_log(log, ZeroDivisionError): 1 / 0`, `log` is `["ZeroDivisionError: division by zero"]`.
+
+--- toolbox
+### What `with` calls: `__enter__` and `__exit__`
+`with obj:` calls `obj.__enter__()` at the start and `obj.__exit__(exc_type, exc, tb)` at the end, **even if the block raised**. If `__exit__` returns `False`, any error continues on as normal.
+
+```python
+class Shout:
+    def __enter__(self):
+        print("start")
+        return self
+    def __exit__(self, exc_type, exc, tb):
+        print("end")
+        return False
+```
+
+### Getting, setting and deleting attributes by name
+
+```python
+class C: pass
+c = C()
+setattr(c, "size", 3)          # same as c.size = 3
+print(getattr(c, "size"))      # 3
+print(getattr(c, "color", "none"))   # none   (a default if missing)
+delattr(c, "size")             # same as del c.size
+print(hasattr(c, "size"))      # False
+```
+
+### A "nothing was there" marker
+`None` might be a real attribute value, so use a unique object as the "missing" marker and check with `is`.
+
+```python
+class C: pass
+c = C()
+_MISSING = object()
+old = getattr(c, "color", _MISSING)
+print(old is _MISSING)   # True
+```
+
+### Catching, then reading the error's type and message
+
+```python
+try:
+    1 / 0
+except (KeyError, ZeroDivisionError) as e:
+    print(type(e).__name__, str(e))   # ZeroDivisionError division by zero
+```
 
 --- starter
 from contextlib import contextmanager
@@ -1258,10 +1611,18 @@ def _raise_inside(log):
         raise ValueError("nope")
 
 --- hints
-- `Indent.__init__` sets `self.lines = []` and `self.level = 0`. `__enter__` increments the level and `__exit__` decrements it, then returns `False`.
-- `line(text)`: `"  " * self.level + text`.
-- `temp_attr`: `missing = object()`, `old = getattr(obj, name, missing)`, set it, then `try: yield` / `finally:` restore or `delattr`.
-- `suppress_and_log`: `try: yield` / `except exc_types as e: log.append(f"{type(e).__name__}: {e}")`.
+### Indent
+- `__init__` sets `self.lines = []` and `self.level = 0`. `line(text)` appends `"  " * self.level + text`.
+- `__enter__`: `self.level += 1`, then `return self`.
+- `__exit__(self, exc_type, exc, tb)`: `self.level -= 1`, then `return False` so errors aren't swallowed.
+### temp_attr
+- Before the `yield`: remember the old value with `old = getattr(obj, name, _MISSING)`, then `setattr(obj, name, value)`.
+- Put the `yield` inside `try:`, and the restoring code in `finally:` so it runs even after an error.
+- Restoring: `if old is _MISSING: delattr(obj, name)`, `else: setattr(obj, name, ___)`.
+### suppress_and_log
+- The whole body is a `try` / `except` around a single `yield`.
+- `except exc_types as e:` (it's already a tuple, thanks to `*exc_types`), then `log.append(f"{type(e).__name__}: {e}")`.
+- Don't re-raise in that `except`. Swallowing is the point. Other error types aren't caught, so they continue on.
 
 --- solution
 from contextlib import contextmanager
@@ -1410,15 +1771,37 @@ skills: testing, edge cases, assert
 summary: Turn the tables: write assertions that pass on a correct slugify and catch four buggy ones.
 
 --- task
-`slugify(text)` turns titles into URL slugs:
+This time you **don't** write `slugify`. Instead you write the **tests** for it.
+
+**What `slugify(text)` is supposed to do** (the spec):
 - lowercase everything
-- each run of characters that aren't a–z or 0–9 becomes a **single** `-`
-- no `-` at the start or end
+- turn every run of characters that aren't a–z or 0–9 into a **single** `-`
+- remove any `-` from the start and the end
 - `"Hello, World!"` → `"hello-world"`, `"  Python 3.14 -- Fast!  "` → `"python-3-14-fast"`, `"***"` → `""`
 
-You **don't** write `slugify`. Write `check_slugify(slugify)`, a function that receives *some* implementation and uses `assert` to check it.
+**Your job:** write `check_slugify(slugify)`, a function that receives **some version** of `slugify` as its argument and checks it with `assert` statements.
 
-The tests run your checker against the correct version (it must pass) and against **four buggy versions** (it must raise `AssertionError` for each). Think about which edge cases each kind of bug would break.
+**How it's graded:** the tests call your `check_slugify` five times:
+- once with a **correct** slugify, where none of your asserts may fail
+- four times with **buggy** versions, where at least one of your asserts must fail each time. The bugs: one forgets to lowercase, one doesn't collapse runs of symbols into one dash, one leaves dashes at the ends, and one drops digits.
+
+So you need a set of inputs that a correct slugify handles but each buggy one gets wrong.
+
+--- toolbox
+### `assert` checks
+`assert condition` does nothing when the condition is true, and raises `AssertionError` when it's false. That failure is how a test reports "this is wrong".
+
+```python
+assert 2 + 2 == 4            # passes silently
+assert "Hi".lower() == "hi"  # passes silently
+# assert 1 == 2               would raise AssertionError
+```
+
+### A function as an argument
+`check_slugify` receives a function and calls it like any other: `slugify("Some Title")`. Different calls to `check_slugify` pass in different versions.
+
+### Thinking like a tester
+For each possible bug, ask: "what input would make this bug show?" A good test input is one where the correct answer and the buggy answer are different.
 
 --- starter
 def check_slugify(slugify):
@@ -1473,11 +1856,11 @@ def test_catches_digit_bug():
     _must_fail(drops_digits, "drops-digits")
 
 --- hints
-- Each buggy version fails a different input. Ask what input would look different for each bug.
-- Runs: two or more symbols in a row, e.g. `"a -- b"`.
-- Ends: input that starts or ends with punctuation or spaces.
-- Digits: any title with a number in it.
-- The examples in the task are good assertions on their own.
+- Start with the three examples from the spec as asserts. They're correct behavior, so the correct version passes them. Run **Check** and see which bugs they already catch.
+- "Forgets to lowercase": you need input with capital letters. `"Hello, World!"` already has some.
+- "Doesn't collapse runs": you need two or more symbols in a row, like `"a -- b"`. The right answer is `"a-b"`, but the buggy version gives `"a----b"`.
+- "Leaves dashes at the ends": input that **starts or ends** with spaces or punctuation, like `"  Python 3.14 -- Fast!  "`.
+- "Drops digits": any input containing a number. Again, `"Python 3.14"` does it. One more useful assert: an already-good slug like `"already-a-slug"` should come back unchanged.
 
 --- solution
 def check_slugify(slugify):
@@ -1525,10 +1908,70 @@ m.group(1), m.groups()                 # '2026', ('2026', '12')
 Always use **raw strings** `r"..."` so backslashes reach the regex engine intact. With several groups, `findall` returns tuples.
 
 --- task
-1. `find_emails(text)` returns all emails in order. An email is `name@domain.tld` where the name is letters, digits and `._+-`, the domain is letters, digits, `-` and dots, and the tld is 2+ letters.
-2. `is_phone(text)` returns `True` only for these US formats: `555-123-4567`, `(555) 123-4567`, `555.123.4567`, `5551234567`.
-3. `extract_dates(text)` finds `YYYY-MM-DD` dates and returns `(year, month, day)` tuples of **ints**. Ignore digit runs that are longer (e.g. `12026-01-01`).
-4. `redact(text)` replaces every run of 4 or more digits with `#` of the same length.
+Write **four functions** using the `re` module (see the lesson above).
+
+**1. `find_emails(text)`**: **returns** a list of all email addresses in the text, in order. An email here is:
+- a name made of letters, digits and `. _ + -`
+- then `@`
+- then a domain made of letters, digits, `-` and dots
+- then a final `.` and an ending of **2 or more letters** (like `.org` or `.uk`)
+- `find_emails("Mail ada.l+py@math.org or bob_99@mail.co.uk, not @nobody or x@y.")` returns `["ada.l+py@math.org", "bob_99@mail.co.uk"]`
+
+**2. `is_phone(text)`**: **returns** `True` only if the **whole** text is a US phone number in one of these four forms, otherwise `False`:
+- `555-123-4567`, `(555) 123-4567`, `555.123.4567` or `5551234567`
+- Near-misses like `555-1234-567`, `(555)-123-4567` or `call 555-123-4567` are `False`.
+
+**3. `extract_dates(text)`**: finds dates written as `YYYY-MM-DD` and **returns** them as `(year, month, day)` tuples of **numbers**: `extract_dates("Due 2026-12-25, started 2026-01-05.")` returns `[(2026, 12, 25), (2026, 1, 5)]`. Ignore digit runs that are too long, like `12026-01-01`.
+
+**4. `redact(text)`**: **returns** the text with every run of **4 or more digits** replaced by the same number of `#` characters: `"card 4111222233334444 pin 123"` → `"card ################ pin 123"`.
+
+Write your patterns as raw strings (`r"..."`); a test checks.
+
+--- toolbox
+### Compile once, reuse
+`re.compile(pattern)` turns a pattern into an object with `.findall`, `.fullmatch`, `.sub` and so on. Saving it as a CAPITALIZED name at the top of the file gives the pattern a readable name.
+
+```python
+import re
+NUMBER = re.compile(r"\d+")
+print(NUMBER.findall("a1 b22"))   # ['1', '22']
+```
+
+### Groups change what `findall` returns
+With no groups, `findall` returns the whole matches. With **one or more groups** `( )`, it returns just the groups, as tuples. Use `(?: ... )` for a group that only bundles things together and isn't returned.
+
+```python
+import re
+print(re.findall(r"(\d)-(\d)", "1-2 3-4"))   # [('1', '2'), ('3', '4')]
+```
+
+### Whole-string match: `fullmatch`
+`pattern.fullmatch(text)` returns a match object if the **entire** text matches, or `None`. `... is not None` turns that into `True`/`False`.
+
+### Word edges: `\b`
+`\b` matches at the boundary between a word character and a non-word character, so `\b\d{4}\b` won't match the inside of `12026`.
+
+### "The same as before": backreference `\1`
+`\1` means "exactly what group 1 matched", which is useful to force two separators to be the same.
+
+```python
+import re
+print(bool(re.fullmatch(r"\d([-.])\d\1\d", "1-2-3")), bool(re.fullmatch(r"\d([-.])\d\1\d", "1-2.3")))   # True False
+```
+
+### Replacing with a function
+`pattern.sub(func, text)` calls `func(match)` for every match and uses whatever it returns as the replacement. `match.group()` is the matched text.
+
+```python
+import re
+print(re.sub(r"\d+", lambda m: str(len(m.group())), "a 123 b 45"))   # a 3 b 2
+```
+
+### Turning text into numbers: `map(int, ...)`
+
+```python
+print(tuple(map(int, ("2026", "01", "05"))))   # (2026, 1, 5)
+```
 
 --- starter
 import re
@@ -1579,10 +2022,21 @@ def test_raw_strings():
     check('r"' in source or "r'" in source, 'Use raw strings like r"\\d+" for patterns.')
 
 --- hints
-- Email: `r"[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}"`.
-- Phone: `re.fullmatch` with alternatives, e.g. `r"\(\d{3}\) \d{3}-\d{4}|\d{3}([-.]?)\d{3}\1\d{4}"`. `\1` repeats whatever separator group 1 matched.
-- Dates: `\b(\d{4})-(\d{2})-(\d{2})\b`, and `findall` returns tuples of strings. Convert them with `tuple(map(int, t))`.
-- `re.sub` accepts a function: `lambda m: "#" * len(m.group())`.
+### find_emails
+- Build the pattern piece by piece. The name part is "one or more of letters, digits, `.`, `_`, `+`, `-`": `[\w.+-]+` (`\w` covers letters, digits and `_`).
+- Then `@`, then the domain. Write it as a word part `[\w-]+` followed by **optional** extra `.word` parts in a non-capturing group: `(?:\.[\w-]+)*`.
+- Finish with the ending: a dot and 2+ letters, `\.[A-Za-z]{2,}`. Join all the pieces, compile, and `return EMAIL.findall(text)`.
+### is_phone
+- You have two shapes: the bracket one, `\(\d{3}\) \d{3}-\d{4}`, and the "same separator" one: 3 digits, an optional `-` or `.`, 3 digits, the **same** separator again, 4 digits.
+- The second shape: `\d{3}([-.]?)\d{3}\1\d{4}`. The empty separator also counts, which covers `5551234567`.
+- Join the two shapes with `|`, compile it, and `return PHONE.fullmatch(text) is not None`.
+### extract_dates
+- Use three capturing groups with word edges: `\b(\d{4})-(\d{2})-(\d{2})\b`.
+- `findall` then gives tuples of strings like `("2026", "12", "25")`.
+- Convert each one: `[tuple(map(int, parts)) for parts in DATE.findall(text)]`.
+### redact
+- The pattern is "4 or more digits": `\d{4,}`.
+- Replace each match with `#` repeated to the match's length: `LONG.sub(lambda m: "#" * len(m.group()), text)`.
 
 --- solution
 import re
@@ -1639,12 +2093,67 @@ for row in reader:            # {'name': 'bolt', 'qty': '3'}: every value is a s
 `io.StringIO` makes a string act like a file. CSV values are always text, so convert numbers yourself.
 
 --- task
-1. `load_users(text)` parses a JSON **list** of objects, each needing `"name"` (non-empty str) and `"age"` (int, 0–150). It returns the list. Problems raise `ValueError`:
-   - not valid JSON → message starting `"invalid JSON"`
-   - not a list → `"expected a list"`
-   - bad item → `"user N: ..."` where N is the 0-based index
-2. `users_to_json(users)` returns JSON with keys sorted, 2-space indentation, and non-ASCII kept as-is (`ensure_ascii=False`).
-3. `summarize_csv(text)` reads CSV with columns `category,item,amount` and returns `{category: total}` with totals rounded to 2 decimals, categories in first-seen order. Skip rows whose amount isn't a number.
+Write **three functions** that read and write data formats.
+
+**1. `load_users(text)`**
+- **Takes:** text that should be a JSON **list** of user objects, each with a `"name"` and an `"age"`.
+- **Returns:** the parsed list, if everything is valid.
+- **Raises `ValueError`** with these messages:
+  - text that isn't valid JSON → a message starting `"invalid JSON"`
+  - valid JSON that isn't a list → exactly `"expected a list"`
+  - a bad user → a message starting `"user N:"`, where N is the user's position counting from **0**. A user is bad if it isn't an object, if `"name"` isn't a non-empty string, or if `"age"` isn't a whole number from 0 to 150. (`true` and `false` are **not** valid ages.)
+
+**2. `users_to_json(users)`**: **returns** the users as JSON text with keys **sorted**, indented by **2 spaces**, and non-English characters kept as they are (not turned into `\u` codes).
+- `users_to_json([{"name": "Ёж", "age": 2}])` returns:
+  ```
+  [
+    {
+      "age": 2,
+      "name": "Ёж"
+    }
+  ]
+  ```
+
+**3. `summarize_csv(text)`**
+- **Takes:** CSV text with the header `category,item,amount`.
+- **Returns:** a dict of category → total amount, totals rounded to 2 decimals, with categories in the order they first appear. Rows whose amount isn't a number are skipped.
+- `"category,item,amount\nfood,apple,1.20\ntools,saw,15\nfood,bread,2.5\ntools,oops,n/a\n"` gives `{"food": 3.7, "tools": 15.0}`.
+
+--- toolbox
+### Catching bad JSON
+`json.loads` raises `json.JSONDecodeError` on invalid text. `raise NewError(...) from e` raises your own error while keeping the original as its cause.
+
+```python
+import json
+try:
+    json.loads("{oops")
+except json.JSONDecodeError as e:
+    print("bad:", e)
+```
+
+### Pretty, stable JSON
+
+```python
+import json
+print(json.dumps({"b": 1, "a": "é"}, indent=2, sort_keys=True, ensure_ascii=False))
+```
+
+### The bool trap
+In Python, `True` and `False` count as integers, so `isinstance(True, int)` is `True`! To accept only real whole numbers, rule out bools explicitly.
+
+```python
+for v in (3, True, "3"):
+    print(v, isinstance(v, int) and not isinstance(v, bool))   # 3 True / True False / 3 False
+```
+
+### Reading CSV from a string
+`csv.DictReader` reads CSV and gives each row as a dict keyed by the header names. `io.StringIO(text)` makes a string act like a file, so the reader can use it.
+
+```python
+import csv, io
+for row in csv.DictReader(io.StringIO("name,qty\nbolt,3\n")):
+    print(row)   # {'name': 'bolt', 'qty': '3'}  every value is text
+```
 
 --- starter
 import csv
@@ -1700,10 +2209,17 @@ def test_csv():
     expect(list(summarize_csv(text)), ["food", "tools"])
 
 --- hints
-- `except json.JSONDecodeError as e: raise ValueError(f"invalid JSON: {e}") from e`
-- `isinstance(True, int)` is True! Exclude bools explicitly when checking ages.
-- `json.dumps(users, indent=2, sort_keys=True, ensure_ascii=False)`
-- `csv.DictReader(io.StringIO(text))`, `float(row["amount"])` inside try/except ValueError, and `totals[cat] = totals.get(cat, 0) + amount`.
+### load_users
+- Parse inside `try:`. In `except json.JSONDecodeError as e:`, raise `ValueError(f"invalid JSON: {e}")`.
+- Then `if not isinstance(data, list): raise ValueError("expected a list")`.
+- Loop with `for index, user in enumerate(data):` and check each user. A small helper `_check_user(index, user)` keeps it readable. Check in order: is it a dict? Is the name a non-empty string (`isinstance(name, str) and name.strip()`)?
+- Age check: `isinstance(age, int) and not isinstance(age, bool) and 0 <= age <= 150`. If any check fails, `raise ValueError(f"user {index}: ...")`. Return `data` at the end.
+### users_to_json
+- It's one `json.dumps` call with three keyword arguments. Look at "Pretty, stable JSON" in the Toolbox.
+### summarize_csv
+- Loop over `csv.DictReader(io.StringIO(text))`. Each `row` is a dict with `"category"`, `"item"` and `"amount"` keys.
+- Convert the amount inside `try: amount = float(row["amount"])` and `except ValueError: continue` (skip that row).
+- Add it up: `totals[cat] = totals.get(cat, 0) + amount`. Then return `{cat: round(total, 2) for cat, total in totals.items()}`.
 
 --- solution
 import csv
@@ -1762,21 +2278,85 @@ returns: add, pending, to_json
 summary: A task list with ids, priorities, tags, completion and JSON save/load.
 
 --- task
-**Part 1: `@dataclass Task`** with fields `id: int`, `title: str`, `priority: int = 3` (1 = highest), `done: bool = False`, `tags: list[str]` (default: empty list).
+Build a task tracker in four parts.
 
-**Part 2: `class TaskList`**
-- `add(title, priority=3, tags=())` validates that the title isn't blank and priority is 1–5 (`ValueError`), assigns ids 1, 2, 3, … and returns the new `Task`. The title is stripped and tags are lowercased.
-- `complete(task_id)` marks it done (`KeyError` for an unknown id).
-- `len(tasks)` counts all tasks, and iterating yields tasks in id order.
+**Part 1: `Task`**: a dataclass with these fields, in this order:
+- `id: int`
+- `title: str`
+- `priority: int = 3` (1 is the highest priority, 5 the lowest)
+- `done: bool = False`
+- `tags: list[str]`, defaulting to an empty list. Every task must get its **own** list (see the Toolbox).
+
+**Part 2: `TaskList`**: a class that holds tasks.
+- `add(title, priority=3, tags=())` creates a task, stores it and **returns** it:
+  - ids are given out automatically: 1, 2, 3, …
+  - the title is stripped of surrounding spaces, and tags are lowercased
+  - raises `ValueError` if the title is blank or the priority isn't 1–5
+- `complete(task_id)` marks that task as done. It raises `KeyError` if there's no task with that id.
+- `len(tasks)` gives the number of tasks, and `for task in tasks:` loops over them in id order.
 
 **Part 3: queries**
-- `pending()` returns not-done tasks sorted by priority, then id.
-- `by_tag(tag)` returns tasks having that tag (case-insensitive), in id order.
+- `pending()` **returns** the tasks that aren't done, sorted by priority (1 first), then by id.
+- `by_tag(tag)` **returns** the tasks that have that tag (ignoring case), in id order.
 
-**Part 4: persistence**
-- `to_json()` returns a JSON string: `{"next_id": n, "tasks": [ ...task dicts... ]}`.
-- `TaskList.from_json(text)` is a **classmethod** that rebuilds an equal list. New ids continue after the old ones, even if the last task was deleted.
-- `remove(task_id)` deletes a task (`KeyError` if unknown). Ids are never reused.
+**Part 4: saving and loading**
+- `remove(task_id)` deletes a task (`KeyError` if unknown). Ids are **never reused**, even after a removal.
+- `to_json()` **returns** JSON text shaped like `{"next_id": 4, "tasks": [ ...one dict per task... ]}`.
+- `TaskList.from_json(text)` is a **classmethod** that builds a new `TaskList` from that text. The rebuilt list has equal tasks, and its next id continues from the saved `next_id`.
+
+--- toolbox
+### A fresh default list per object: `field(default_factory=list)`
+A dataclass can't use `= []` as a default (it would be shared). `field(default_factory=list)` calls `list()` to make a new empty list for each object.
+
+```python
+from dataclasses import dataclass, field
+
+@dataclass
+class Bag:
+    items: list = field(default_factory=list)
+
+a, b = Bag(), Bag()
+a.items.append(1)
+print(b.items)   # []
+```
+
+### Dataclass to dict and back: `asdict` and `**`
+
+```python
+from dataclasses import dataclass, field, asdict
+
+@dataclass
+class Bag:
+    items: list = field(default_factory=list)
+
+d = asdict(Bag([1, 2]))      # {'items': [1, 2]}
+again = Bag(**d)             # ** spreads the dict into keyword arguments
+print(again == Bag([1, 2]))  # True: dataclasses compare field by field
+```
+
+### `len()` and `for` on your own class
+
+```python
+class Shelf:
+    def __init__(self):
+        self._books = {}
+    def __len__(self):
+        return len(self._books)
+    def __iter__(self):
+        return iter(self._books.values())
+```
+
+### Alternative constructors: `@classmethod`
+A classmethod receives the class itself as `cls` instead of an object. `cls()` creates a new object, so it's the usual way to write "build one from saved data".
+
+```python
+class Shelf:
+    @classmethod
+    def from_titles(cls, titles):
+        shelf = cls()
+        ...
+        return shelf
+```
 
 --- starter
 import json
@@ -1857,11 +2437,22 @@ def test_ids_not_reused():
     expect(data["next_id"], 4)
 
 --- hints
-- `tags: list[str] = field(default_factory=list)`
-- Store tasks in a dict `{id: Task}` plus `self._next_id = 1`. Dicts keep insertion order, which here is id order.
-- `__iter__` can `return iter(self._tasks.values())`.
-- `asdict(task)` turns a dataclass into a dict, and `Task(**d)` rebuilds it.
-- `@classmethod def from_json(cls, text):` creates `tl = cls()` and fills it in.
+### Part 1: Task
+- `@dataclass` above `class Task:` and one line per field, like `priority: int = 3`. Fields without defaults must come first.
+- The tags line is `tags: list[str] = field(default_factory=list)`.
+### Part 2: TaskList
+- In `__init__`, store tasks in a dict keyed by id, `self._tasks = {}`, plus a counter, `self._next_id = 1`. A dict keeps insertion order, which is also id order.
+- `add`: strip the title and validate it and the priority, then create `Task(self._next_id, title, priority, tags=[t.lower() for t in tags])`, store it under its id, add 1 to `self._next_id`, and return the task.
+- `complete`: `if task_id not in self._tasks: raise KeyError(task_id)`, then set `.done = True` on that task.
+- `__len__` returns `len(self._tasks)`, and `__iter__` returns `iter(self._tasks.values())`.
+### Part 3: queries
+- Because `__iter__` exists, you can write `for t in self` inside your own methods.
+- `pending`: `sorted([t for t in self if not t.done], key=lambda t: (t.priority, ____))`.
+- `by_tag`: lowercase the tag once, then `[t for t in self if tag in t.tags]`.
+### Part 4: saving and loading
+- `to_json`: `json.dumps({"next_id": self._next_id, "tasks": [asdict(t) for t in self]})`.
+- `from_json(cls, text)`: `data = json.loads(text)`, `tasks = cls()`, then for each dict in `data["tasks"]` make `Task(**raw)` and store it in `tasks._tasks` under its id.
+- Don't forget `tasks._next_id = data["next_id"]` before returning. That's what keeps ids from being reused. `remove` is just `del self._tasks[task_id]` after the same `KeyError` check as `complete`.
 
 --- solution
 import json
