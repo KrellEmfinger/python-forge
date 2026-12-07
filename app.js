@@ -4,7 +4,7 @@
 (() => {
 "use strict";
 
-const APP_VERSION = "1.2.0";
+const APP_VERSION = "1.3.0";
 const REPO = "https://github.com/KrellEmfinger/python-forge";
 const STORE = "python-forge.v1";
 const REPEAT_DAYS = [3, 7, 21, 60, 120];
@@ -617,7 +617,8 @@ function viewChallenge(id, repeat) {
   const pane = matchMedia("(max-width: 960px)").matches ? "learn" : "both";
   const left = `<div class="lesson">${c.lesson || ""}</div>
     ${c.kind === "read" ? "" : `<div class="task lesson"><h2>${c.kind === "build" ? "The build" : "Your task"}</h2>${c.task}</div>
-    <div class="hints card" style="margin-top:16px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Hints</h3><button class="btn ghost sm" id="hintBtn" type="button"></button></div><ol id="hintList"></ol></div>
+    ${c.toolbox ? `<div class="toolbox lesson"><h2>Toolbox</h2><p class="muted small">New things this task uses, explained. Press Try it on any example to run it.</p>${c.toolbox}</div>` : ""}
+    <div class="hints card" style="margin-top:16px"><h3 style="margin:0 0 4px">Hints</h3><p class="muted small" style="margin:0" id="hintNote"></p><div id="hintList"></div></div>
     <details class="card" style="margin-top:12px"><summary>Read the tests (${c.test_count})</summary><pre class="code" data-lang="python"><code>${esc(c.tests)}</code></pre></details>
     <div class="card" style="margin-top:12px" id="solBox"></div>`}`;
   const right = c.kind === "read" ? `<div id="quiz"></div><div class="card"><h3>Scratchpad</h3><p class="muted small">Try anything from the lesson. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> runs it.</p><div id="scratch"></div><div class="toolbar" style="margin-top:10px"><button class="btn" id="runScratch" type="button">Run ▶</button><span class="muted small" data-engine></span></div><div class="out" style="margin-top:10px"><div class="out-body"><pre class="term" id="scratchOut"></pre></div></div></div>`
@@ -664,15 +665,21 @@ function bindChallenge() {
   if (p.done && !repeat) paintWon(p.attempts.at(-1), true);
 }
 function paintHints() {
-  const { c } = CV, p = P(c.id);
-  const shown = p.done && !CV.repeat ? c.hints.length : Math.min(p.cur?.hints || 0, c.hints.length);
-  $("#hintList").innerHTML = c.hints.slice(0, shown).map((h) => `<li>${h}</li>`).join("");
+  const { c } = CV, p = P(c.id), all = p.done && !CV.repeat;
+  const groups = Array.isArray(c.hints[0]?.items) ? c.hints : [{ part: "", items: c.hints }];
+  const used = p.cur?.hb || {};
+  $("#hintNote").textContent = all ? "All hints shown." : "Stuck? Each hint goes one step further than the last, so take one at a time. Hints are noted with your time.";
+  $("#hintList").innerHTML = groups.map((g, gi) => {
+    const shown = all ? g.items.length : Math.min(used[gi] || 0, g.items.length);
+    return `<div class="hgroup">${groups.length > 1 || g.part ? `<div class="hhead"><b>${g.part ? `<code>${esc(g.part)}</code>` : "Hints"}</b>` : `<div class="hhead"><span></span>`}
+      ${shown < g.items.length ? `<button class="btn ghost sm" type="button" data-hg="${gi}">${shown ? "Next hint" : "Show a hint"} (${shown}/${g.items.length})</button>` : ""}</div>
+      ${shown ? `<ol>${g.items.slice(0, shown).map((h, i) => `<li><span class="hstep">${["Nudge", "Clue", "Closer", "Almost there", "Last step"][Math.min(i, 4)]}</span> ${h}</li>`).join("")}</ol>` : ""}</div>`;
+  }).join("");
+  $$("[data-hg]", $("#hintList")).forEach((b) => b.addEventListener("click", () => {
+    if (p.cur) { p.cur.hb ||= {}; p.cur.hb[b.dataset.hg] = (p.cur.hb[b.dataset.hg] || 0) + 1; p.cur.hints = (p.cur.hints || 0) + 1; }
+    save(); paintHints();
+  }));
   gloss($("#hintList"));
-  const btn = $("#hintBtn");
-  btn.hidden = shown >= c.hints.length;
-  btn.textContent = shown ? `Next hint (${shown}/${c.hints.length})` : `Show a hint (${c.hints.length})`;
-  btn.onclick = () => { if (p.cur) p.cur.hints = (p.cur.hints || 0) + 1; save(); paintHints(); };
-  if (!shown) $("#hintList").innerHTML = `<li class="muted" style="list-style:none;margin-left:-1.3em">Stuck? Hints reveal one at a time and are noted with your time.</li>`;
 }
 function paintSolution() {
   const { c } = CV, p = P(c.id), box = $("#solBox");

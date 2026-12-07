@@ -102,16 +102,43 @@ returns: squares_of_evens, word_lengths, flatten, transpose
 summary: Four one-liners: filter, map to a dict, flatten and transpose.
 
 --- task
-Write each function body as a single comprehension.
+Write **four functions**, and try to make each one a single `return` line with a **comprehension** (from the lesson). The last test checks that you used at least four of them.
 
-1. `squares_of_evens(nums)` returns the squares of the even numbers, in order.
-   - `squares_of_evens([1, 2, 3, 4])` → `[4, 16]`
-2. `word_lengths(text)` returns `{word: length}` for each word in the text, **lowercased**.
-   - `word_lengths("Hi There hi")` → `{"hi": 2, "there": 5}`
-3. `flatten(matrix)` turns a list of lists into one list.
-   - `flatten([[1, 2], [3], []])` → `[1, 2, 3]`
-4. `transpose(matrix)` swaps rows and columns of a rectangular matrix.
-   - `transpose([[1, 2, 3], [4, 5, 6]])` → `[[1, 4], [2, 5], [3, 6]]`
+**1. `squares_of_evens(nums)`**
+- **Takes:** a list of whole numbers.
+- **Returns:** a list of the **squares** (the number times itself) of only the **even** numbers, in their original order.
+- **Examples:** `squares_of_evens([1, 2, 3, 4])` returns `[4, 16]`, `squares_of_evens([-2, 0, 7])` returns `[4, 0]`.
+
+**2. `word_lengths(text)`**
+- **Takes:** a sentence.
+- **Returns:** a **dict** mapping each word, **lowercased**, to its length. Words are separated by spaces. A word that appears twice just appears once in the dict.
+- **Examples:** `word_lengths("Hi There hi")` returns `{"hi": 2, "there": 5}`, `word_lengths("")` returns `{}`.
+
+**3. `flatten(matrix)`**
+- **Takes:** a list of lists, like `[[1, 2], [3], []]`.
+- **Returns:** one flat list with every inner item, in order: `[1, 2, 3]`.
+
+**4. `transpose(matrix)`**
+- **Takes:** a rectangular grid: a list of rows, where every row has the same length.
+- **Returns:** the grid with rows and columns swapped. The first column becomes the first row, and so on.
+- **Example:** `transpose([[1, 2, 3], [4, 5, 6]])` returns `[[1, 4], [2, 5], [3, 6]]`.
+
+--- toolbox
+### Looping over positions: `range(len(...))`
+To visit every column of a grid by number, loop over `range(len(row))`. It gives 0, 1, 2, … up to the row's length minus one.
+
+```python
+row = ["a", "b", "c"]
+print(list(range(len(row))))   # [0, 1, 2]
+```
+
+### Pairing things up: `zip`
+`zip(a, b)` walks two lists side by side, giving `(a[0], b[0])`, then `(a[1], b[1])`, and so on. `zip(*grid)` passes every row of a grid to `zip` at once, which pairs up the first items of every row, then the second items… That's exactly a column!
+
+```python
+grid = [[1, 2], [3, 4]]
+print(list(zip(*grid)))   # [(1, 3), (2, 4)]   tuples, so wrap each in list() if you need lists
+```
 
 --- starter
 def squares_of_evens(nums):
@@ -155,10 +182,22 @@ def test_comprehensions_used():
     check(len(comps) >= 4, f"Found {len(comps)} comprehension(s). Aim for one in each function.")
 
 --- hints
-- Square and filter: `[n * n for n in nums if ...]`.
-- `{w: len(w) for w in text.lower().split()}`.
-- Flatten: two `for` clauses, outer first.
-- Transpose: for each column index `i`, collect `row[i]` from every row. `range(len(matrix[0]))` gives the column indexes. (Bonus: `[list(col) for col in zip(*matrix)]`.)
+### squares_of_evens
+- A list comprehension has the shape `[what_to_keep for item in items if condition]`.
+- "What to keep" is the square, `n * n`. The condition is "n is even", which is `n % 2 == 0`.
+- `return [n * n for n in nums if ________]`
+### word_lengths
+- A dict comprehension looks like a list comprehension with `{key: value for ...}`.
+- Lowercase the whole text first, then split it into words: `text.lower().split()`.
+- `return {word: ______ for word in text.lower().split()}`, where the value is the word's length.
+### flatten
+- With a normal loop you'd write two loops: `for row in matrix:` and inside it `for cell in row:`, appending each `cell`.
+- A comprehension can hold both `for` parts, written in the **same order** as the nested loops.
+- `return [cell for row in matrix for ____ in ___]`
+### transpose
+- Think column by column: column number `i` is made of `row[i]` from every row.
+- With a loop: for each `i` in `range(len(matrix[0]))`, build `[row[i] for row in matrix]`. That's one new row.
+- Put that inside another comprehension: `[[row[i] for row in matrix] for i in range(len(matrix[0]))]`. (Or try the `zip(*matrix)` trick from the Toolbox, turning each tuple into a list.)
 
 --- solution
 def squares_of_evens(nums):
@@ -200,12 +239,54 @@ sorted(people, key=lambda p: (-p[1], p[0]))   # age high→low, then name
 `min`, `max` take the same `key=`: `max(words, key=len)`.
 
 --- task
-1. `sort_by_last(names)` sorts `"First Last"` strings by last name, then first name (case-insensitive).
-   - `["Grace Hopper", "Alan Turing", "Ada Lovelace", "alan Hopper"]` → `["alan Hopper", "Grace Hopper", "Ada Lovelace", "Alan Turing"]`
-2. `top_n(scores, n)` takes a dict `{name: score}` and returns the best `n` as `(name, score)` tuples, highest score first and ties by name.
-3. `longest_word(text)` returns the longest word, ignoring the punctuation `.,!?;:` around words. On a tie, the **first** one wins.
-   - `longest_word("Hi, wonderful world!")` → `"wonderful"`
-4. `rank_words(words)` sorts by length (short first), then alphabetically.
+Write **four functions** that use `sorted()`, `min()` or `max()` with a `key=` function (see the lesson above).
+
+**1. `sort_by_last(names)`**
+- **Takes:** a list of names in the form `"First Last"` (exactly two words each).
+- **Returns:** a **new** sorted list, ordered by **last name**, and by **first name** when last names match. Ignore upper/lower case when comparing. Don't change the original list.
+- **Example:** `["Grace Hopper", "Alan Turing", "Ada Lovelace", "alan Hopper"]` returns `["alan Hopper", "Grace Hopper", "Ada Lovelace", "Alan Turing"]`.
+
+**2. `top_n(scores, n)`**
+- **Takes:** a dict `{name: score}` and a number `n`.
+- **Returns:** a list of the best `n` entries as `(name, score)` tuples, **highest score first**. Equal scores are ordered by name A→Z. If `n` is bigger than the number of entries, return them all.
+- **Example:** `top_n({"cy": 90, "ada": 95, "bob": 90, "dee": 70}, 3)` returns `[("ada", 95), ("bob", 90), ("cy", 90)]`.
+
+**3. `longest_word(text)`**
+- **Takes:** a sentence.
+- **Does:** splits it into words and trims these punctuation marks from the ends of each word: `.` `,` `!` `?` `;` `:`
+- **Returns:** the longest trimmed word. On a tie, the one that comes **first** wins.
+- **Examples:** `longest_word("Hi, wonderful world!")` returns `"wonderful"`, `longest_word("cat dog emu")` returns `"cat"`.
+
+**4. `rank_words(words)`**
+- **Returns:** the words sorted by **length** (shortest first), and alphabetically when lengths are equal.
+- **Example:** `rank_words(["pear", "fig", "apple", "kiwi", "ab"])` returns `["ab", "fig", "kiwi", "pear", "apple"]`.
+
+--- toolbox
+### A key function can be a normal `def`
+`key=` accepts any function, not just a `lambda`. When the key needs a couple of steps, a small named function inside your function reads better.
+
+```python
+def by_length_then_text(word):
+    return (len(word), word)
+
+print(sorted(["bb", "a", "ab"], key=by_length_then_text))   # ['a', 'ab', 'bb']
+```
+
+### Trimming certain characters: `.strip(chars)`
+`.strip()` with text inside the brackets removes **any** of those characters from both ends, but never from the middle.
+
+```python
+print("!!wow,".strip("!,"))   # wow
+```
+
+### Dict items as pairs, and taking the first few
+`scores.items()` gives `(key, value)` tuples. A slice like `[:3]` takes the first three items of a list, and it's fine if the list is shorter.
+
+```python
+d = {"a": 1, "b": 2}
+print(list(d.items()))      # [('a', 1), ('b', 2)]
+print([1, 2][:5])           # [1, 2]
+```
 
 --- starter
 def sort_by_last(names):
@@ -254,10 +335,20 @@ def test_rank():
     expect(rank_words(["pear", "fig", "apple", "kiwi", "ab"]), ["ab", "fig", "kiwi", "pear", "apple"])
 
 --- hints
-- `name.split()` gives `[first, last]`. Return `(last.lower(), first.lower())` as the key.
-- `sorted()` returns a new list, so the input stays as it was.
-- `sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))[:n]`
-- `word.strip(".,!?;:")` trims punctuation from both ends. `max` returns the first maximal item.
+### sort_by_last
+- Your key function receives one full name, like `"Grace Hopper"`, and must return what to sort by.
+- `first, last = full.split()` gives you both parts.
+- Return a tuple, last name first: `return (last.lower(), first.lower())`. Then `return sorted(names, key=key)`. `sorted` already makes a new list.
+### top_n
+- Work with the pairs: `scores.items()` gives `(name, score)` tuples.
+- Sort them with a key that puts high scores first and breaks ties by name: `lambda kv: (-kv[1], kv[0])`. (`kv[1]` is the score; the minus flips it.)
+- `sorted(scores.items(), key=...)` gives the full ranking. Slice off the first `n` with `[:n]` and return it.
+### longest_word
+- First make the list of cleaned words: `[w.strip(".,!?;:") for w in text.split()]`.
+- `max(words, key=len)` finds the longest. When there's a tie, `max` keeps the first one it saw, which is exactly the rule here.
+### rank_words
+- Sort by two things: length first, then the word itself.
+- `return sorted(words, key=lambda w: (len(w), ___))`
 
 --- solution
 def sort_by_last(names):
@@ -419,14 +510,57 @@ returns: safe_int, parse_config
 summary: Parse numbers and config lines, raising clear errors with line numbers.
 
 --- task
-1. `safe_int(text, default=0)` returns `int(text)` (surrounding spaces allowed), or `default` if the text isn't a whole number.
-2. Define `class ConfigError(ValueError)`.
-3. `parse_config(lines)` turns lines like `"name = forge"` into a dict:
-   - Strip spaces around keys and values.
-   - Skip blank lines and lines starting with `#` (after leading spaces).
-   - A line without `=`, or with an empty key, raises `ConfigError` with a message starting `"line N:"` (counting from 1).
-   - A key that appears twice raises `ConfigError("line N: duplicate key 'name'")`.
-   - Only split on the **first** `=`: `"url = a=b"` → `{"url": "a=b"}`.
+**1. `safe_int(text, default=0)`**
+- **Takes:** some text, and an optional `default` value (0 if not given).
+- **Returns:** the text converted to a whole number with `int()`. Spaces around it are fine.
+- **If** the text isn't a whole number (like `"4.2"` or `"abc"`), return `default` instead of crashing.
+- **Examples:** `safe_int("42")` returns `42`, `safe_int(" -7 ")` returns `-7`, `safe_int("abc", default=None)` returns `None`.
+
+**2. `ConfigError`**: create your own error type, a class named `ConfigError` that is a kind of `ValueError` (see the Toolbox).
+
+**3. `parse_config(lines)`**
+- **Takes:** a list of text lines like `"name = forge"`.
+- **Returns:** a dict of key → value, e.g. `{"name": "forge"}`, with spaces trimmed around both key and value (values stay strings).
+- **Skip** blank lines, and lines whose first non-space character is `#` (comments).
+- **Split only on the first `=`**: `"url = a=b"` gives `{"url": "a=b"}`.
+- **Raise `ConfigError`** (counting lines from 1, including skipped ones):
+  - a line with no `=` → message starting `"line N:"`
+  - a line with nothing before the `=` → message starting `"line N:"`
+  - a key that already appeared → exactly `"line N: duplicate key 'name'"`
+
+--- toolbox
+### Your own error type
+Making a class that inherits from `ValueError` creates a new error type. It acts like a `ValueError` in every way but has its own name. A class body can be just a docstring.
+
+```python
+class TooCold(ValueError):
+    """Temperature below the allowed range."""
+
+raise TooCold("line 3: too cold")   # raises it with a message
+```
+
+### Splitting at the first `=`: `.partition()`
+`text.partition("=")` always returns three parts: before, the separator, and after. If there's no `=`, the middle part is `""`, which is an easy way to detect a missing `=`.
+
+```python
+print("url = a=b".partition("="))   # ('url ', '=', ' a=b')
+print("oops".partition("="))        # ('oops', '', '')
+```
+
+### Line numbers from 1: `enumerate(..., start=1)`
+
+```python
+for number, line in enumerate(["a", "b"], start=1):
+    print(number, line)   # 1 a / 2 b
+```
+
+### Quotes in messages: `!r`
+`{key!r}` inside an f-string shows the value the way Python would write it, with quotes for strings.
+
+```python
+key = "name"
+print(f"duplicate key {key!r}")   # duplicate key 'name'
+```
 
 --- starter
 def safe_int(text, default=0):
@@ -472,10 +606,17 @@ def test_parse_duplicate():
     expect(str(err), "line 3: duplicate key 'a'")
 
 --- hints
-- `try: return int(text) except ValueError: return default`. `int(" 5 ")` already ignores spaces.
-- `class ConfigError(ValueError): pass`, or give it a docstring instead of `pass`.
-- `for number, raw in enumerate(lines, start=1):`
-- `key, sep, value = line.partition("=")` splits on the first `=`, and `sep` is `""` when there isn't one.
+### safe_int
+- Trying something that might fail is what `try` / `except` is for (see the lesson above).
+- Put `return int(text)` inside `try:`. What error does `int("abc")` raise? Catch exactly that one.
+- In the `except ValueError:` block, `return default`.
+### ConfigError
+- It's two lines: `class ConfigError(ValueError):` and an indented docstring (or `pass`) underneath.
+### parse_config
+- Start with `config = {}` and loop with `for number, raw in enumerate(lines, start=1):`. Strip each line first: `line = raw.strip()`.
+- Skip the lines you don't care about early: `if not line or line.startswith("#"): continue`.
+- Split with `key, sep, value = line.partition("=")`, then `key = key.strip()`. Now check the error cases in order: `if not sep:` (no `=`) → `raise ConfigError(f"line {number}: ...")`; `if not key:` → same idea.
+- Duplicate check: `if key in config:` → `raise ConfigError(f"line {number}: duplicate key {key!r}")`. Otherwise `config[key] = value.strip()`. After the loop, `return config`.
 
 --- solution
 def safe_int(text, default=0):
@@ -523,14 +664,59 @@ returns: pairwise_diff, full_names, all_unique, positions, numbered
 summary: Replace index juggling with the built-ins made for it.
 
 --- task
-1. `pairwise_diff(nums)` returns the differences between neighbors.
-   - `pairwise_diff([1, 4, 9, 16])` → `[3, 5, 7]`
-2. `full_names(firsts, lasts)` returns `"First Last"` strings, stopping at the shorter list.
-3. `all_unique(items)` returns `True` if no item repeats.
-4. `positions(items, target)` returns every index where `target` appears.
-5. `numbered(lines)` returns `["1. first", "2. second", ...]`.
+Write **five functions** using `enumerate`, `zip` and friends. Don't use `range(len(...))` anywhere; the last test checks.
 
-Try not to use `range(len(...))` anywhere.
+**1. `pairwise_diff(nums)`**
+- **Returns:** a list of the differences between each number and the **next** one (next minus current).
+- **Examples:** `pairwise_diff([1, 4, 9, 16])` returns `[3, 5, 7]`, `pairwise_diff([5])` returns `[]`.
+
+**2. `full_names(firsts, lasts)`**
+- **Takes:** a list of first names and a list of last names.
+- **Returns:** a list of `"First Last"` strings, pairing them in order and stopping when the **shorter** list runs out.
+- **Example:** `full_names(["Ada", "Alan", "Grace"], ["Lovelace", "Turing"])` returns `["Ada Lovelace", "Alan Turing"]`.
+
+**3. `all_unique(items)`**
+- **Returns:** `True` if no item appears more than once, otherwise `False`. An empty input counts as unique.
+- **Examples:** `all_unique([1, 2, 3])` returns `True`, `all_unique("hello")` returns `False`.
+
+**4. `positions(items, target)`**
+- **Returns:** a list of every **index** (position, counting from 0) where `target` appears.
+- **Examples:** `positions("banana", "a")` returns `[1, 3, 5]`, `positions([1, 2], 9)` returns `[]`.
+
+**5. `numbered(lines)`**
+- **Returns:** the lines with numbers in front, counting from 1: `numbered(["first", "second"])` returns `["1. first", "2. second"]`.
+
+--- toolbox
+### Walking two lists together: `zip`
+`zip(a, b)` gives pairs: the first items of both, then the second items of both… It **stops at the shorter list**.
+
+```python
+for x, y in zip([1, 2, 3], ["a", "b"]):
+    print(x, y)   # 1 a / 2 b
+```
+
+### Each item and the next one
+`nums[1:]` is the list without its first item. Zipping a list with that shifted copy pairs every item with its neighbor.
+
+```python
+nums = [1, 4, 9]
+print(list(zip(nums, nums[1:])))   # [(1, 4), (4, 9)]
+```
+
+### Position and item together: `enumerate`
+`enumerate(items)` gives `(index, item)` pairs starting at 0. Add `start=1` to count from 1 instead.
+
+```python
+for i, ch in enumerate("hey"):
+    print(i, ch)   # 0 h / 1 e / 2 y
+```
+
+### Duplicates vanish in a set
+`set(items)` drops repeats, so if the set is smaller than the original, something was repeated.
+
+```python
+print(len("hello"), len(set("hello")))   # 5 4
+```
 
 --- starter
 def pairwise_diff(nums):
@@ -582,11 +768,22 @@ def test_no_range_len():
     check("range(len(" not in source.replace(" ", ""), "Use enumerate/zip instead of range(len(...)).")
 
 --- hints
-- `zip(nums, nums[1:])` pairs each number with the next one.
-- `zip` stops at the shorter input automatically.
-- A set drops duplicates, so compare lengths.
-- `[i for i, item in enumerate(items) if item == target]`
-- `enumerate(lines, start=1)`
+### pairwise_diff
+- You need each number together with the one after it. The Toolbox shows how `zip(nums, nums[1:])` pairs neighbors.
+- For each pair `(a, b)` the difference is `b - a`.
+- `return [b - a for a, b in zip(____, ____)]`
+### full_names
+- `zip(firsts, lasts)` pairs them and already stops at the shorter list.
+- `return [f"{first} {last}" for first, last in zip(firsts, lasts)]`
+### all_unique
+- Compare how many items there are with how many **different** items there are.
+- `return len(set(items)) == len(items)`. (For a string, `len` counts characters, which works the same way.)
+### positions
+- `enumerate(items)` gives you each index next to its item.
+- Keep the index only when the item matches: `[i for i, item in enumerate(items) if item == ______]`
+### numbered
+- `enumerate(lines, start=1)` gives `(1, "first")`, `(2, "second")`…
+- `return [f"{n}. {line}" for n, line in enumerate(lines, start=1)]`
 
 --- solution
 def pairwise_diff(nums):
@@ -718,18 +915,61 @@ returns: format_table, wrap_text
 summary: Print aligned tables and wrap paragraphs to a width.
 
 --- task
-1. `format_table(headers, rows)` returns a single string:
-   - Each column is as wide as its longest cell (header included).
-   - Cells are left-aligned, columns are separated by `" | "`, and there's no trailing space at line ends.
-   - A separator line of `-` goes under the header, using `"-+-"` between columns.
-   - Cells can be any value. Convert them with `str()`.
-   ```
-   name  | lang   | year
-   ------+--------+-----
-   Ada   | Python | 1991
-   Grace | COBOL  | 59
-   ```
-2. `wrap_text(text, width)` returns a list of lines. Words are packed greedily (as many as fit, separated by single spaces) and no line exceeds `width`, unless a single word is longer than `width`, in which case it sits on its own line.
+**1. `format_table(headers, rows)`**
+- **Takes:** `headers`, a list of column titles, and `rows`, a list of rows (each a list of values, which can be numbers or text).
+- **Returns:** **one string** with lines separated by `"\n"` (no newline at the very end):
+  1. the header line
+  2. a rule line made of `-` characters
+  3. one line per row
+- **Column width** = the length of the longest cell in that column, header included. Convert every value to text with `str()` first.
+- **Cells** are left-aligned and padded with spaces to the column width, and columns are joined by `" | "`.
+- **The rule line** has as many `-` as each column is wide, with columns joined by `"-+-"`.
+- **No line** may end with spaces.
+- **Example:** `format_table(["name", "lang", "year"], [["Ada", "Python", 1991], ["Grace", "COBOL", 59]])` returns:
+  ```
+  name  | lang   | year
+  ------+--------+-----
+  Ada   | Python | 1991
+  Grace | COBOL  | 59
+  ```
+
+**2. `wrap_text(text, width)`**
+- **Returns:** a **list of lines**. Fill each line with as many words as fit, separated by single spaces, without the line getting longer than `width`.
+- If a single word is longer than `width`, it goes on a line by itself.
+- Extra spaces and newlines in `text` are ignored.
+- **Example:** `wrap_text("The quick brown fox jumps over the lazy dog", 12)` returns `["The quick", "brown fox", "jumps over", "the lazy dog"]`.
+
+--- toolbox
+### Padding to a width chosen at runtime
+`f"{cell:<{w}}"` pads `cell` with spaces on the right until it's `w` characters wide. The width can come from a variable. `"ab".ljust(5)` does the same thing.
+
+```python
+w = 6
+print(f"[{'Ada':<{w}}]")   # [Ada   ]
+```
+
+### Removing trailing spaces: `.rstrip()`
+
+```python
+print(repr("Grace | 59   ".rstrip()))   # 'Grace | 59'
+```
+
+### Columns of a grid: `zip(*rows)`
+`zip(*rows)` gives you the grid column by column (as tuples).
+
+```python
+rows = [["name", "lang"], ["Ada", "Python"]]
+print(list(zip(*rows)))   # [('name', 'Ada'), ('lang', 'Python')]
+```
+
+### Biggest of something: `max(...)` with a generator
+
+```python
+print(max(len(word) for word in ["a", "abc", "ab"]))   # 3
+```
+
+### Joining lines: `"\n".join(lines)`
+`"\n"` is a newline character, so joining with it puts each item on its own line.
 
 --- starter
 def format_table(headers, rows):
@@ -771,10 +1011,16 @@ def test_wrap_spaces():
     expect(wrap_text("  one   two\nthree ", 20), ["one two three"])
 
 --- hints
-- Make every row a list of strings first: `[headers] + [[str(c) for c in row] for row in rows]`.
-- Column widths: `[max(len(row[i]) for row in table) for i in range(len(headers))]`, or use `zip(*table)`.
-- `cell.ljust(w)` or `f"{cell:<{w}}"`, then `.rstrip()` each line.
-- For wrapping, keep a `current` list of words and its length. Start a new line when adding the next word (plus a space) would pass `width`.
+### format_table
+- Step 1, normalize: make one list of rows that includes the header and has every cell as text: `table = [[str(cell) for cell in row] for row in [headers] + rows]`.
+- Step 2, widths: for each column, the longest cell. `widths = [max(len(cell) for cell in column) for column in zip(*table)]`.
+- Step 3, render one row: pad each cell to its width and join with `" | "`: `" | ".join(f"{cell:<{w}}" for cell, w in zip(row, widths)).rstrip()`. Put that in a small helper function so you can reuse it for every row.
+- Step 4: the rule is `"-+-".join("-" * w for w in widths)`. Build the list `[header line, rule, row lines…]` and `return "\n".join(...)` it.
+### wrap_text
+- Walk through the words one at a time (`text.split()` handles all the extra spaces), keeping a `current` list of words for the line you're filling.
+- Before adding a word, work out how long the line would become: the current line's length + 1 (for the space) + the word's length. If `current` is empty, it's just the word's length.
+- If that would be longer than `width` **and** `current` isn't empty, finish the line: `lines.append(" ".join(current))`, then start fresh with `current = [word]`. Otherwise just `current.append(word)`.
+- After the loop, don't forget the last line: `if current: lines.append(" ".join(current))`. Then return `lines`.
 
 --- solution
 def format_table(headers, rows):
@@ -838,10 +1084,62 @@ def countdown(n):
 Python stops at about 1000 nested calls (`RecursionError`), so recursion suits *tree-shaped* data (nested lists, folders, JSON) more than long counting loops.
 
 --- task
-1. `sum_digits(n)` adds the digits of a non-negative int **recursively**: `sum_digits(1234)` → `10`.
-2. `flatten_deep(items)` flattens lists nested to any depth: `[1, [2, [3, [4]]], 5]` → `[1, 2, 3, 4, 5]`.
-3. `depth(items)` returns how deeply a list is nested: `[]` → `1`, `[1, [2]]` → `2`, `[[[]]]` → `3`. A non-list value has depth `0`.
-4. `stair_ways(n)` counts the ways to climb `n` stairs taking 1 or 2 steps at a time: `stair_ways(3)` → `3`, `stair_ways(0)` → `1`. It must handle `n = 80` quickly.
+Write **four functions**. Each solves its problem by working on a smaller piece of it (see the lesson above).
+
+**1. `sum_digits(n)`**
+- **Takes:** a whole number 0 or more.
+- **Returns:** the sum of its digits. It **must call itself** (be recursive); a test checks.
+- **Examples:** `sum_digits(1234)` returns `10` (1 + 2 + 3 + 4), `sum_digits(7)` returns `7`.
+
+**2. `flatten_deep(items)`**
+- **Takes:** a list whose items may be lists, which may contain lists, and so on, to any depth.
+- **Returns:** one flat list of all the non-list items, in order.
+- **Examples:** `flatten_deep([1, [2, [3, [4]]], 5])` returns `[1, 2, 3, 4, 5]`, `flatten_deep([[], [[]], "ab"])` returns `["ab"]` (strings count as items, not lists).
+
+**3. `depth(items)`**
+- **Returns:** how deeply lists are nested. Something that isn't a list has depth `0`, an empty list has depth `1`, and a list's depth is 1 more than the deepest thing inside it.
+- **Examples:** `depth([])` returns `1`, `depth([1, [2]])` returns `2`, `depth([[[]]])` returns `3`, `depth(5)` returns `0`.
+
+**4. `stair_ways(n)`**
+- **Takes:** a number of stairs, `n` (0 or more).
+- **Returns:** how many different ways you can climb them taking **1 or 2 steps** at a time.
+- **Examples:** `stair_ways(3)` returns `3` (1+1+1, 1+2, 2+1), `stair_ways(0)` returns `1` (one way: do nothing).
+- It must answer `stair_ways(80)` in well under a second.
+
+--- toolbox
+### Is it a list? `isinstance(x, list)`
+
+```python
+print(isinstance([1], list), isinstance("ab", list))   # True False
+```
+
+### The last digit and the rest
+`n % 10` is the last digit of `n`, and `n // 10` is everything before it.
+
+```python
+print(1234 % 10, 1234 // 10)   # 4 123
+```
+
+### `max()` of nothing: `default=`
+`max()` of an empty sequence is an error, unless you say what to use instead.
+
+```python
+print(max([], default=0))   # 0
+```
+
+### Remembering answers: `@cache`
+Put `@cache` (from `functools`) on the line above a `def`, and Python remembers the result for each argument. Calling the function again with the same argument returns the saved answer instantly. (Lines starting with `@` are *decorators*, covered in Going deeper.)
+
+```python
+from functools import cache
+
+@cache
+def slow_square(n):
+    print("computing", n)
+    return n * n
+
+slow_square(4); slow_square(4)   # prints "computing 4" only once
+```
 
 --- starter
 def sum_digits(n):
@@ -894,10 +1192,23 @@ def test_stairs_fast():
     expect(stair_ways(80), 37889062373143906)
 
 --- hints
-- `sum_digits`: the last digit is `n % 10`, and the rest is `n // 10`. Base case: `n < 10`.
-- `flatten_deep`: loop over items; if `isinstance(item, list)`, extend with `flatten_deep(item)`, else append.
-- `depth` of a list = 1 + the biggest depth of its items (0 if it's empty).
-- `stair_ways(n) = stair_ways(n - 1) + stair_ways(n - 2)`, which is slow without caching. Put `@functools.cache` above the def.
+### sum_digits
+- Every recursive function needs a **base case**, an input simple enough to answer directly. Here: a single digit (`n < 10`) is its own digit sum.
+- Otherwise, the digit sum is the last digit plus the digit sum of the rest: `n % 10` plus `sum_digits(n // 10)`.
+- `if n < 10: return n`, then `return n % 10 + sum_digits(______)`
+### flatten_deep
+- Start with `flat = []` and loop over `items`.
+- If an item is itself a list, flatten **that** list (call `flatten_deep(item)`) and add all of its results with `flat.extend(...)`.
+- Otherwise it's a plain item: `flat.append(item)`. Return `flat` at the end.
+### depth
+- Base case first: `if not isinstance(items, list): return 0`.
+- For a list: find the deepest item inside by calling `depth` on each one, then add 1 for this list itself.
+- `return 1 + max((depth(item) for item in items), default=___)`. The `default` covers the empty list.
+### stair_ways
+- Think about the **last** move. You arrived at stair `n` either with a 1-step from stair `n-1` or with a 2-step from stair `n-2`.
+- So the number of ways to reach `n` = the ways to reach `n-1` + the ways to reach `n-2`. Base case: `n <= 1` has exactly 1 way.
+- That's `return stair_ways(n - 1) + stair_ways(n - 2)` after the base case, but it recomputes the same answers over and over and would take forever for 80.
+- Add `from functools import cache` at the top of the file and `@cache` on the line above `def stair_ways(n):`. See the Toolbox.
 
 --- solution
 from functools import cache
@@ -968,12 +1279,52 @@ path.exists(), path.suffix, path.stem, path.name
 > Files you write in this app live in a temporary in-browser file system, so experiment freely.
 
 --- task
-1. `save_lines(path, lines)` writes each item on its own line (ending with `\n`) and creates missing parent folders.
-2. `append_line(path, line)` adds one line to the end, creating the file if needed.
-3. `load_lines(path)` returns the lines **without** trailing newlines. It returns `[]` if the file doesn't exist.
-4. `count_file(path)` returns `{"lines": n, "words": n, "chars": n}`, where chars counts every character in the file, newlines included.
+Write **four functions** that read and write text files. `path` may be given as a string or as a `Path`. Always use `encoding="utf-8"`.
 
-`path` may be a string or a `Path`.
+**1. `save_lines(path, lines)`**
+- **Does:** writes each item of `lines` to the file **on its own line**, each ending with `"\n"`. Creates any missing parent folders first. Replaces the file if it exists.
+- **Returns:** nothing.
+- **Example:** `save_lines("a/b/notes.txt", ["one", "two"])` creates the folders `a/b` and a file containing `"one\ntwo\n"`.
+
+**2. `append_line(path, line)`**
+- **Does:** adds `line` plus `"\n"` to the end of the file, creating the file if it doesn't exist.
+
+**3. `load_lines(path)`**
+- **Returns:** a list of the file's lines **without** their newline characters.
+- **If** the file doesn't exist, returns `[]` instead of crashing.
+
+**4. `count_file(path)`**
+- **Returns:** `{"lines": ..., "words": ..., "chars": ...}`, where chars counts every character in the file, newlines included.
+- **Example:** a file containing `"hello world\nbye\n"` gives `{"lines": 2, "words": 3, "chars": 16}`.
+
+--- toolbox
+### Accept a string or a Path
+`Path(path)` works whether `path` is already a `Path` or just a string, so do it at the top of the function.
+
+### Make missing folders
+
+```python
+from pathlib import Path
+p = Path("a/b/notes.txt")
+p.parent.mkdir(parents=True, exist_ok=True)   # creates a and a/b if needed; no error if they exist
+```
+
+### Splitting text into lines: `.splitlines()`
+
+```python
+print("one\ntwo\n".splitlines())   # ['one', 'two']
+```
+
+### Catching a missing file
+Opening or reading a file that isn't there raises `FileNotFoundError`, which you can catch like any other error.
+
+```python
+from pathlib import Path
+try:
+    Path("nope.txt").read_text(encoding="utf-8")
+except FileNotFoundError:
+    print("no such file")
+```
 
 --- starter
 from pathlib import Path
@@ -1041,11 +1392,20 @@ def test_unicode():
         expect(load_lines(p), ["Привет", "café"])
 
 --- hints
-- `path = Path(path)` at the top of each function accepts both strings and Paths.
-- `path.parent.mkdir(parents=True, exist_ok=True)`
-- `open(path, "a", encoding="utf-8")` appends and creates the file if it's missing.
-- `text.splitlines()` drops the newline characters for you.
-- `try: ... except FileNotFoundError: return []`
+### save_lines
+- Convert first: `path = Path(path)`. Then create the parent folder: `path.parent.mkdir(parents=True, exist_ok=True)`.
+- Build the whole file text in one go: every line plus `"\n"`, joined together: `"".join(f"{line}\n" for line in lines)`.
+- Write it with `path.write_text(text, encoding="utf-8")`.
+### append_line
+- Mode `"a"` means append: `with open(path, "a", encoding="utf-8") as f:`. `open()` creates the file if it's missing.
+- Inside the `with` block: `f.write(line + "\n")`.
+### load_lines
+- Read the whole file with `Path(path).read_text(encoding="utf-8")` and turn it into a list with `.splitlines()`.
+- Wrap that in `try:` and add `except FileNotFoundError: return []`.
+### count_file
+- Read the whole text once into a variable, `text`.
+- Lines: `len(text.splitlines())`. Words: `len(text.split())`. Chars: `len(text)`.
+- Return them in a dict with the keys `"lines"`, `"words"`, `"chars"`.
 
 --- solution
 from pathlib import Path
@@ -1100,11 +1460,45 @@ groups["fruit"].append("fig")     # no KeyError, no setdefault
 A **canonical key** turns things that should group together into the same key. For example, `"".join(sorted(word))` gives every anagram the same key.
 
 --- task
-1. `group_by_first_letter(words)` returns a regular `dict` mapping a lowercase first letter to the **sorted** list of words starting with it (case-insensitive grouping, original spelling kept).
-   - `["banana", "Apple", "avocado", "blueberry"]` → `{"b": ["banana", "blueberry"], "a": ["Apple", "avocado"]}`
-2. `most_common_words(text, n)` lowercases the text, splits on whitespace, strips `.,!?;:"'()` from each word, ignores empty strings, and returns the top `n` `(word, count)` pairs. Ties keep first-appearance order.
-3. `anagram_groups(words)` returns lists of words that are anagrams of each other (case-insensitive), **only groups with 2+ words**, in order of each group's first word.
-   - `["listen", "google", "Silent", "enlist", "cat", "act"]` → `[["listen", "Silent", "enlist"], ["cat", "act"]]`
+Write **three functions** using `Counter` and `defaultdict` from the lesson above.
+
+**1. `group_by_first_letter(words)`**
+- **Returns:** a plain `dict` mapping each **lowercase** first letter to a **sorted** list of the words that start with it. Group "Apple" and "avocado" together under `"a"`, but keep the words' original spelling.
+- **Example:** `["banana", "Apple", "avocado", "blueberry"]` returns `{"b": ["banana", "blueberry"], "a": ["Apple", "avocado"]}`.
+
+**2. `most_common_words(text, n)`**
+- **Does:** lowercases the text, splits it on spaces, and strips these characters from the ends of each word: `. , ! ? ; : " ' ( )`. A word that becomes empty is ignored.
+- **Returns:** the `n` most common words as a list of `(word, count)` tuples, most common first. Ties keep the order in which the words first appeared.
+- **Example:** `most_common_words('The cat. The dog! "The" bird, the cat? A dog.', 3)` returns `[("the", 4), ("cat", 2), ("dog", 2)]`.
+
+**3. `anagram_groups(words)`**
+- **Does:** groups words that are anagrams of each other (same letters in a different order), ignoring case.
+- **Returns:** a list of the groups that have **2 or more** words, each group a list of words in their original order, groups ordered by when their first word appeared.
+- **Example:** `["listen", "google", "Silent", "enlist", "cat", "act"]` returns `[["listen", "Silent", "enlist"], ["cat", "act"]]`.
+
+--- toolbox
+### Turning a defaultdict into a plain dict
+A `defaultdict` creates keys whenever you look one up. Converting to a normal dict at the end avoids surprises for whoever uses your result.
+
+```python
+from collections import defaultdict
+groups = defaultdict(list)
+groups["a"].append("ant")
+print(dict(groups))   # {'a': ['ant']}
+```
+
+### Sorting the letters of a word
+`sorted("silent")` gives a list of letters in order. `"".join(...)` turns it back into one string, and anagrams all produce the same result.
+
+```python
+print("".join(sorted("silent")), "".join(sorted("listen")))   # eilnst eilnst
+```
+
+### Dict values only: `.values()`
+
+```python
+print(list({"a": [1], "b": [2, 3]}.values()))   # [[1], [2, 3]]
+```
 
 --- starter
 from collections import Counter, defaultdict
@@ -1144,10 +1538,18 @@ def test_anagrams():
     expect(anagram_groups(["one"]), [])
 
 --- hints
-- `defaultdict(list)`, append each word under `word[0].lower()`, then build `{k: sorted(v) for k, v in groups.items()}`.
-- `sorted()` on mixed case: uppercase sorts before lowercase, which is fine here.
-- `word.strip('.,!?;:"\'()')`, then skip it if the result is empty. `Counter(words).most_common(n)`
-- Anagram key: `"".join(sorted(word.lower()))`. dict/defaultdict keep insertion order.
+### group_by_first_letter
+- Make `groups = defaultdict(list)` and loop over the words.
+- The group key is the lowercased first letter, `word[0].lower()`. Append the original `word` to that group.
+- At the end, build a plain dict with each list sorted: `{letter: sorted(group) for letter, group in groups.items()}`.
+### most_common_words
+- Clean the words first: `words = [w.strip('.,!?;:"\'()') for w in text.lower().split()]`.
+- Drop the empty ones: `[w for w in words if w]`.
+- `Counter(cleaned_words).most_common(n)` returns exactly the list of `(word, count)` pairs you need, and keeps ties in first-seen order.
+### anagram_groups
+- Words are anagrams when their sorted letters match, so use that as a "canonical" key: `"".join(sorted(word.lower()))`.
+- Group the words under that key with a `defaultdict(list)`, like in the first function.
+- Return only the big-enough groups: `[group for group in groups.values() if len(group) >= ___]`.
 
 --- solution
 from collections import Counter, defaultdict
@@ -1188,22 +1590,62 @@ returns: low_stock, total_value, report
 summary: A small stock-keeping module with validation, queries and a formatted report.
 
 --- task
-An inventory is a dict: `{sku: {"name": str, "qty": int, "price": float}}`. The functions change it **in place**.
+An **inventory** is a dict that maps a product code (**sku**) to a dict of details: `{"A100": {"name": "Bolt", "qty": 120, "price": 0.15}}`. These functions **change the inventory you pass in** (they don't make a copy). Build it part by part.
 
 **Part 1: `add_item(inv, sku, name, qty, price)`**
-- `ValueError` if the sku already exists, `qty` is negative, or `price` is negative.
+- **Does:** adds a new entry `inv[sku] = {"name": name, "qty": qty, "price": price}`.
+- **Raises `ValueError`** if `sku` is already in the inventory, or if `qty` or `price` is negative.
 
 **Part 2: `remove_stock(inv, sku, qty)`**
-- `KeyError` for an unknown sku. `ValueError` if `qty <= 0` or there isn't enough stock.
-- Returns the remaining quantity.
+- **Does:** takes `qty` units away from that item's stock.
+- **Returns:** the quantity left.
+- **Raises** `KeyError` if the sku doesn't exist, and `ValueError` if `qty` is 0 or less or there isn't enough stock. A failed call must leave the stock **unchanged**.
 
-**Part 3: `restock(inv, sku, qty)`** adds stock (`KeyError` / `ValueError` as above) and returns the new quantity.
+**Part 3: `restock(inv, sku, qty)`**
+- **Does:** adds `qty` units. **Returns** the new quantity. Raises the same errors as Part 2 for unknown skus and `qty` of 0 or less.
 
 **Part 4: queries**
-- `low_stock(inv, threshold=5)` returns the skus with `qty < threshold`, lowest qty first, ties by sku.
-- `total_value(inv)` returns the sum of qty × price, rounded to 2 decimals.
+- `low_stock(inv, threshold=5)` **returns** a list of skus whose qty is **less than** `threshold`, ordered by qty (lowest first), ties by sku A→Z.
+- `total_value(inv)` **returns** the total of qty × price over all items, rounded to 2 decimals (`0` for an empty inventory).
 
-**Part 5: `report(inv)`** returns lines sorted by sku: `f"{sku:<8}{name:<16}{qty:>5}{price:>9.2f}"`, then a final line `f"{'TOTAL':<29}{value:>9.2f}"`.
+**Part 5: `report(inv)`**
+- **Returns:** a list of lines, one per item in sku order, formatted as `f"{sku:<8}{name:<16}{qty:>5}{price:>9.2f}"`, plus a last line `f"{'TOTAL':<29}{value:>9.2f}"` with the total value.
+- **Example line:** `"A100    Bolt              120     0.15"`
+
+--- toolbox
+### Reaching inside a nested dict
+
+```python
+inv = {"A100": {"name": "Bolt", "qty": 120}}
+print(inv["A100"]["qty"])     # 120
+inv["A100"]["qty"] -= 20      # change it in place
+```
+
+### Raising `KeyError` yourself
+
+```python
+if sku not in inv:
+    raise KeyError(f"unknown sku {sku!r}")
+```
+
+### Format-spec widths
+`:<8` left-aligns in 8 characters, `:>5` right-aligns in 5, and `:>9.2f` right-aligns a number in 9 characters with 2 decimals.
+
+```python
+print(f"[{'A1':<4}][{7:>3}][{1.5:>6.2f}]")   # [A1  ][  7][  1.50]
+```
+
+### Sorting dict items
+`sorted(inv.items())` gives `(sku, details)` pairs sorted by sku, because tuples compare their first item first.
+
+### Little helper functions
+A function whose name starts with `_` is a "private" helper for use inside this file. Helpers stop you writing the same checks twice.
+
+```python
+def _positive(qty):
+    if qty <= 0:
+        raise ValueError("quantity must be positive")
+```
 
 --- starter
 def add_item(inv, sku, name, qty, price):
@@ -1299,10 +1741,25 @@ def test_report():
     expect(len(lines), 4)
 
 --- hints
-- Validate *before* changing anything, so a failed call leaves the inventory untouched.
-- `inv[sku]` raises KeyError on its own, but an explicit `if sku not in inv: raise KeyError(sku)` reads clearer.
-- A shared helper like `_check_qty(qty)` keeps the `qty <= 0` rule in one place.
-- `sorted(inv, key=lambda s: (inv[s]["qty"], s))` for low stock.
+### Part 1: add_item
+- Check before you change anything. Is the sku already a key? `if sku in inv: raise ValueError(...)`.
+- Then the negatives: `if qty < 0 or price < 0: raise ValueError(...)`.
+- If both checks pass, store the details dict under `inv[sku]`. Nothing needs to be returned.
+### Part 2: remove_stock
+- Look the item up safely: if `sku not in inv`, raise `KeyError`. Otherwise `item = inv[sku]`.
+- Validate `qty` (0 or less → `ValueError`) and the stock (`qty > item["qty"]` → `ValueError`) **before** subtracting, so a failed call changes nothing.
+- Then `item["qty"] -= qty` and `return item["qty"]`.
+### Part 3: restock
+- It's Part 2 without the "enough stock" check, and with `+=` instead of `-=`.
+- If you wrote the sku and quantity checks as helper functions (`_require(inv, sku)`, `_positive(qty)`), both parts can share them.
+### Part 4: queries
+- `low_stock`: collect the matching skus first: `[sku for sku, item in inv.items() if item["qty"] < threshold]`.
+- Sort them by `(qty, sku)`: `sorted(low, key=lambda sku: (inv[sku]["qty"], ____))`.
+- `total_value`: `round(sum(item["qty"] * item["price"] for item in inv.values()), 2)`.
+### Part 5: report
+- Loop over `sorted(inv.items())` to get `sku, item` pairs in sku order.
+- Each line is the f-string from the task, using `item['name']`, `item['qty']` and `item['price']`. Inside an f-string, use single quotes for the dict keys.
+- After the loop, append the TOTAL line using your `total_value(inv)`, and return the list.
 
 --- solution
 def _require(inv, sku):
@@ -1487,13 +1944,64 @@ datetime.strptime("07/12/26 14:30", "%d/%m/%y %H:%M")
 Take "today" as a parameter instead of calling `date.today()` inside your function. The function becomes testable and repeatable.
 
 --- task
-All dates are `"YYYY-MM-DD"` strings.
+All dates are strings in the form `"YYYY-MM-DD"`, like `"2026-12-07"`. Write **four functions**.
 
-1. `days_until(target, today)` returns whole days from today to target (negative if it's in the past).
-2. `age_on(birthdate, on)` returns age in whole years on the date `on`. The birthday counts on its exact day.
-3. `weekday_name(day)` returns e.g. `"Monday"`.
-4. `add_business_days(start, n)` moves forward `n` weekdays (skipping Saturday and Sunday) and returns the new date as a string. `n = 0` returns `start` unchanged.
-   - `add_business_days("2026-12-04", 1)` (a Friday) → `"2026-12-07"` (Monday)
+**1. `days_until(target, today)`**
+- **Returns:** how many days from `today` until `target`, as a whole number. It's negative if `target` is in the past.
+- **Examples:** `days_until("2026-12-25", "2026-12-07")` returns `18`, `days_until("2026-12-01", "2026-12-07")` returns `-6`.
+
+**2. `age_on(birthdate, on)`**
+- **Returns:** a person's age in whole years on the date `on`. On their birthday itself they're already the new age.
+- **Examples:** `age_on("1990-12-08", "2026-12-07")` returns `35` (birthday is tomorrow), `age_on("1990-12-07", "2026-12-07")` returns `36`.
+
+**3. `weekday_name(day)`**
+- **Returns:** the day of the week as a word: `weekday_name("2026-12-07")` returns `"Monday"`.
+
+**4. `add_business_days(start, n)`**
+- **Does:** moves forward `n` **weekdays** from `start`, skipping Saturdays and Sundays.
+- **Returns:** the resulting date as a `"YYYY-MM-DD"` string. `n = 0` returns `start` unchanged.
+- **Example:** `add_business_days("2026-12-04", 1)` returns `"2026-12-07"` (a Friday plus one business day is the following Monday).
+
+--- toolbox
+### Text to date and back
+
+```python
+from datetime import date
+d = date.fromisoformat("2026-12-07")
+print(d.year, d.month, d.day)   # 2026 12 7
+print(d.isoformat())            # 2026-12-07
+```
+
+### Days between two dates: `.days`
+Subtracting dates gives a `timedelta`, and its `.days` is the whole number of days.
+
+```python
+print((date(2026, 12, 25) - date(2026, 12, 7)).days)   # 18
+```
+
+### Weekday number and name
+`d.weekday()` is 0 for Monday up to 6 for Sunday, so weekdays are the ones below 5. `d.strftime("%A")` gives the name.
+
+```python
+d = date(2026, 12, 7)
+print(d.weekday(), d.strftime("%A"))   # 0 Monday
+```
+
+### One day later: `timedelta(days=1)`
+
+```python
+from datetime import timedelta
+print(date(2026, 12, 31) + timedelta(days=1))   # 2027-01-01
+```
+
+### Comparing (month, day) pairs
+Tuples compare item by item, which is perfect for "has the birthday happened yet this year?".
+
+```python
+print((3, 5) < (12, 7), (12, 8) < (12, 7))   # True False
+```
+
+`True` and `False` also count as 1 and 0 in arithmetic: `10 - True` is `9`.
 
 --- starter
 from datetime import date, timedelta
@@ -1540,11 +2048,19 @@ def test_business_days():
     expect(add_business_days("2026-12-10", 3), "2026-12-15")
 
 --- hints
-- `date.fromisoformat(s)` parses and `.isoformat()` formats back.
-- Subtracting two dates gives a `timedelta`, and `.days` is its whole-day count.
-- Age: `on.year - birth.year`, minus 1 if the birthday hasn't happened yet this year. Compare `(month, day)` tuples.
-- `day.strftime("%A")`
-- Step one day at a time and count only the days where `weekday() < 5`.
+### days_until
+- Turn both strings into dates with `date.fromisoformat(...)`.
+- Subtract `target - today` and take `.days` from the result.
+### age_on
+- Parse both dates. The basic age is `on.year - born.year`.
+- But if the birthday hasn't happened yet in that year, they're one year younger. Compare `(on.month, on.day) < (born.month, born.day)`.
+- `return day.year - born.year - (1 if before_birthday else 0)`, or just subtract the bool, since `True` counts as 1.
+### weekday_name
+- Parse the date, then `.strftime("%A")`.
+### add_business_days
+- Parse `start`, then step forward one day at a time while you still have business days to use: `while n > 0:`.
+- Each step: `day += timedelta(days=1)`. Only count it if it's a weekday: `if day.weekday() < 5: n -= 1`.
+- When the loop ends, `return day.isoformat()`.
 
 --- solution
 from datetime import date, timedelta
@@ -1586,16 +2102,58 @@ returns: caesar, crack, transliterate
 summary: Caesar encrypt/decrypt, crack it with a word list, and transliterate Russian Cyrillic.
 
 --- task
-**Part 1: `caesar(text, shift)`** shifts letters A–Z/a–z by `shift` places, wrapping around and keeping case. Everything else is unchanged. A negative shift decodes.
-- `caesar("Hello, World!", 3)` → `"Khoor, Zruog!"`
+Build a small cipher kit, one part at a time.
 
-**Part 2: `crack(ciphertext, wordlist)`** tries all 26 shifts and returns `(shift, plaintext)` for the shift whose decoded text contains the most words from `wordlist` (compare lowercase words with punctuation stripped). On a tie, the smallest shift wins.
+**Part 1: `caesar(text, shift)`**
+- **Does:** shifts every English letter `shift` places along the alphabet, wrapping around from z to a. Uppercase stays uppercase and lowercase stays lowercase. Anything else (spaces, punctuation, digits, accented letters) is left unchanged. A **negative** shift moves backwards, which decodes.
+- **Returns:** the new text.
+- **Examples:** `caesar("Hello, World!", 3)` returns `"Khoor, Zruog!"`, `caesar("xyz", 3)` returns `"abc"`, `caesar("Khoor", -3)` returns `"Hello"`.
 
-**Part 3: `transliterate(text)`** converts Russian Cyrillic to Latin with the `RU` table in the starter:
-- Uppercase letters map to the table value with its **first letter capitalized**: `Ж` → `Zh`, `Щ` → `Shch`.
-- `ъ` and `ь` disappear (their table value is `""`).
-- Characters not in the table (Latin, digits, punctuation) pass through unchanged.
-- `transliterate("Привет, мир!")` → `"Privet, mir!"`
+**Part 2: `crack(ciphertext, wordlist)`**
+- **Takes:** encrypted text, and a set of known lowercase English words.
+- **Does:** tries decoding with every shift from 0 to 25. For each attempt, it counts how many of the decoded words are in `wordlist`, after lowercasing them and stripping `. , ! ? ; :` from their ends.
+- **Returns:** a tuple `(shift, plaintext)` for the shift with the most known words, where `shift` is the one originally used to encrypt. On a tie, the smallest shift wins.
+- **Example:** `crack(caesar("Attack at dawn!", 11), words)` returns `(11, "Attack at dawn!")`.
+
+**Part 3: `transliterate(text)`**
+- **Does:** converts Russian Cyrillic letters to Latin ones using the `RU` dict in the starter, which has lowercase letters only.
+  - An **uppercase** Cyrillic letter becomes its table value with the **first letter capitalized**: `Ж` → `Zh`, `Щ` → `Shch`.
+  - `ъ` and `ь` map to `""`, so they disappear.
+  - Characters that aren't in the table (Latin letters, digits, punctuation, spaces) are kept as they are.
+- **Returns:** the converted text.
+- **Examples:** `transliterate("Привет, мир!")` returns `"Privet, mir!"`, `transliterate("Жёлтый Щит")` returns `"Zhyoltyy Shchit"`.
+
+--- toolbox
+### Letters are numbers underneath: `ord()` and `chr()`
+`ord(ch)` gives a character's number and `chr(n)` turns a number back into a character. Lowercase a–z are 97–122 and uppercase A–Z are 65–90.
+
+```python
+print(ord("a"), ord("c"), chr(100))   # 97 99 d
+```
+
+### Wrapping around with `%`
+`% 26` keeps any number in the range 0–25, so stepping past z lands back at a. It works for negative numbers too.
+
+```python
+print((25 + 3) % 26, (0 - 3) % 26)   # 2 23
+```
+
+### Is it uppercase? `.isupper()`, and `.capitalize()`
+
+```python
+print("Ж".isupper(), "zh".capitalize())   # True Zh
+```
+
+### Looking something up that might be missing: `dict.get`
+`d.get(key)` returns `None` when the key isn't there, instead of raising an error. Careful: `""` is a real value, so check with `is None`, not just `if not ...`.
+
+```python
+RU = {"ь": "", "а": "a"}
+print(RU.get("а"), repr(RU.get("ь")), RU.get("Q"))   # a '' None
+```
+
+### Pick the best option: `max(range(26), key=score)`
+This tries every number 0–25 and returns the one where `score(number)` is highest. On a tie it keeps the first, which is the smallest.
 
 --- starter
 RU = {
@@ -1652,11 +2210,18 @@ def test_transliterate_case():
     expect(transliterate("Python 3.14 и Ёж"), "Python 3.14 i Yozh")
 
 --- hints
-- `ord("a")` is 97. For a lowercase letter: `chr((ord(ch) - ord("a") + shift) % 26 + ord("a"))`. Use `ord("A")` as the base for uppercase.
-- `%` in Python always returns a non-negative result for a positive divisor, so negative shifts wrap correctly.
-- `crack` decodes with `caesar(ciphertext, -shift)`. Score with `sum(w.strip(".,!?").lower() in wordlist for w in text.split())`.
-- `max(range(26), key=score)` returns the first (smallest) best shift.
-- For uppercase Cyrillic, look up `RU.get(ch.lower())` and `.capitalize()` the result.
+### Part 1: caesar
+- Handle one character at a time. A helper `_shift_char(ch, shift)` that returns the shifted character keeps it simple; then `caesar` is `"".join(_shift_char(ch, shift) for ch in text)`.
+- In the helper: if `ch` is between `"a"` and `"z"` (`"a" <= ch <= "z"`), the base is `ord("a")`; between `"A"` and `"Z"`, the base is `ord("A")`; otherwise return `ch` unchanged.
+- To shift: turn the letter into 0–25 (`ord(ch) - base`), add `shift`, wrap with `% 26`, then turn it back: `chr((ord(ch) - base + shift) % 26 + base)`.
+### Part 2: crack
+- Write a small function `score(shift)` that decodes with `caesar(ciphertext, -shift)` and counts known words.
+- Counting: `sum(w.strip(".,!?;:").lower() in wordlist for w in decoded.split())`. Each `True` counts as 1.
+- `best = max(range(26), key=score)`, then `return best, caesar(ciphertext, -best)`.
+### Part 3: transliterate
+- Loop over the characters and collect the results in a list, then `"".join` it at the end.
+- Look up each character in lowercase: `latin = RU.get(ch.lower())`. If that's `None`, the character isn't Cyrillic, so keep `ch` as it is.
+- Otherwise add `latin.capitalize()` if `ch.isupper()`, else plain `latin`.
 
 --- solution
 RU = {

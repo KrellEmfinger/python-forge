@@ -30,7 +30,7 @@ PHASES = [
     {"id": "builds", "title": "Builds", "blurb": "Multi-part projects that combine everything."},
 ]
 KINDS = {"read", "practice", "build"}
-SECTIONS = {"lesson", "quiz", "task", "starter", "tests", "hints", "solution", "notes"}
+SECTIONS = {"lesson", "quiz", "task", "toolbox", "starter", "tests", "hints", "solution", "notes"}
 
 
 # ---------------------------------------------------------------- markdown
@@ -176,6 +176,24 @@ def parse_quiz(text, where):
     return questions
 
 
+def parse_hints(text, where):
+    """Hints as groups: '### name' starts a group (usually one per function); '- ' lines are hints,
+    ordered from a gentle nudge to an almost-complete step. No headings = one unnamed group."""
+    groups = []
+    for line in text.strip().splitlines():
+        if line.startswith("### "):
+            groups.append({"part": line[4:].strip(), "items": []})
+        elif line.startswith("- "):
+            if not groups:
+                groups.append({"part": "", "items": []})
+            groups[-1]["items"].append(_inline(line[2:].strip()))
+        elif line.strip() and groups and groups[-1]["items"]:
+            groups[-1]["items"][-1] += " " + _inline(line.strip())
+    if not groups or any(not g["items"] for g in groups):
+        raise ValueError(f"{where}: every hint group needs at least one '- ' hint")
+    return groups
+
+
 def parse_file(path):
     text = path.read_text(encoding="utf-8")
     challenges = []
@@ -229,7 +247,8 @@ def build_challenge(cid, meta, s, phase, order):
     c.update({
         "task": md(s["task"]), "starter": s["starter"], "tests": s["tests"], "solution": s["solution"],
         "notes": md(s["notes"]),
-        "hints": [_inline(h[2:].strip()) for h in s["hints"].strip().splitlines() if h.startswith("- ")],
+        "hints": parse_hints(s["hints"], where),
+        "toolbox": md(s["toolbox"]) if "toolbox" in s else "",
     })
     res = harness.run_tests(c["solution"], c["tests"])
     if res["error"] or res["passed"] != res["total"] or not res["total"]:
