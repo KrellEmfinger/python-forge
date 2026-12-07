@@ -4,7 +4,7 @@
 (() => {
 "use strict";
 
-const APP_VERSION = "1.1.1";
+const APP_VERSION = "1.2.0";
 const REPO = "https://github.com/KrellEmfinger/python-forge";
 const STORE = "python-forge.v1";
 const REPEAT_DAYS = [3, 7, 21, 60, 120];
@@ -59,7 +59,7 @@ function fmtLong(ms) {
 function freshState() {
   return {
     v: 1, created: dayKey(),
-    settings: { theme: "auto", fontSize: 15, idleMin: 10, reminder: { on: false, time: "19:00" }, notify: false,
+    settings: { theme: "auto", fontSize: 15, idleMin: 10, glossary: true, reminder: { on: false, time: "19:00" }, notify: false,
       llm: { url: "http://localhost:11434/v1", model: "", key: "" } },
     today: { date: "", id: "" }, p: {}, days: {}, play: { code: 'name = "Forge"\nprint(f"Hello, {name}!")\n', stdin: "" }, notified: "",
   };
@@ -93,6 +93,130 @@ async function loadCurriculum() {
   BY = Object.fromEntries(C.challenges.map((c) => [c.id, c]));
 }
 const firstOpen = () => C.challenges.find((c) => !P(c.id).done);
+
+/* ---------------------------------------------------------------- glossary */
+const G = { list: [], prose: null, code: null, byWord: new Map(), byCode: new Map() };
+function buildGlossary() {
+  G.list = C.glossary || [];
+  const reEsc = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const prose = [], code = [];
+  G.list.forEach((g, i) => {
+    for (const w of g.match) { G.byWord.set(w.toLowerCase(), i); prose.push(w); }
+    for (const w of g.code) { G.byCode.set(w, i); code.push(w); }
+  });
+  const longest = (a, b) => b.length - a.length;
+  if (prose.length) G.prose = new RegExp(`(?<![\\w-])(${prose.sort(longest).map(reEsc).join("|")})(?![\\w-])`, "gi");
+  if (code.length) G.code = new RegExp(`(?<![\\w.])(${code.sort(longest).map(reEsc).join("|")})(?!\\w)`, "g");
+}
+const SKIP = new Set(["PRE", "A", "BUTTON", "H1", "H2", "H3", "H4", "SCRIPT", "STYLE", "TEXTAREA", "INPUT", "SELECT", "SUMMARY"]);
+/* Underline the first use of each glossary term inside root (once per term per root). */
+function gloss(root) {
+  if (!root || !S.settings.glossary || !G.list.length) return;
+  const seen = new Set();
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode(node) {
+      for (let el = node.parentElement; el && el !== root.parentElement; el = el.parentElement) {
+        if (SKIP.has(el.tagName) || el.classList.contains("term") || el.classList.contains("opt")) return NodeFilter.FILTER_REJECT;
+      }
+      return node.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+    },
+  });
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const node of nodes) {
+    const inCode = !!node.parentElement.closest("code");
+    const re = inCode ? G.code : G.prose;
+    if (!re) continue;
+    const text = node.nodeValue;
+    let last = 0, frag = null;
+    re.lastIndex = 0;
+    for (const m of text.matchAll(re)) {
+      const idx = inCode ? G.byCode.get(m[1]) : G.byWord.get(m[1].toLowerCase());
+      if (idx === undefined || seen.has(idx)) continue;
+      seen.add(idx);
+      frag ||= document.createDocumentFragment();
+      frag.append(text.slice(last, m.index));
+      const span = document.createElement("span");
+      span.className = "term"; span.tabIndex = 0; span.dataset.g = idx;
+      span.setAttribute("role", "button"); span.setAttribute("aria-label", `${m[1]}: show definition`);
+      span.textContent = m[1];
+      frag.append(span);
+      last = m.index + m[1].length;
+    }
+    if (frag) { frag.append(text.slice(last)); node.replaceWith(frag); }
+  }
+}
+const Tip = {
+  el: null, cur: null, pinned: false,
+  show(term, pin) {
+    const g = G.list[+term.dataset.g];
+    if (!g) return;
+    if (!this.el) {
+      this.el = Object.assign(document.createElement("div"), { id: "tip", className: "tip", role: "tooltip" });
+      document.body.append(this.el);
+      this.el.addEventListener("mouseleave", () => !this.pinned && this.hide());
+    }
+    this.cur = term; this.pinned = !!pin;
+    this.el.innerHTML = `<div class="tip-h"><b>${esc(g.t)}</b><span>${esc(g.cat)}</span></div><p>${g.def}</p>${g.eg ? `<pre class="code"><code>${highlight(g.eg)}</code></pre>` : ""}<a href="#glossary/${encodeURIComponent(g.t)}">All terms</a>`;
+    this.el.hidden = false;
+    term.setAttribute("aria-describedby", "tip");
+    const r = term.getBoundingClientRect(), w = Math.min(340, innerWidth - 24);
+    this.el.style.width = w + "px";
+    const left = Math.max(12, Math.min(r.left + window.scrollX, window.scrollX + innerWidth - w - 12));
+    this.el.style.left = left + "px";
+    const h = this.el.offsetHeight, below = r.bottom + 8, above = r.top - h - 8;
+    this.el.style.top = (below + h < innerHeight || above < 0 ? below : above) + window.scrollY + "px";
+  },
+  hide() { if (this.el) this.el.hidden = true; this.cur?.removeAttribute("aria-describedby"); this.cur = null; this.pinned = false; },
+};
+document.addEventListener("mouseover", (e) => {
+  const t = e.target.closest?.(".term");
+  if (t && !Tip.pinned) Tip.show(t);
+  else if (!t && !Tip.pinned && Tip.cur && !e.target.closest?.("#tip")) Tip.hide();
+});
+document.addEventListener("click", (e) => {
+  const t = e.target.closest?.(".term");
+  if (t) { e.preventDefault(); if (Tip.cur === t && Tip.pinned) Tip.hide(); else Tip.show(t, true); return; }
+  if (!e.target.closest?.("#tip")) Tip.hide();
+});
+document.addEventListener("focusin", (e) => { if (e.target.classList?.contains("term")) Tip.show(e.target); });
+document.addEventListener("focusout", (e) => { if (e.target.classList?.contains("term") && !Tip.pinned) Tip.hide(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && Tip.cur) { Tip.cur.focus?.(); Tip.hide(); }
+  if ((e.key === "Enter" || e.key === " ") && e.target.classList?.contains("term")) { e.preventDefault(); Tip.show(e.target, true); }
+});
+addEventListener("scroll", () => { if (Tip.cur) { if (Tip.cur.isConnected) Tip.show(Tip.cur, Tip.pinned); else Tip.hide(); } }, { passive: true, capture: true });
+
+function viewGlossary(focus) {
+  const cats = [...new Set(G.list.map((g) => g.cat))];
+  const sorted = (list) => [...list].sort((a, b) => a.t.localeCompare(b.t, undefined, { sensitivity: "base" }));
+  return `<section class="band"><h1>Glossary</h1><p class="muted" style="max-width:64ch">${G.list.length} Python terms in plain English. In lessons, terms with a dotted underline show their definition when you hover over or tap them.</p>
+    <input type="search" id="gq" placeholder="Search terms, like tuple or decorator" aria-label="Search the glossary" value="${esc(focus || "")}" autocomplete="off">
+    <div class="row" style="margin:12px 0 0;gap:6px">${cats.map((c) => `<a class="btn ghost sm" href="#glossary" data-cat="${esc(c)}">${esc(c)}</a>`).join("")}</div>
+    <p class="muted small" id="gcount" style="margin:12px 0 0"></p>
+    <div id="glist">${cats.map((c) => `<section class="gcat" data-cat="${esc(c)}"><h2>${esc(c)}</h2><dl>${sorted(G.list.filter((g) => g.cat === c)).map((g) => `<div class="gterm" id="g-${esc(g.t.replace(/\W+/g, "-"))}" data-q="${esc((g.t + " " + g.match.join(" ") + " " + g.code.join(" ")).toLowerCase())}"><dt>${esc(g.t)}</dt><dd>${g.def}${g.eg ? `<pre class="code" data-lang="python"><code>${esc(g.eg)}</code></pre>` : ""}</dd></div>`).join("")}</dl></section>`).join("")}</div></section>`;
+}
+function bindGlossary(focus) {
+  const q = $("#gq");
+  for (const pre of $$("#glist pre.code code")) pre.innerHTML = highlight(pre.textContent);
+  const filter = () => {
+    const v = q.value.trim().toLowerCase();
+    let n = 0;
+    for (const el of $$(".gterm")) { const hit = !v || el.dataset.q.includes(v); el.hidden = !hit; n += hit; }
+    for (const sec of $$(".gcat")) sec.hidden = !$$(".gterm", sec).some((el) => !el.hidden);
+    $("#gcount").textContent = v ? `${n} matching term${n === 1 ? "" : "s"}` : "";
+  };
+  q.addEventListener("input", filter);
+  $$("[data-cat]", $("#view")).forEach((a) => a.tagName === "A" && a.addEventListener("click", (e) => {
+    e.preventDefault(); q.value = ""; filter();
+    $(`.gcat[data-cat="${CSS.escape(a.dataset.cat)}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }));
+  filter();
+  if (focus) {
+    const el = document.getElementById("g-" + focus.replace(/\W+/g, "-"));
+    if (el) { q.value = ""; filter(); el.classList.add("flash"); setTimeout(() => el.scrollIntoView({ block: "center" }), 50); }
+  }
+}
 function todayPick() {
   const k = dayKey();
   if (S.today.date !== k || !BY[S.today.id]) {
@@ -511,6 +635,7 @@ function viewChallenge(id, repeat) {
 function bindChallenge() {
   const { c, repeat, timed } = CV, p = P(c.id), view = $("#view");
   enhanceCode(view);
+  $$(".left .lesson", view).forEach(gloss);
   $$(".seg button", view).forEach((b) => b.addEventListener("click", () => {
     $(".split", view).dataset.pane = b.dataset.pane;
     $$(".seg button", view).forEach((x) => x.setAttribute("aria-pressed", x === b));
@@ -542,6 +667,7 @@ function paintHints() {
   const { c } = CV, p = P(c.id);
   const shown = p.done && !CV.repeat ? c.hints.length : Math.min(p.cur?.hints || 0, c.hints.length);
   $("#hintList").innerHTML = c.hints.slice(0, shown).map((h) => `<li>${h}</li>`).join("");
+  gloss($("#hintList"));
   const btn = $("#hintBtn");
   btn.hidden = shown >= c.hints.length;
   btn.textContent = shown ? `Next hint (${shown}/${c.hints.length})` : `Show a hint (${c.hints.length})`;
@@ -554,6 +680,7 @@ function paintSolution() {
   if (open) {
     box.innerHTML = `<h3>Reference solution</h3><pre class="code" data-lang="python"><code>${esc(c.solution)}</code></pre><h3>Why it's written this way</h3><div class="lesson">${c.notes}</div>`;
     enhanceCode(box);
+    gloss($(".lesson", box));
     return;
   }
   box.innerHTML = `<div class="row" style="justify-content:space-between"><div><h3 style="margin:0">Reference solution</h3><p class="muted small" style="margin:4px 0 0">Unlocks when you pass. Peeking early is allowed, and it's noted on this attempt.</p></div><button class="btn ghost sm" type="button" id="peek">Show it now</button></div>`;
@@ -738,6 +865,7 @@ function paintQuiz() {
       <div class="why" ${solved.has(i) ? "" : "hidden"}>${q.why}</div></div>`).join("") +
     (p.done ? `<div class="won"><h2>Read and understood</h2><p style="margin:0">${(() => { const n = firstOpen(); return n ? `Next up: <a href="#c/${n.id}">${esc(n.title)}</a>` : "That's the whole path!"; })()}</p></div>` : "");
   enhanceCode(host);
+  $$(".q", host).forEach((qEl) => { gloss($(".lesson", qEl)); gloss($(".why", qEl)); });
   $$(".q", host).forEach((qEl) => {
     const i = +qEl.dataset.q, q = c.quiz[i];
     $$(".opt", qEl).forEach((b) => b.addEventListener("click", () => {
@@ -821,6 +949,7 @@ function viewSettings() {
   return `<section class="band"><h1>Settings</h1><div class="settings">
     <div class="card"><h2>Look</h2><div class="themes" role="radiogroup" aria-label="Theme">${THEMES.map(themeCard).join("")}</div><div class="grid2">
       <label class="field">Editor text size<select id="fs">${[13, 14, 15, 16, 17, 18, 20].map((n) => `<option ${n === s.fontSize ? "selected" : ""}>${n}</option>`).join("")}</select></label></div>
+      <label class="check"><input type="checkbox" id="glossOn" ${s.glossary ? "checked" : ""}> Underline glossary terms in lessons (hover or tap for a definition)</label>
       <label class="field">Pause the timer after this many idle minutes<select id="idle">${[0, 5, 10, 15, 30].map((n) => `<option value="${n}" ${n === s.idleMin ? "selected" : ""}>${n ? n + " minutes" : "Never"}</option>`).join("")}</select></label></div>
     <div class="card"><h2>Daily reminder</h2>
       <div class="grid2"><label class="check"><input type="checkbox" id="remOn" ${s.reminder.on ? "checked" : ""}> Remind me each day</label><label class="field">At<input type="time" id="remTime" value="${esc(s.reminder.time)}"></label></div>
@@ -856,6 +985,7 @@ function bindSettings() {
     $$(".theme").forEach((x) => x.setAttribute("aria-checked", x === b));
   }));
   $("#fs").onchange = (e) => { s.fontSize = +e.target.value; save(); };
+  $("#glossOn").onchange = (e) => { s.glossary = e.target.checked; save(); };
   $("#idle").onchange = (e) => { s.idleMin = +e.target.value; save(); };
   $("#remOn").onchange = (e) => { s.reminder.on = e.target.checked; save(); checkReminder(); };
   $("#remTime").onchange = (e) => { s.reminder.time = e.target.value || "19:00"; S.notified = ""; save(); checkReminder(); };
@@ -950,12 +1080,14 @@ function render() {
   const [name, arg] = h.split("/");
   if (!(name === "c" || name === "r")) { Timer.stop(); CV = null; }
   const view = $("#view");
-  const nav = { today: "today", path: "path", c: "path", r: "today", play: "play", progress: "progress", settings: "settings" }[name] || "today";
+  const nav = { today: "today", path: "path", c: "path", r: "today", play: "play", glossary: "glossary", progress: "progress", settings: "settings" }[name] || "today";
+  Tip.hide();
   $$("#nav a").forEach((a) => (a.dataset.nav === nav ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
   if (name === "c" || name === "r") { Timer.stop(); view.innerHTML = viewChallenge(arg, name === "r"); if (CV) bindChallenge(); }
   else if (name === "path") { view.innerHTML = viewPath(); $("#legend").addEventListener("toggle", (e) => { S.seenLegend = !e.target.open; save(); }); }
   else if (name === "play") { view.innerHTML = viewPlay(); bindPlay(); }
   else if (name === "progress") { view.innerHTML = viewProgress(); }
+  else if (name === "glossary") { view.innerHTML = viewGlossary(arg); bindGlossary(arg); }
   else if (name === "settings") { view.innerHTML = viewSettings(); bindSettings(); }
   else view.innerHTML = viewToday();
   if ($("#installBtn")) $("#installBtn").hidden = !ENV.installPrompt;
@@ -979,7 +1111,7 @@ async function boot() {
   const top = $(".top");
   const setTop = () => document.documentElement.style.setProperty("--top", top.offsetHeight + "px");
   if (window.ResizeObserver) new ResizeObserver(setTop).observe(top); else setTop();
-  try { await loadCurriculum(); }
+  try { await loadCurriculum(); buildGlossary(); }
   catch (e) {
     $("#view").innerHTML = `<section class="band"><h1>Couldn't load the challenges</h1><p class="muted">${esc(e.message)}. If you opened index.html straight from disk, serve the folder instead: <code>python3 -m http.server</code>, then open <code>http://localhost:8000</code>.</p></section>`;
     return;

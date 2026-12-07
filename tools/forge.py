@@ -247,10 +247,52 @@ def build_challenge(cid, meta, s, phase, order):
     return c
 
 
+def load_glossary():
+    """Parse curriculum/glossary.md into entries; reject duplicate names or match words."""
+    path = ROOT / "curriculum" / "glossary.md"
+    if not path.exists():
+        return []
+    entries, seen_names, seen_prose, seen_code = [], set(), {}, {}
+    for chunk in re.split(r"(?m)^## ", path.read_text(encoding="utf-8"))[1:]:
+        lines = chunk.strip("\n").splitlines()
+        term = lines[0].strip()
+        meta, body = {"cat": "", "match": "", "code": "", "eg": ""}, []
+        for line in lines[1:]:
+            m = re.match(r"^(cat|match|code|eg):\s*(.*)$", line)
+            if m and not body:
+                meta[m.group(1)] = m.group(2).strip()
+            elif m and m.group(1) == "eg":
+                meta["eg"] = m.group(2).strip()
+            elif line.strip():
+                body.append(line.strip())
+        if not body:
+            raise ValueError(f"glossary '{term}': needs a definition")
+        if term.lower() in seen_names:
+            raise ValueError(f"glossary '{term}': defined twice")
+        seen_names.add(term.lower())
+        prose = [w.strip() for w in meta["match"].split(",") if w.strip() and w.strip() != "-"]
+        code = [w.strip() for w in meta["code"].split(",") if w.strip()]
+        if not prose and not code and meta["match"] != "-":
+            prose = [term]
+        for w in prose:
+            if w.lower() in seen_prose:
+                raise ValueError(f"glossary: '{w}' matches both '{seen_prose[w.lower()]}' and '{term}'")
+            seen_prose[w.lower()] = term
+        for w in code:
+            if w in seen_code:
+                raise ValueError(f"glossary: code '{w}' matches both '{seen_code[w]}' and '{term}'")
+            seen_code[w] = term
+        entries.append({"t": term, "cat": meta["cat"] or "Other", "match": prose, "code": code,
+                        "def": _inline(" ".join(body)), "eg": meta["eg"]})
+    return entries
+
+
 def load_all():
     challenges, seen = [], set()
     files = sorted((ROOT / "curriculum").glob("*.md"))
     for f in files:
+        if f.name == "glossary.md":
+            continue
         phase = re.sub(r"^\d+-", "", f.stem)
         if phase not in {p["id"] for p in PHASES}:
             raise ValueError(f"{f.name}: file name must be NN-<phase> with phase in {[p['id'] for p in PHASES]}")
@@ -268,13 +310,18 @@ def cmd_build(write=True):
     except ValueError as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
-    data = {"version": 1, "phases": PHASES, "challenges": challenges}
+    try:
+        glossary = load_glossary()
+    except ValueError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    data = {"version": 1, "phases": PHASES, "challenges": challenges, "glossary": glossary}
     counts = {k: sum(c["kind"] == k for c in challenges) for k in sorted(KINDS)}
     if write:
         (ROOT / "curriculum.json").write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-        print(f"wrote curriculum.json: {len(challenges)} challenges {counts}")
+        print(f"wrote curriculum.json: {len(challenges)} challenges {counts}, {len(glossary)} glossary terms")
     else:
-        print(f"ok: {len(challenges)} challenges {counts}")
+        print(f"ok: {len(challenges)} challenges {counts}, {len(glossary)} glossary terms")
     return 0
 
 

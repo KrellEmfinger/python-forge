@@ -2084,5 +2084,2405 @@
    ],
    "test_count": 8
   }
+ ],
+ "glossary": [
+  {
+   "t": "variable",
+   "cat": "Basics",
+   "match": [
+    "variable",
+    "variables"
+   ],
+   "code": [],
+   "def": "A name that points at a value so you can use it later. <code>x = 5</code> attaches the name <code>x</code> to the value <code>5</code>.",
+   "eg": "score = 10"
+  },
+  {
+   "t": "value",
+   "cat": "Basics",
+   "match": [],
+   "code": [],
+   "def": "A piece of data your program works with: a number, some text, a list, <code>None</code>, and so on. Every value has a type.",
+   "eg": ""
+  },
+  {
+   "t": "type",
+   "cat": "Basics",
+   "match": [
+    "type",
+    "types",
+    "data type"
+   ],
+   "code": [
+    "type"
+   ],
+   "def": "The kind of a value, which decides what you can do with it: <code>int</code>, <code>str</code>, <code>list</code> and so on. <code>type(x)</code> tells you a value's type.",
+   "eg": "type(\"hi\")   # <class 'str'>"
+  },
+  {
+   "t": "dynamic typing",
+   "cat": "Basics",
+   "match": [
+    "dynamic typing",
+    "dynamically typed"
+   ],
+   "code": [],
+   "def": "Python checks types while the program runs, and a name can point at different types over time. Values have types; names don't.",
+   "eg": ""
+  },
+  {
+   "t": "assignment",
+   "cat": "Basics",
+   "match": [
+    "assignment",
+    "assign",
+    "assigning",
+    "assigned",
+    "reassign",
+    "reassigning"
+   ],
+   "code": [],
+   "def": "Giving a name a value with <code>=</code>. Assigning again moves the name to the new value.",
+   "eg": "total = 0"
+  },
+  {
+   "t": "expression",
+   "cat": "Basics",
+   "match": [
+    "expression",
+    "expressions"
+   ],
+   "code": [],
+   "def": "Any piece of code that produces a value, like <code>2 + 3</code>, <code>name.upper()</code> or <code>x &gt; 5</code>.",
+   "eg": ""
+  },
+  {
+   "t": "statement",
+   "cat": "Basics",
+   "match": [
+    "statement",
+    "statements"
+   ],
+   "code": [],
+   "def": "A complete instruction that does something, like an assignment, an <code>if</code> block or a <code>return</code>. Expressions produce values; statements perform actions.",
+   "eg": ""
+  },
+  {
+   "t": "operator",
+   "cat": "Basics",
+   "match": [
+    "operator",
+    "operators",
+    "operand",
+    "operands"
+   ],
+   "code": [],
+   "def": "A symbol that does an operation on values (the operands): <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>==</code>, <code>and</code>, <code>in</code>…",
+   "eg": ""
+  },
+  {
+   "t": "keyword",
+   "cat": "Basics",
+   "match": [
+    "keyword",
+    "keywords",
+    "reserved word"
+   ],
+   "code": [],
+   "def": "A word Python reserves for its own grammar, like <code>if</code>, <code>for</code>, <code>def</code>, <code>class</code> or <code>return</code>. You can't use one as a variable name.",
+   "eg": ""
+  },
+  {
+   "t": "built-in",
+   "cat": "Basics",
+   "match": [
+    "built-in",
+    "built-ins",
+    "builtin",
+    "builtins"
+   ],
+   "code": [],
+   "def": "A function or type that's always available without importing anything, like <code>print</code>, <code>len</code>, <code>range</code>, <code>int</code> or <code>list</code>.",
+   "eg": ""
+  },
+  {
+   "t": "snake_case",
+   "cat": "Basics",
+   "match": [
+    "snake_case",
+    "snake case"
+   ],
+   "code": [
+    "snake_case"
+   ],
+   "def": "The naming style for Python variables and functions: all lowercase, words joined by underscores.",
+   "eg": "max_retries = 3"
+  },
+  {
+   "t": "CapWords",
+   "cat": "Basics",
+   "match": [
+    "CapWords",
+    "CamelCase",
+    "PascalCase"
+   ],
+   "code": [],
+   "def": "The naming style for Python classes: each word capitalized, no underscores.",
+   "eg": "class BankAccount: ..."
+  },
+  {
+   "t": "constant",
+   "cat": "Basics",
+   "match": [
+    "constant",
+    "constants"
+   ],
+   "code": [],
+   "def": "A value that's meant never to change. Python doesn't enforce it; writing the name in <code>ALL_CAPS</code> signals \"don't reassign this\".",
+   "eg": "MAX_SIZE = 100"
+  },
+  {
+   "t": "comment",
+   "cat": "Basics",
+   "match": [
+    "comment",
+    "comments"
+   ],
+   "code": [],
+   "def": "Text after <code>#</code> that Python ignores. It's there to explain the code to humans.",
+   "eg": "# this line is ignored"
+  },
+  {
+   "t": "indentation",
+   "cat": "Basics",
+   "match": [
+    "indentation",
+    "indent",
+    "indented",
+    "dedent",
+    "indents"
+   ],
+   "code": [],
+   "def": "The spaces at the start of a line. Python uses indentation (4 spaces by convention) to group code into blocks, so it changes what your code means.",
+   "eg": ""
+  },
+  {
+   "t": "block",
+   "cat": "Basics",
+   "match": [
+    "block",
+    "blocks",
+    "code block"
+   ],
+   "code": [],
+   "def": "Lines indented under a line ending in <code>:</code> (like <code>if</code>, <code>for</code> or <code>def</code>). They run together as one unit.",
+   "eg": ""
+  },
+  {
+   "t": "syntax",
+   "cat": "Basics",
+   "match": [
+    "syntax"
+   ],
+   "code": [],
+   "def": "The grammar rules of the language. Breaking them gives a <code>SyntaxError</code> before anything runs.",
+   "eg": ""
+  },
+  {
+   "t": "literal",
+   "cat": "Basics",
+   "match": [
+    "literal",
+    "literals"
+   ],
+   "code": [],
+   "def": "A value written directly in code, like <code>42</code>, <code>&quot;hi&quot;</code>, <code>[1, 2]</code> or <code>True</code>.",
+   "eg": ""
+  },
+  {
+   "t": "int",
+   "cat": "Types and values",
+   "match": [
+    "integer",
+    "integers"
+   ],
+   "code": [
+    "int"
+   ],
+   "def": "A whole number, like <code>7</code>, <code>-3</code> or <code>1_000_000</code>. Python ints can be as big as you like.",
+   "eg": ""
+  },
+  {
+   "t": "float",
+   "cat": "Types and values",
+   "match": [
+    "float",
+    "floats",
+    "floating-point",
+    "floating point"
+   ],
+   "code": [
+    "float"
+   ],
+   "def": "A number with a decimal point, like <code>3.14</code>. Floats are approximate: <code>0.1 + 0.2</code> is <code>0.30000000000000004</code>.",
+   "eg": ""
+  },
+  {
+   "t": "str",
+   "cat": "Types and values",
+   "match": [
+    "string",
+    "strings"
+   ],
+   "code": [
+    "str"
+   ],
+   "def": "Text. Written in quotes, and it can't be changed in place (immutable). <code>str(5)</code> turns a value into text.",
+   "eg": "name = \"Ada\""
+  },
+  {
+   "t": "bool",
+   "cat": "Types and values",
+   "match": [
+    "boolean",
+    "booleans"
+   ],
+   "code": [
+    "bool",
+    "True",
+    "False"
+   ],
+   "def": "A true-or-false value: <code>True</code> or <code>False</code>. Comparisons like <code>x &gt; 5</code> produce bools.",
+   "eg": ""
+  },
+  {
+   "t": "None",
+   "cat": "Types and values",
+   "match": [],
+   "code": [
+    "None",
+    "NoneType"
+   ],
+   "def": "Python's \"no value here\" value. Functions without a <code>return</code> give back <code>None</code>. Check for it with <code>is None</code>.",
+   "eg": ""
+  },
+  {
+   "t": "truthy",
+   "cat": "Types and values",
+   "match": [
+    "truthy",
+    "falsy",
+    "truthiness"
+   ],
+   "code": [],
+   "def": "Every value counts as true or false in an <code>if</code>. Falsy values: <code>False</code>, <code>None</code>, <code>0</code>, <code>0.0</code>, <code>&quot;&quot;</code> and empty collections. Everything else is truthy.",
+   "eg": "if items:   # means \"if the list isn't empty\""
+  },
+  {
+   "t": "mutable",
+   "cat": "Types and values",
+   "match": [
+    "mutable",
+    "mutability",
+    "mutate",
+    "mutates",
+    "mutating",
+    "mutated",
+    "mutation"
+   ],
+   "code": [],
+   "def": "Can be changed in place after it's created. Lists, dicts and sets are mutable.",
+   "eg": ""
+  },
+  {
+   "t": "immutable",
+   "cat": "Types and values",
+   "match": [
+    "immutable",
+    "immutability"
+   ],
+   "code": [],
+   "def": "Can't be changed after it's created; \"changes\" make a new value instead. Numbers, strings and tuples are immutable.",
+   "eg": ""
+  },
+  {
+   "t": "hashable",
+   "cat": "Types and values",
+   "match": [
+    "hashable",
+    "hash"
+   ],
+   "code": [],
+   "def": "Has a fixed hash value, so it can be a dict key or go in a set. Immutable built-ins (str, int, tuple of hashables) are hashable; lists and dicts aren't.",
+   "eg": ""
+  },
+  {
+   "t": "type conversion",
+   "cat": "Types and values",
+   "match": [
+    "type conversion",
+    "convert",
+    "conversion",
+    "casting"
+   ],
+   "code": [],
+   "def": "Turning a value into another type with functions like <code>int()</code>, <code>float()</code>, <code>str()</code>, <code>list()</code> or <code>bool()</code>.",
+   "eg": "int(\"42\")   # 42"
+  },
+  {
+   "t": "sentinel",
+   "cat": "Types and values",
+   "match": [
+    "sentinel"
+   ],
+   "code": [],
+   "def": "A unique placeholder object (often <code>object()</code>) that means \"no value\", used when <code>None</code> is itself a valid value.",
+   "eg": "_MISSING = object()"
+  },
+  {
+   "t": "list",
+   "cat": "Collections",
+   "match": [
+    "lists"
+   ],
+   "code": [
+    "list"
+   ],
+   "def": "An ordered, changeable collection, written with square brackets. Items can be any type.",
+   "eg": "nums = [3, 1, 2]"
+  },
+  {
+   "t": "tuple",
+   "cat": "Collections",
+   "match": [
+    "tuple",
+    "tuples"
+   ],
+   "code": [
+    "tuple"
+   ],
+   "def": "An ordered group of values that can't be changed after it's made. Written with parentheses (a one-item tuple needs a comma: <code>(5,)</code>).",
+   "eg": "point = (3, 4)"
+  },
+  {
+   "t": "dict",
+   "cat": "Collections",
+   "match": [
+    "dictionary",
+    "dictionaries",
+    "dicts",
+    "dict"
+   ],
+   "code": [
+    "dict"
+   ],
+   "def": "A collection of <strong>key → value</strong> pairs, written with braces. Look values up by key. Keeps insertion order.",
+   "eg": "ages = {\"ada\": 36, \"alan\": 41}"
+  },
+  {
+   "t": "key",
+   "cat": "Collections",
+   "match": [
+    "dict key",
+    "dict keys"
+   ],
+   "code": [],
+   "def": "The lookup label in a dict. Keys must be hashable and are unique. (A <code>key=</code> function in sorting is different; see \"key function\".)",
+   "eg": ""
+  },
+  {
+   "t": "set",
+   "cat": "Collections",
+   "match": [
+    "sets"
+   ],
+   "code": [
+    "set"
+   ],
+   "def": "An unordered collection with no duplicates. Very fast <code>in</code> checks. <code>{}</code> is an empty dict, so use <code>set()</code> for an empty set.",
+   "eg": "tags = {\"py\", \"web\"}"
+  },
+  {
+   "t": "collection",
+   "cat": "Collections",
+   "match": [
+    "collection",
+    "collections",
+    "container",
+    "containers"
+   ],
+   "code": [],
+   "def": "Any value that holds other values: lists, tuples, dicts, sets and strings.",
+   "eg": ""
+  },
+  {
+   "t": "sequence",
+   "cat": "Collections",
+   "match": [
+    "sequence",
+    "sequences"
+   ],
+   "code": [],
+   "def": "An ordered collection you can index by position: lists, tuples, strings and ranges.",
+   "eg": ""
+  },
+  {
+   "t": "index",
+   "cat": "Collections",
+   "match": [
+    "index",
+    "indexes",
+    "indices",
+    "indexing",
+    "indexed"
+   ],
+   "code": [],
+   "def": "The position of an item in a sequence, counting from 0. Negative indexes count from the end: <code>-1</code> is the last item.",
+   "eg": "\"Python\"[0]   # 'P'"
+  },
+  {
+   "t": "slicing",
+   "cat": "Collections",
+   "match": [
+    "slice",
+    "slices",
+    "slicing",
+    "sliced"
+   ],
+   "code": [],
+   "def": "Taking part of a sequence with <code>[start:stop:step]</code>. The stop position is excluded.",
+   "eg": "\"Python\"[1:4]   # 'yth'"
+  },
+  {
+   "t": "unpacking",
+   "cat": "Collections",
+   "match": [
+    "unpacking",
+    "unpack",
+    "unpacks",
+    "unpacked",
+    "packing"
+   ],
+   "code": [],
+   "def": "Splitting a sequence into separate names in one step. <code>*</code> and <code>**</code> also unpack into function arguments.",
+   "eg": "x, y = (3, 4)"
+  },
+  {
+   "t": "aliasing",
+   "cat": "Collections",
+   "match": [
+    "aliasing",
+    "alias",
+    "aliases"
+   ],
+   "code": [],
+   "def": "Two names pointing at the same object. Changing it through one name shows through the other. Use <code>.copy()</code> for a separate object.",
+   "eg": "b = a   # not a copy!"
+  },
+  {
+   "t": "shallow copy",
+   "cat": "Collections",
+   "match": [
+    "shallow copy",
+    "copy"
+   ],
+   "code": [],
+   "def": "A new outer collection that still shares the same inner objects. <code>list(a)</code>, <code>a[:]</code> and <code>a.copy()</code> make shallow copies.",
+   "eg": ""
+  },
+  {
+   "t": "comprehension",
+   "cat": "Collections",
+   "match": [
+    "comprehension",
+    "comprehensions",
+    "list comprehension",
+    "dict comprehension",
+    "set comprehension"
+   ],
+   "code": [],
+   "def": "A one-line way to build a list, dict or set from another iterable, optionally filtering.",
+   "eg": "[n * n for n in nums if n > 0]"
+  },
+  {
+   "t": "generator expression",
+   "cat": "Iteration",
+   "match": [
+    "generator expression",
+    "generator expressions"
+   ],
+   "code": [],
+   "def": "Like a list comprehension in <code>( )</code> instead of <code>[ ]</code>: it produces values one at a time instead of building a list.",
+   "eg": "sum(n * n for n in nums)"
+  },
+  {
+   "t": "if statement",
+   "cat": "Control flow",
+   "match": [
+    "conditional",
+    "conditionals",
+    "condition",
+    "conditions",
+    "branch",
+    "branches"
+   ],
+   "code": [
+    "if",
+    "elif",
+    "else"
+   ],
+   "def": "Runs a block only when a condition is true. <code>elif</code> checks another condition, and <code>else</code> catches everything left.",
+   "eg": ""
+  },
+  {
+   "t": "conditional expression",
+   "cat": "Control flow",
+   "match": [
+    "conditional expression",
+    "ternary"
+   ],
+   "code": [],
+   "def": "A one-line choice between two values: <code>a if condition else b</code>.",
+   "eg": "label = \"even\" if n % 2 == 0 else \"odd\""
+  },
+  {
+   "t": "loop",
+   "cat": "Control flow",
+   "match": [
+    "loop",
+    "loops",
+    "looping",
+    "iterate over"
+   ],
+   "code": [],
+   "def": "Repeating a block of code. <code>for</code> walks over items; <code>while</code> repeats while a condition stays true.",
+   "eg": ""
+  },
+  {
+   "t": "for loop",
+   "cat": "Control flow",
+   "match": [
+    "for loop",
+    "for loops"
+   ],
+   "code": [
+    "for"
+   ],
+   "def": "Runs a block once for each item in an iterable.",
+   "eg": "for name in names: print(name)"
+  },
+  {
+   "t": "while loop",
+   "cat": "Control flow",
+   "match": [
+    "while loop",
+    "while loops"
+   ],
+   "code": [
+    "while"
+   ],
+   "def": "Repeats a block as long as its condition is true. Make sure something eventually makes it false, or it never ends.",
+   "eg": ""
+  },
+  {
+   "t": "break",
+   "cat": "Control flow",
+   "match": [],
+   "code": [
+    "break"
+   ],
+   "def": "Leaves the nearest loop immediately.",
+   "eg": ""
+  },
+  {
+   "t": "continue",
+   "cat": "Control flow",
+   "match": [],
+   "code": [
+    "continue"
+   ],
+   "def": "Skips the rest of this loop pass and moves on to the next item.",
+   "eg": ""
+  },
+  {
+   "t": "loop else",
+   "cat": "Control flow",
+   "match": [
+    "loop else",
+    "loop's else"
+   ],
+   "code": [],
+   "def": "An <code>else</code> block attached to a loop. It runs only if the loop finished without <code>break</code>, which is handy for searches.",
+   "eg": ""
+  },
+  {
+   "t": "short-circuit",
+   "cat": "Control flow",
+   "match": [
+    "short-circuit",
+    "short-circuits",
+    "short-circuiting"
+   ],
+   "code": [],
+   "def": "<code>and</code> / <code>or</code> stop as soon as the answer is known and return that operand. <code>name or &quot;anonymous&quot;</code> gives the fallback when <code>name</code> is empty.",
+   "eg": ""
+  },
+  {
+   "t": "guard clause",
+   "cat": "Control flow",
+   "match": [
+    "guard clause",
+    "guard clauses",
+    "early return"
+   ],
+   "code": [],
+   "def": "Checking for a bad or special case at the top of a function and returning (or raising) right away, so the main code isn't deeply nested.",
+   "eg": ""
+  },
+  {
+   "t": "infinite loop",
+   "cat": "Control flow",
+   "match": [
+    "infinite loop",
+    "infinite loops",
+    "endless loop"
+   ],
+   "code": [],
+   "def": "A loop whose condition never becomes false, so it never ends. Python Forge stops runs after 10 seconds.",
+   "eg": ""
+  },
+  {
+   "t": "function",
+   "cat": "Functions",
+   "match": [
+    "function",
+    "functions"
+   ],
+   "code": [],
+   "def": "A named, reusable block of code. You <strong>define</strong> it with <code>def</code>, then <strong>call</strong> it with parentheses.",
+   "eg": "def greet(name): return f\"hi {name}\""
+  },
+  {
+   "t": "def",
+   "cat": "Functions",
+   "match": [],
+   "code": [
+    "def"
+   ],
+   "def": "The keyword that defines a function.",
+   "eg": ""
+  },
+  {
+   "t": "call",
+   "cat": "Functions",
+   "match": [
+    "function call",
+    "function calls",
+    "invoke",
+    "invoked"
+   ],
+   "code": [],
+   "def": "Running a function by writing its name with parentheses and any arguments.",
+   "eg": "greet(\"Ada\")"
+  },
+  {
+   "t": "parameter",
+   "cat": "Functions",
+   "match": [
+    "parameter",
+    "parameters",
+    "param",
+    "params"
+   ],
+   "code": [],
+   "def": "A name in a function's definition that receives a value when it's called. In <code>def greet(name)</code>, <code>name</code> is a parameter.",
+   "eg": ""
+  },
+  {
+   "t": "argument",
+   "cat": "Functions",
+   "match": [
+    "argument",
+    "arguments"
+   ],
+   "code": [],
+   "def": "The actual value passed to a function when calling it. In <code>greet(&quot;Ada&quot;)</code>, <code>&quot;Ada&quot;</code> is the argument.",
+   "eg": ""
+  },
+  {
+   "t": "positional argument",
+   "cat": "Functions",
+   "match": [
+    "positional argument",
+    "positional arguments",
+    "positional",
+    "positionally"
+   ],
+   "code": [],
+   "def": "An argument matched to a parameter by its position in the call.",
+   "eg": ""
+  },
+  {
+   "t": "keyword argument",
+   "cat": "Functions",
+   "match": [
+    "keyword argument",
+    "keyword arguments",
+    "kwargs",
+    "by keyword"
+   ],
+   "code": [],
+   "def": "An argument passed as <code>name=value</code>, matched by name instead of position.",
+   "eg": "greet(\"Ada\", greeting=\"Hi\")"
+  },
+  {
+   "t": "default argument",
+   "cat": "Functions",
+   "match": [
+    "default argument",
+    "default arguments",
+    "default value",
+    "default values",
+    "defaults"
+   ],
+   "code": [],
+   "def": "A value a parameter uses when the caller doesn't pass one. Defaults are created <strong>once</strong>, when <code>def</code> runs.",
+   "eg": "def greet(name, greeting=\"Hello\"): ..."
+  },
+  {
+   "t": "mutable default",
+   "cat": "Functions",
+   "match": [
+    "mutable default",
+    "mutable defaults",
+    "mutable default argument"
+   ],
+   "code": [],
+   "def": "A list/dict/set used as a default value. It's shared by every call, so changes pile up. Use <code>None</code> and create it inside.",
+   "eg": ""
+  },
+  {
+   "t": "*args",
+   "cat": "Functions",
+   "match": [],
+   "code": [
+    "args"
+   ],
+   "def": "<code>*args</code> in a definition collects any extra positional arguments into a tuple.",
+   "eg": "def total(*nums): return sum(nums)"
+  },
+  {
+   "t": "**kwargs",
+   "cat": "Functions",
+   "match": [],
+   "code": [
+    "kwargs"
+   ],
+   "def": "<code>**kwargs</code> in a definition collects any extra keyword arguments into a dict.",
+   "eg": ""
+  },
+  {
+   "t": "return",
+   "cat": "Functions",
+   "match": [
+    "returns",
+    "returned",
+    "return value",
+    "return values"
+   ],
+   "code": [
+    "return"
+   ],
+   "def": "Ends a function and hands a value back to the caller. <code>print</code> only shows text; <code>return</code> gives the value to code.",
+   "eg": ""
+  },
+  {
+   "t": "print vs return",
+   "cat": "Functions",
+   "match": [
+    "print vs return",
+    "return vs print"
+   ],
+   "code": [],
+   "def": "<code>print()</code> displays text for a human. <code>return</code> hands a value back to the code that called the function. Tests check returned values.",
+   "eg": ""
+  },
+  {
+   "t": "scope",
+   "cat": "Functions",
+   "match": [
+    "scope",
+    "scopes",
+    "LEGB"
+   ],
+   "code": [],
+   "def": "Where a name is visible. Python looks names up Local → Enclosing function → Global → Built-in (LEGB).",
+   "eg": ""
+  },
+  {
+   "t": "local variable",
+   "cat": "Functions",
+   "match": [
+    "local",
+    "locals",
+    "local variable",
+    "local variables"
+   ],
+   "code": [],
+   "def": "A name assigned inside a function. It only exists while that function runs.",
+   "eg": ""
+  },
+  {
+   "t": "global",
+   "cat": "Functions",
+   "match": [
+    "global variable",
+    "global variables",
+    "module-level"
+   ],
+   "code": [
+    "global"
+   ],
+   "def": "A name defined at the top level of a module. The <code>global</code> keyword lets a function reassign one, which is usually best avoided.",
+   "eg": ""
+  },
+  {
+   "t": "nonlocal",
+   "cat": "Functions",
+   "match": [],
+   "code": [
+    "nonlocal"
+   ],
+   "def": "Lets an inner function reassign a variable from the function around it.",
+   "eg": ""
+  },
+  {
+   "t": "lambda",
+   "cat": "Functions",
+   "match": [
+    "lambda",
+    "lambdas",
+    "anonymous function"
+   ],
+   "code": [
+    "lambda"
+   ],
+   "def": "A tiny unnamed function written in one expression. Handy as a <code>key=</code> for sorting.",
+   "eg": "sorted(words, key=lambda w: len(w))"
+  },
+  {
+   "t": "docstring",
+   "cat": "Functions",
+   "match": [
+    "docstring",
+    "docstrings"
+   ],
+   "code": [],
+   "def": "A string as the first line of a function, class or module that describes it. <code>help()</code> and editors show it.",
+   "eg": "def area(r): \"\"\"Area of a circle of radius r.\"\"\""
+  },
+  {
+   "t": "type hint",
+   "cat": "Functions",
+   "match": [
+    "type hint",
+    "type hints",
+    "annotation",
+    "annotations",
+    "annotate",
+    "annotated"
+   ],
+   "code": [],
+   "def": "Notes about expected types, like <code>def f(x: int) -&gt; str:</code>. Python doesn't enforce them; editors and tools like mypy check them.",
+   "eg": ""
+  },
+  {
+   "t": "first-class function",
+   "cat": "Functions",
+   "match": [
+    "first-class",
+    "functions are values",
+    "functions are objects"
+   ],
+   "code": [],
+   "def": "Functions are values: you can store them in variables, pass them to other functions and return them.",
+   "eg": ""
+  },
+  {
+   "t": "closure",
+   "cat": "Functions",
+   "match": [
+    "closure",
+    "closures",
+    "closes over",
+    "closed over"
+   ],
+   "code": [],
+   "def": "An inner function that remembers variables from the function it was created in, even after that function has returned.",
+   "eg": ""
+  },
+  {
+   "t": "decorator",
+   "cat": "Functions",
+   "match": [
+    "decorator",
+    "decorators",
+    "decorate",
+    "decorated",
+    "decorating"
+   ],
+   "code": [],
+   "def": "A function that wraps another function to add behavior. <code>@deco</code> above a <code>def</code> means <code>func = deco(func)</code>.",
+   "eg": "@functools.cache"
+  },
+  {
+   "t": "decorator factory",
+   "cat": "Functions",
+   "match": [
+    "decorator factory",
+    "decorator factories"
+   ],
+   "code": [],
+   "def": "A function that <em>returns</em> a decorator, so the decorator can take arguments.",
+   "eg": "@retry(times=3)"
+  },
+  {
+   "t": "wrapper",
+   "cat": "Functions",
+   "match": [
+    "wrapper",
+    "wrappers",
+    "wraps"
+   ],
+   "code": [
+    "wrapper"
+   ],
+   "def": "The inner function a decorator returns. It calls the original function and adds something around it.",
+   "eg": ""
+  },
+  {
+   "t": "recursion",
+   "cat": "Functions",
+   "match": [
+    "recursion",
+    "recursive",
+    "recursively"
+   ],
+   "code": [],
+   "def": "A function that calls itself on a smaller piece of the problem, with a base case that stops it.",
+   "eg": ""
+  },
+  {
+   "t": "base case",
+   "cat": "Functions",
+   "match": [
+    "base case",
+    "base cases"
+   ],
+   "code": [],
+   "def": "The simple input where a recursive function returns directly instead of calling itself again. Without one, recursion never stops.",
+   "eg": ""
+  },
+  {
+   "t": "memoization",
+   "cat": "Functions",
+   "match": [
+    "memoization",
+    "memoize",
+    "memoizing",
+    "caching",
+    "cached"
+   ],
+   "code": [],
+   "def": "Remembering a function's results for inputs it has seen, so repeated calls are instant.",
+   "eg": "@functools.cache"
+  },
+  {
+   "t": "callback",
+   "cat": "Functions",
+   "match": [
+    "callback",
+    "callbacks",
+    "handler",
+    "handlers"
+   ],
+   "code": [
+    "handler"
+   ],
+   "def": "A function you hand to other code so it can call it later, for example when an event happens.",
+   "eg": ""
+  },
+  {
+   "t": "pure function",
+   "cat": "Functions",
+   "match": [
+    "side effect",
+    "side effects",
+    "pure function"
+   ],
+   "code": [],
+   "def": "A side effect is anything a function does besides returning a value: printing, changing a global, writing a file. Pure functions have none, which makes them easy to test.",
+   "eg": ""
+  },
+  {
+   "t": "method",
+   "cat": "Classes and objects",
+   "match": [
+    "method",
+    "methods"
+   ],
+   "code": [],
+   "def": "A function that belongs to an object, called with a dot: <code>&quot;hi&quot;.upper()</code>, <code>nums.append(4)</code>.",
+   "eg": ""
+  },
+  {
+   "t": "attribute",
+   "cat": "Classes and objects",
+   "match": [
+    "attribute",
+    "attributes"
+   ],
+   "code": [],
+   "def": "A value stored on an object, reached with a dot: <code>rex.name</code>.",
+   "eg": ""
+  },
+  {
+   "t": "object",
+   "cat": "Classes and objects",
+   "match": [],
+   "code": [
+    "object"
+   ],
+   "def": "Any value in Python: numbers, strings, lists, functions and instances of your classes are all objects.",
+   "eg": ""
+  },
+  {
+   "t": "class",
+   "cat": "Classes and objects",
+   "match": [
+    "class",
+    "classes"
+   ],
+   "code": [
+    "class"
+   ],
+   "def": "A blueprint for making objects that bundle data (attributes) with behavior (methods).",
+   "eg": "class Dog: ..."
+  },
+  {
+   "t": "instance",
+   "cat": "Classes and objects",
+   "match": [
+    "instance",
+    "instances",
+    "instantiate",
+    "instantiated"
+   ],
+   "code": [],
+   "def": "One object made from a class. <code>rex = Dog(&quot;Rex&quot;)</code> makes an instance of <code>Dog</code>.",
+   "eg": ""
+  },
+  {
+   "t": "self",
+   "cat": "Classes and objects",
+   "match": [],
+   "code": [
+    "self"
+   ],
+   "def": "The first parameter of a method: the instance the method was called on. <code>rex.learn(&quot;sit&quot;)</code> passes <code>rex</code> as <code>self</code>.",
+   "eg": ""
+  },
+  {
+   "t": "__init__",
+   "cat": "Classes and objects",
+   "match": [
+    "constructor",
+    "constructors",
+    "initializer"
+   ],
+   "code": [
+    "__init__"
+   ],
+   "def": "The method that sets up a new instance. Python calls it when you write <code>ClassName(...)</code>.",
+   "eg": ""
+  },
+  {
+   "t": "class attribute",
+   "cat": "Classes and objects",
+   "match": [
+    "class attribute",
+    "class attributes"
+   ],
+   "code": [],
+   "def": "An attribute defined on the class itself, shared by every instance.",
+   "eg": ""
+  },
+  {
+   "t": "instance attribute",
+   "cat": "Classes and objects",
+   "match": [
+    "instance attribute",
+    "instance attributes"
+   ],
+   "code": [],
+   "def": "An attribute stored on one particular instance, usually set in <code>__init__</code> with <code>self.name = ...</code>.",
+   "eg": ""
+  },
+  {
+   "t": "inheritance",
+   "cat": "Classes and objects",
+   "match": [
+    "inheritance",
+    "inherit",
+    "inherits",
+    "inherited",
+    "subclass",
+    "subclasses",
+    "subclassing",
+    "superclass",
+    "parent class",
+    "child class",
+    "base class"
+   ],
+   "code": [],
+   "def": "Making a new class (subclass) from an existing one (base class). It gets the parent's methods and can override or add its own.",
+   "eg": "class Square(Rectangle): ..."
+  },
+  {
+   "t": "super()",
+   "cat": "Classes and objects",
+   "match": [],
+   "code": [
+    "super"
+   ],
+   "def": "Calls the parent class's version of a method, most often <code>super().__init__(...)</code>.",
+   "eg": ""
+  },
+  {
+   "t": "override",
+   "cat": "Classes and objects",
+   "match": [
+    "override",
+    "overrides",
+    "overriding",
+    "overridden"
+   ],
+   "code": [],
+   "def": "A subclass defining a method with the same name as its parent's, replacing it.",
+   "eg": ""
+  },
+  {
+   "t": "polymorphism",
+   "cat": "Classes and objects",
+   "match": [
+    "polymorphism",
+    "polymorphic"
+   ],
+   "code": [],
+   "def": "Different classes providing the same method, so one piece of code can work with any of them.",
+   "eg": ""
+  },
+  {
+   "t": "duck typing",
+   "cat": "Classes and objects",
+   "match": [
+    "duck typing"
+   ],
+   "code": [],
+   "def": "\"If it walks like a duck…\": code calls the methods it needs without checking the exact type.",
+   "eg": ""
+  },
+  {
+   "t": "abstract class",
+   "cat": "Classes and objects",
+   "match": [
+    "abstract class",
+    "abstract base class",
+    "abstract method",
+    "abstract methods"
+   ],
+   "code": [
+    "ABC",
+    "abstractmethod"
+   ],
+   "def": "A base class that can't be used directly; subclasses must fill in its <code>@abstractmethod</code>s.",
+   "eg": ""
+  },
+  {
+   "t": "encapsulation",
+   "cat": "Classes and objects",
+   "match": [
+    "encapsulation"
+   ],
+   "code": [],
+   "def": "Keeping an object's internal details hidden behind its methods. In Python a leading underscore (<code>_balance</code>) means \"internal, please don't touch\".",
+   "eg": ""
+  },
+  {
+   "t": "property",
+   "cat": "Classes and objects",
+   "match": [
+    "property",
+    "properties"
+   ],
+   "code": [
+    "property"
+   ],
+   "def": "A method used like an attribute with <code>@property</code>. Without a setter it's read-only.",
+   "eg": "acct.balance   # no () needed"
+  },
+  {
+   "t": "staticmethod",
+   "cat": "Classes and objects",
+   "match": [
+    "static method",
+    "static methods"
+   ],
+   "code": [
+    "staticmethod"
+   ],
+   "def": "A method that doesn't use <code>self</code> or the class; it just lives on the class for organization.",
+   "eg": ""
+  },
+  {
+   "t": "classmethod",
+   "cat": "Classes and objects",
+   "match": [
+    "class method",
+    "class methods",
+    "alternative constructor",
+    "alternative constructors"
+   ],
+   "code": [
+    "classmethod",
+    "cls"
+   ],
+   "def": "A method that receives the class (<code>cls</code>) instead of an instance. Often used as an alternative constructor like <code>from_json</code>.",
+   "eg": ""
+  },
+  {
+   "t": "dunder method",
+   "cat": "Classes and objects",
+   "match": [
+    "dunder",
+    "dunders",
+    "dunder method",
+    "dunder methods",
+    "magic method",
+    "magic methods",
+    "special method"
+   ],
+   "code": [],
+   "def": "Methods named with double underscores, like <code>__init__</code> or <code>__add__</code>. Python calls them for built-in operations (<code>+</code>, <code>len()</code>, <code>for</code>…).",
+   "eg": ""
+  },
+  {
+   "t": "__repr__",
+   "cat": "Classes and objects",
+   "match": [],
+   "code": [
+    "__repr__",
+    "repr"
+   ],
+   "def": "The developer-facing text for an object (<code>repr(x)</code>), ideally looking like the code that would recreate it.",
+   "eg": ""
+  },
+  {
+   "t": "__str__",
+   "cat": "Classes and objects",
+   "match": [],
+   "code": [
+    "__str__"
+   ],
+   "def": "The user-facing text for an object, used by <code>print()</code> and <code>str()</code>. Falls back to <code>__repr__</code>.",
+   "eg": ""
+  },
+  {
+   "t": "__eq__",
+   "cat": "Classes and objects",
+   "match": [],
+   "code": [
+    "__eq__"
+   ],
+   "def": "Defines what <code>==</code> means for your objects.",
+   "eg": ""
+  },
+  {
+   "t": "operator overloading",
+   "cat": "Classes and objects",
+   "match": [
+    "operator overloading",
+    "overloading",
+    "overload"
+   ],
+   "code": [],
+   "def": "Defining dunder methods like <code>__add__</code> or <code>__mul__</code> so operators like <code>+</code> and <code>*</code> work with your objects.",
+   "eg": ""
+  },
+  {
+   "t": "NotImplemented",
+   "cat": "Classes and objects",
+   "match": [],
+   "code": [
+    "NotImplemented"
+   ],
+   "def": "A special value an operator method returns to say \"I can't handle that type\", so Python tries the other operand or raises <code>TypeError</code>.",
+   "eg": ""
+  },
+  {
+   "t": "dataclass",
+   "cat": "Classes and objects",
+   "match": [
+    "dataclass",
+    "dataclasses"
+   ],
+   "code": [
+    "dataclass",
+    "dataclasses"
+   ],
+   "def": "A decorator that writes <code>__init__</code>, <code>__repr__</code> and <code>__eq__</code> for a class from its field list.",
+   "eg": "@dataclass class Point: x: int; y: int"
+  },
+  {
+   "t": "frozen",
+   "cat": "Classes and objects",
+   "match": [],
+   "code": [
+    "frozen"
+   ],
+   "def": "<code>@dataclass(frozen=True)</code> makes instances immutable (and hashable).",
+   "eg": ""
+  },
+  {
+   "t": "field",
+   "cat": "Classes and objects",
+   "match": [],
+   "code": [
+    "field",
+    "default_factory"
+   ],
+   "def": "<code>field(default_factory=list)</code> gives each dataclass instance its own fresh default instead of a shared one.",
+   "eg": ""
+  },
+  {
+   "t": "iterable",
+   "cat": "Iteration",
+   "match": [
+    "iterable",
+    "iterables"
+   ],
+   "code": [
+    "iterable"
+   ],
+   "def": "Anything you can loop over with <code>for</code>: lists, strings, dicts, files, generators…",
+   "eg": ""
+  },
+  {
+   "t": "iterator",
+   "cat": "Iteration",
+   "match": [
+    "iterator",
+    "iterators",
+    "iterator protocol"
+   ],
+   "code": [],
+   "def": "An object that hands out items one at a time with <code>next()</code> and is used up after one pass. <code>iter(x)</code> gets one.",
+   "eg": ""
+  },
+  {
+   "t": "iteration",
+   "cat": "Iteration",
+   "match": [
+    "iteration",
+    "iterate",
+    "iterates",
+    "iterating"
+   ],
+   "code": [],
+   "def": "Going through items one by one, usually with a <code>for</code> loop.",
+   "eg": ""
+  },
+  {
+   "t": "generator",
+   "cat": "Iteration",
+   "match": [
+    "generator",
+    "generators",
+    "generator function",
+    "generator functions"
+   ],
+   "code": [],
+   "def": "A function that uses <code>yield</code> to produce values lazily, one at a time, pausing in between.",
+   "eg": ""
+  },
+  {
+   "t": "yield",
+   "cat": "Iteration",
+   "match": [],
+   "code": [
+    "yield"
+   ],
+   "def": "Like <code>return</code>, but the function pauses and resumes from that spot on the next <code>next()</code>.",
+   "eg": ""
+  },
+  {
+   "t": "lazy evaluation",
+   "cat": "Iteration",
+   "match": [
+    "lazy",
+    "lazily",
+    "laziness",
+    "lazy evaluation"
+   ],
+   "code": [],
+   "def": "Computing values only when they're asked for, instead of all up front. Saves memory and allows infinite sequences.",
+   "eg": ""
+  },
+  {
+   "t": "StopIteration",
+   "cat": "Iteration",
+   "match": [],
+   "code": [
+    "StopIteration"
+   ],
+   "def": "The signal an iterator raises when it has no more items. <code>for</code> loops handle it for you.",
+   "eg": ""
+  },
+  {
+   "t": "range",
+   "cat": "Iteration",
+   "match": [],
+   "code": [
+    "range"
+   ],
+   "def": "A built-in that produces a sequence of numbers: <code>range(5)</code> is 0–4, <code>range(2, 10, 3)</code> is 2, 5, 8.",
+   "eg": ""
+  },
+  {
+   "t": "enumerate",
+   "cat": "Iteration",
+   "match": [],
+   "code": [
+    "enumerate"
+   ],
+   "def": "Loops over items <strong>and</strong> their positions at the same time.",
+   "eg": "for i, name in enumerate(names, start=1): ..."
+  },
+  {
+   "t": "zip",
+   "cat": "Iteration",
+   "match": [],
+   "code": [
+    "zip"
+   ],
+   "def": "Pairs up items from several iterables, stopping at the shortest.",
+   "eg": "for a, b in zip(xs, ys): ..."
+  },
+  {
+   "t": "any / all",
+   "cat": "Iteration",
+   "match": [],
+   "code": [
+    "any",
+    "all"
+   ],
+   "def": "<code>any(...)</code> is True if at least one item is truthy; <code>all(...)</code> is True if every item is.",
+   "eg": ""
+  },
+  {
+   "t": "sorted",
+   "cat": "Iteration",
+   "match": [],
+   "code": [
+    "sorted",
+    "sort"
+   ],
+   "def": "<code>sorted(x)</code> returns a new sorted list. <code>list.sort()</code> sorts the list in place and returns <code>None</code>.",
+   "eg": ""
+  },
+  {
+   "t": "key function",
+   "cat": "Iteration",
+   "match": [
+    "key function",
+    "key functions",
+    "sort key",
+    "sort keys"
+   ],
+   "code": [],
+   "def": "A function passed as <code>key=</code> to <code>sorted</code>, <code>min</code> or <code>max</code>. Items are compared by what it returns.",
+   "eg": "sorted(words, key=len)"
+  },
+  {
+   "t": "stable sort",
+   "cat": "Iteration",
+   "match": [
+    "stable",
+    "stable sort"
+   ],
+   "code": [],
+   "def": "Items that compare equal keep their original order. Python's sort is stable.",
+   "eg": ""
+  },
+  {
+   "t": "exception",
+   "cat": "Errors",
+   "match": [
+    "exception",
+    "exceptions"
+   ],
+   "code": [],
+   "def": "An error object that interrupts normal flow. You can catch it with <code>try/except</code> or let it stop the program.",
+   "eg": ""
+  },
+  {
+   "t": "traceback",
+   "cat": "Errors",
+   "match": [
+    "traceback",
+    "tracebacks",
+    "stack trace"
+   ],
+   "code": [],
+   "def": "The report Python prints when an exception isn't caught: which lines ran, ending with the error and its message.",
+   "eg": ""
+  },
+  {
+   "t": "raise",
+   "cat": "Errors",
+   "match": [
+    "raises",
+    "raised",
+    "raising"
+   ],
+   "code": [
+    "raise"
+   ],
+   "def": "Signals an error on purpose.",
+   "eg": "raise ValueError(\"amount must be positive\")"
+  },
+  {
+   "t": "try / except",
+   "cat": "Errors",
+   "match": [
+    "catch",
+    "catches",
+    "caught",
+    "catching"
+   ],
+   "code": [
+    "try",
+    "except"
+   ],
+   "def": "Runs code in <code>try</code>; if a matching exception happens, the <code>except</code> block handles it instead of crashing.",
+   "eg": ""
+  },
+  {
+   "t": "finally",
+   "cat": "Errors",
+   "match": [],
+   "code": [
+    "finally"
+   ],
+   "def": "A block after <code>try</code> that always runs, error or not. Used for cleanup.",
+   "eg": ""
+  },
+  {
+   "t": "bare except",
+   "cat": "Errors",
+   "match": [
+    "bare except"
+   ],
+   "code": [],
+   "def": "<code>except:</code> with no error type. It catches everything, including typos and Ctrl+C, so it hides real bugs.",
+   "eg": ""
+  },
+  {
+   "t": "custom exception",
+   "cat": "Errors",
+   "match": [
+    "custom exception",
+    "custom exceptions"
+   ],
+   "code": [],
+   "def": "Your own error class, made by subclassing an existing one.",
+   "eg": "class ConfigError(ValueError): ..."
+  },
+  {
+   "t": "EAFP",
+   "cat": "Errors",
+   "match": [
+    "EAFP",
+    "LBYL"
+   ],
+   "code": [],
+   "def": "\"Easier to ask forgiveness than permission\": try the operation and handle the error, instead of checking everything first (LBYL, \"look before you leap\").",
+   "eg": ""
+  },
+  {
+   "t": "ValueError",
+   "cat": "Errors",
+   "match": [],
+   "code": [
+    "ValueError"
+   ],
+   "def": "Raised when a value has the right type but a bad content, like <code>int(&quot;abc&quot;)</code>.",
+   "eg": ""
+  },
+  {
+   "t": "TypeError",
+   "cat": "Errors",
+   "match": [],
+   "code": [
+    "TypeError"
+   ],
+   "def": "Raised when a value is the wrong type for an operation, like <code>&quot;a&quot; + 1</code>.",
+   "eg": ""
+  },
+  {
+   "t": "KeyError",
+   "cat": "Errors",
+   "match": [],
+   "code": [
+    "KeyError"
+   ],
+   "def": "Raised when a dict doesn't have the key you asked for. Use <code>.get()</code> to avoid it.",
+   "eg": ""
+  },
+  {
+   "t": "IndexError",
+   "cat": "Errors",
+   "match": [],
+   "code": [
+    "IndexError"
+   ],
+   "def": "Raised when a sequence index is out of range, like <code>[1, 2][5]</code>.",
+   "eg": ""
+  },
+  {
+   "t": "NameError",
+   "cat": "Errors",
+   "match": [],
+   "code": [
+    "NameError"
+   ],
+   "def": "Raised when you use a name that hasn't been defined, often a typo.",
+   "eg": ""
+  },
+  {
+   "t": "AttributeError",
+   "cat": "Errors",
+   "match": [],
+   "code": [
+    "AttributeError"
+   ],
+   "def": "Raised when an object doesn't have the attribute or method you asked for.",
+   "eg": ""
+  },
+  {
+   "t": "ZeroDivisionError",
+   "cat": "Errors",
+   "match": [],
+   "code": [
+    "ZeroDivisionError"
+   ],
+   "def": "Raised when dividing by zero.",
+   "eg": ""
+  },
+  {
+   "t": "FileNotFoundError",
+   "cat": "Errors",
+   "match": [],
+   "code": [
+    "FileNotFoundError"
+   ],
+   "def": "Raised when you try to open a file that doesn't exist.",
+   "eg": ""
+  },
+  {
+   "t": "SyntaxError",
+   "cat": "Errors",
+   "match": [],
+   "code": [
+    "SyntaxError"
+   ],
+   "def": "Raised when code breaks Python's grammar, before any of it runs.",
+   "eg": ""
+  },
+  {
+   "t": "RecursionError",
+   "cat": "Errors",
+   "match": [],
+   "code": [
+    "RecursionError"
+   ],
+   "def": "Raised when functions call themselves too deeply (about 1000 levels), usually a missing base case.",
+   "eg": ""
+  },
+  {
+   "t": "Exception (base class)",
+   "cat": "Errors",
+   "match": [],
+   "code": [
+    "Exception"
+   ],
+   "def": "The base class of almost all errors. <code>except Exception:</code> catches nearly everything, so use it sparingly.",
+   "eg": ""
+  },
+  {
+   "t": "assert",
+   "cat": "Testing",
+   "match": [
+    "assertion",
+    "assertions"
+   ],
+   "code": [
+    "assert",
+    "AssertionError"
+   ],
+   "def": "<code>assert condition, &quot;message&quot;</code> raises <code>AssertionError</code> if the condition is false. The basic building block of tests.",
+   "eg": ""
+  },
+  {
+   "t": "test",
+   "cat": "Testing",
+   "match": [
+    "unit test",
+    "unit tests",
+    "automated tests",
+    "tests"
+   ],
+   "code": [],
+   "def": "Code that runs your code and checks the results automatically, so you know it works and stays working.",
+   "eg": ""
+  },
+  {
+   "t": "edge case",
+   "cat": "Testing",
+   "match": [
+    "edge case",
+    "edge cases",
+    "corner case",
+    "corner cases"
+   ],
+   "code": [],
+   "def": "An unusual input at the limits: empty lists, zero, negatives, one item, very large values. Where bugs hide.",
+   "eg": ""
+  },
+  {
+   "t": "pytest",
+   "cat": "Testing",
+   "match": [],
+   "code": [
+    "pytest"
+   ],
+   "def": "The most popular Python testing tool. It finds <code>test_*</code> functions and runs them with readable failure output.",
+   "eg": ""
+  },
+  {
+   "t": "mutation testing",
+   "cat": "Testing",
+   "match": [
+    "mutation testing"
+   ],
+   "code": [],
+   "def": "Deliberately breaking code in small ways to check that your tests notice.",
+   "eg": ""
+  },
+  {
+   "t": "module",
+   "cat": "Modules and tools",
+   "match": [
+    "module",
+    "modules"
+   ],
+   "code": [],
+   "def": "Any <code>.py</code> file. You <code>import</code> it to use its functions and classes.",
+   "eg": ""
+  },
+  {
+   "t": "package",
+   "cat": "Modules and tools",
+   "match": [
+    "package",
+    "packages"
+   ],
+   "code": [],
+   "def": "A folder of modules, or a library installed with pip.",
+   "eg": ""
+  },
+  {
+   "t": "import",
+   "cat": "Modules and tools",
+   "match": [
+    "imports",
+    "importing",
+    "imported"
+   ],
+   "code": [
+    "import",
+    "from"
+   ],
+   "def": "Loads a module so you can use it.",
+   "eg": "from collections import Counter"
+  },
+  {
+   "t": "__name__",
+   "cat": "Modules and tools",
+   "match": [],
+   "code": [
+    "__name__",
+    "__main__"
+   ],
+   "def": "Holds <code>&quot;__main__&quot;</code> when a file is run directly and the module name when imported. <code>if __name__ == &quot;__main__&quot;:</code> runs demo code only when the file is the program.",
+   "eg": ""
+  },
+  {
+   "t": "standard library",
+   "cat": "Modules and tools",
+   "match": [
+    "standard library",
+    "stdlib",
+    "batteries included"
+   ],
+   "code": [],
+   "def": "The modules that come with Python: <code>math</code>, <code>datetime</code>, <code>json</code>, <code>re</code>, <code>collections</code> and many more.",
+   "eg": ""
+  },
+  {
+   "t": "pip",
+   "cat": "Modules and tools",
+   "match": [
+    "PyPI"
+   ],
+   "code": [
+    "pip"
+   ],
+   "def": "The tool that installs third-party packages from PyPI (the Python Package Index).",
+   "eg": "pip install pytest"
+  },
+  {
+   "t": "virtual environment",
+   "cat": "Modules and tools",
+   "match": [
+    "virtual environment",
+    "virtual environments",
+    "venv"
+   ],
+   "code": [
+    "venv"
+   ],
+   "def": "A private folder of packages for one project, so projects don't clash.",
+   "eg": "python -m venv .venv"
+  },
+  {
+   "t": "linter",
+   "cat": "Modules and tools",
+   "match": [
+    "linter",
+    "linters",
+    "lint"
+   ],
+   "code": [],
+   "def": "A tool that reads your code without running it and flags likely bugs and style issues. Python Forge's Review button is one.",
+   "eg": ""
+  },
+  {
+   "t": "Pyodide",
+   "cat": "Modules and tools",
+   "match": [
+    "Pyodide",
+    "WebAssembly"
+   ],
+   "code": [],
+   "def": "Real CPython compiled to WebAssembly so it runs inside a browser. It's what runs your code in Python Forge.",
+   "eg": ""
+  },
+  {
+   "t": "REPL",
+   "cat": "Modules and tools",
+   "match": [
+    "REPL",
+    "interactive shell",
+    "interpreter",
+    "CPython"
+   ],
+   "code": [],
+   "def": "The interactive Python prompt where each line runs as you type it. The interpreter is the program that runs Python code.",
+   "eg": ""
+  },
+  {
+   "t": "pathlib",
+   "cat": "Data and files",
+   "match": [],
+   "code": [
+    "pathlib",
+    "Path"
+   ],
+   "def": "The standard module for file paths. <code>Path(&quot;a&quot;) / &quot;b.txt&quot;</code> joins paths on any operating system.",
+   "eg": ""
+  },
+  {
+   "t": "file mode",
+   "cat": "Data and files",
+   "match": [
+    "file mode",
+    "file modes"
+   ],
+   "code": [],
+   "def": "The second argument to <code>open()</code>: <code>&quot;r&quot;</code> read (default), <code>&quot;w&quot;</code> write (erases first), <code>&quot;a&quot;</code> append.",
+   "eg": ""
+  },
+  {
+   "t": "encoding",
+   "cat": "Data and files",
+   "match": [
+    "encoding",
+    "encodings",
+    "UTF-8"
+   ],
+   "code": [],
+   "def": "How text is stored as bytes. Always pass <code>encoding=&quot;utf-8&quot;</code> when opening text files.",
+   "eg": ""
+  },
+  {
+   "t": "context manager",
+   "cat": "Data and files",
+   "match": [
+    "context manager",
+    "context managers",
+    "with statement",
+    "with block"
+   ],
+   "code": [
+    "with",
+    "contextmanager"
+   ],
+   "def": "An object used with <code>with</code> that guarantees setup and cleanup, like closing a file even if an error happens.",
+   "eg": "with open(path) as f: ..."
+  },
+  {
+   "t": "JSON",
+   "cat": "Data and files",
+   "match": [
+    "JSON"
+   ],
+   "code": [
+    "json"
+   ],
+   "def": "A text format for data (objects, lists, strings, numbers, true/false/null) used by most web APIs. Python's <code>json</code> module reads and writes it.",
+   "eg": ""
+  },
+  {
+   "t": "CSV",
+   "cat": "Data and files",
+   "match": [
+    "CSV"
+   ],
+   "code": [
+    "csv"
+   ],
+   "def": "Comma-separated values: a plain-text table format. Python's <code>csv</code> module reads and writes it.",
+   "eg": ""
+  },
+  {
+   "t": "serialize",
+   "cat": "Data and files",
+   "match": [
+    "serialize",
+    "serializing",
+    "serialization",
+    "deserialize",
+    "round trip",
+    "round-trip"
+   ],
+   "code": [],
+   "def": "Turning objects into text or bytes to save or send them, and back again.",
+   "eg": ""
+  },
+  {
+   "t": "regular expression",
+   "cat": "Data and files",
+   "match": [
+    "regular expression",
+    "regular expressions",
+    "regex",
+    "regexes",
+    "pattern",
+    "patterns"
+   ],
+   "code": [
+    "re"
+   ],
+   "def": "A mini-language for describing text patterns, used to find, check or replace text.",
+   "eg": "re.findall(r\"\\d+\", \"a1b22\")   # ['1', '22']"
+  },
+  {
+   "t": "raw string",
+   "cat": "Data and files",
+   "match": [
+    "raw string",
+    "raw strings"
+   ],
+   "code": [],
+   "def": "A string with an <code>r</code> prefix, where backslashes stay as-is. Use them for regex patterns.",
+   "eg": "r\"\\d+\""
+  },
+  {
+   "t": "capture group",
+   "cat": "Data and files",
+   "match": [
+    "capture group",
+    "capture groups",
+    "group",
+    "groups",
+    "named group",
+    "named groups",
+    "backreference"
+   ],
+   "code": [],
+   "def": "Part of a regex in parentheses whose matched text you can pull out separately.",
+   "eg": ""
+  },
+  {
+   "t": "f-string",
+   "cat": "Text",
+   "match": [
+    "f-string",
+    "f-strings",
+    "formatted string"
+   ],
+   "code": [],
+   "def": "A string starting with <code>f</code> where <code>{expressions}</code> are filled in.",
+   "eg": "f\"{name} is {age}\""
+  },
+  {
+   "t": "format spec",
+   "cat": "Text",
+   "match": [
+    "format spec",
+    "format specs",
+    "format specifier"
+   ],
+   "code": [],
+   "def": "The part after <code>:</code> inside an f-string's braces that controls display: width, alignment, decimals, commas…",
+   "eg": "f\"{price:.2f}\"   # 2 decimal places"
+  },
+  {
+   "t": "escape sequence",
+   "cat": "Text",
+   "match": [
+    "escape sequence",
+    "escape sequences",
+    "newline",
+    "newlines"
+   ],
+   "code": [],
+   "def": "A backslash code inside a string, like <code>\\n</code> (newline) or <code>\\t</code> (tab).",
+   "eg": ""
+  },
+  {
+   "t": "whitespace",
+   "cat": "Text",
+   "match": [
+    "whitespace"
+   ],
+   "code": [],
+   "def": "Spaces, tabs and newlines. <code>str.split()</code> with no argument splits on any run of whitespace.",
+   "eg": ""
+  },
+  {
+   "t": "Counter",
+   "cat": "Data and files",
+   "match": [],
+   "code": [
+    "Counter"
+   ],
+   "def": "A dict subclass from <code>collections</code> that counts things.",
+   "eg": "Counter(\"banana\").most_common(1)   # [('a', 3)]"
+  },
+  {
+   "t": "defaultdict",
+   "cat": "Data and files",
+   "match": [],
+   "code": [
+    "defaultdict"
+   ],
+   "def": "A dict that creates a default value (like an empty list) the first time a missing key is used.",
+   "eg": ""
+  },
+  {
+   "t": "deque",
+   "cat": "Data and files",
+   "match": [],
+   "code": [
+    "deque"
+   ],
+   "def": "A double-ended queue from <code>collections</code>: fast adds and removes at both ends. Great for sliding windows.",
+   "eg": ""
+  },
+  {
+   "t": "datetime",
+   "cat": "Data and files",
+   "match": [],
+   "code": [
+    "datetime",
+    "date",
+    "timedelta"
+   ],
+   "def": "The standard module for dates and times. Subtracting dates gives a <code>timedelta</code>.",
+   "eg": ""
+  },
+  {
+   "t": "itertools",
+   "cat": "Data and files",
+   "match": [],
+   "code": [
+    "itertools",
+    "islice",
+    "chain",
+    "combinations",
+    "permutations",
+    "product",
+    "accumulate"
+   ],
+   "def": "A standard module of fast tools for working with iterables.",
+   "eg": ""
+  },
+  {
+   "t": "functools",
+   "cat": "Data and files",
+   "match": [],
+   "code": [
+    "functools",
+    "cache",
+    "lru_cache",
+    "partial",
+    "reduce"
+   ],
+   "def": "A standard module of tools for functions, like <code>@cache</code>, <code>@wraps</code> and <code>partial</code>.",
+   "eg": ""
+  },
+  {
+   "t": "random",
+   "cat": "Data and files",
+   "match": [],
+   "code": [
+    "random",
+    "randint",
+    "seed"
+   ],
+   "def": "The standard module for pseudo-random numbers. <code>random.Random(seed)</code> gives a repeatable generator.",
+   "eg": ""
+  },
+  {
+   "t": "algorithm",
+   "cat": "Concepts",
+   "match": [
+    "algorithm",
+    "algorithms"
+   ],
+   "code": [],
+   "def": "A step-by-step method for solving a problem.",
+   "eg": ""
+  },
+  {
+   "t": "brute force",
+   "cat": "Concepts",
+   "match": [
+    "brute force",
+    "brute-force"
+   ],
+   "code": [],
+   "def": "Solving a problem by trying every possibility.",
+   "eg": ""
+  },
+  {
+   "t": "dynamic programming",
+   "cat": "Concepts",
+   "match": [
+    "dynamic programming"
+   ],
+   "code": [],
+   "def": "Solving a big problem by reusing saved answers to smaller overlapping subproblems.",
+   "eg": ""
+  },
+  {
+   "t": "big-O",
+   "cat": "Concepts",
+   "match": [
+    "O(1)",
+    "O(n)",
+    "big-O",
+    "linear",
+    "exponential"
+   ],
+   "code": [],
+   "def": "A rough measure of how running time grows with input size. O(1) is constant, O(n) grows in step with the input, exponential explodes.",
+   "eg": ""
+  },
+  {
+   "t": "hash map",
+   "cat": "Concepts",
+   "match": [
+    "hash map",
+    "hash table"
+   ],
+   "code": [],
+   "def": "The data structure behind dicts and sets that makes lookups by key nearly instant.",
+   "eg": ""
+  },
+  {
+   "t": "sliding window",
+   "cat": "Concepts",
+   "match": [
+    "sliding window"
+   ],
+   "code": [],
+   "def": "Processing a moving range of items, adding new ones at one end and dropping old ones from the other.",
+   "eg": ""
+  },
+  {
+   "t": "idiomatic",
+   "cat": "Concepts",
+   "match": [
+    "idiomatic",
+    "idiom",
+    "idioms",
+    "Pythonic"
+   ],
+   "code": [],
+   "def": "Written the way experienced Python programmers usually write it: clear, simple, using the language's features.",
+   "eg": ""
+  },
+  {
+   "t": "refactor",
+   "cat": "Concepts",
+   "match": [
+    "refactor",
+    "refactoring",
+    "refactored"
+   ],
+   "code": [],
+   "def": "Restructuring code to make it cleaner without changing what it does.",
+   "eg": ""
+  },
+  {
+   "t": "validation",
+   "cat": "Concepts",
+   "match": [
+    "validation",
+    "validate",
+    "validates",
+    "validating",
+    "validated"
+   ],
+   "code": [],
+   "def": "Checking that input is acceptable before using it, and rejecting bad input with a clear error.",
+   "eg": ""
+  },
+  {
+   "t": "parse",
+   "cat": "Concepts",
+   "match": [
+    "parse",
+    "parses",
+    "parsing",
+    "parsed",
+    "parser"
+   ],
+   "code": [],
+   "def": "Reading text and turning it into structured data a program can use.",
+   "eg": ""
+  },
+  {
+   "t": "tokenize",
+   "cat": "Concepts",
+   "match": [
+    "tokenize",
+    "tokenizer",
+    "tokenizing",
+    "token",
+    "tokens"
+   ],
+   "code": [],
+   "def": "Splitting text into meaningful pieces (tokens), like numbers and operators, before parsing.",
+   "eg": ""
+  },
+  {
+   "t": "recursive descent",
+   "cat": "Concepts",
+   "match": [
+    "recursive descent",
+    "precedence",
+    "associativity",
+    "right-associative",
+    "left-associative"
+   ],
+   "code": [],
+   "def": "A parsing method with one function per precedence level. Precedence decides which operators bind tighter (<code>*</code> before <code>+</code>); associativity decides the order for equal ones.",
+   "eg": ""
+  },
+  {
+   "t": "API",
+   "cat": "Concepts",
+   "match": [
+    "API",
+    "APIs"
+   ],
+   "code": [],
+   "def": "Application programming interface: the functions, classes or web endpoints one piece of software offers for others to use.",
+   "eg": ""
+  },
+  {
+   "t": "dispatch",
+   "cat": "Concepts",
+   "match": [
+    "dispatch",
+    "dispatches",
+    "dispatch table"
+   ],
+   "code": [],
+   "def": "Choosing which function to run based on a value, often with a dict mapping names to functions.",
+   "eg": ""
+  },
+  {
+   "t": "state",
+   "cat": "Concepts",
+   "match": [
+    "state",
+    "stateful"
+   ],
+   "code": [],
+   "def": "The data a program or object remembers between steps.",
+   "eg": ""
+  },
+  {
+   "t": "deterministic",
+   "cat": "Concepts",
+   "match": [
+    "deterministic",
+    "reproducible",
+    "repeatable"
+   ],
+   "code": [],
+   "def": "Always giving the same output for the same input. Seeded random numbers and sorted keys make output deterministic.",
+   "eg": ""
+  },
+  {
+   "t": "Unicode",
+   "cat": "Text",
+   "match": [
+    "Unicode",
+    "ASCII",
+    "Cyrillic"
+   ],
+   "code": [
+    "ord",
+    "chr"
+   ],
+   "def": "Unicode gives every character a number; ASCII is its first 128 (English letters, digits, punctuation). <code>ord(&quot;a&quot;)</code> is 97 and <code>chr(97)</code> is <code>&quot;a&quot;</code>.",
+   "eg": ""
+  }
  ]
 }

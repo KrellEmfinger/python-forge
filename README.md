@@ -9,6 +9,7 @@ Each day Python Forge gives you one challenge from a 47-step path. Early on it's
 - **Free code review** three ways: a built-in offline reviewer, a one-click *Copy for Claude review* prompt you paste into your Claude chat (no API key needed), and optional review by a local model (Ollama or LM Studio).
 - **Daily streaks, repeats and progress**: a 12-week activity grid, per-skill progress, and first-try-vs-latest timing.
 - **Reminders**: a daily calendar event (`.ics`), plus in-app banners, notifications and an app-icon badge.
+- **Built-in glossary** of about 200 Python terms. Jargon in lessons, tasks, quizzes and hints (like *tuple*, `snake_case` or `ValueError`) has a dotted underline: hover over it, tap it or focus it with Tab for a plain-English definition and a tiny example. The **Glossary** tab lists every term with search.
 - **7 themes** (Settings → Look): Daylight, Paper, Midnight (neutral greys), Crimson (black and red), Violet, Forest and High contrast (burnt orange on black), each with matching code colors. Or choose *Match my device* to follow your system's light/dark setting.
 - Installable on **Windows, Mac, Linux, iPhone, iPad and Android**. Works offline after the first visit.
 
@@ -188,6 +189,21 @@ print(7 // 2)
 Mark the right option with `* `. A question starting with `?!` is **verified**: the build runs its code and fails if the marked answer isn't what it really prints.
 
 Tests are plain Python functions named `test_*`. Besides the learner's own names, they can use `expect`, `expect_close`, `expect_raises`, `check`, `output_of(fn, *args, inputs=[...])`, `run_main(inputs=[...])`, `source`, `tree`, `uses(...)` and `calls(name)`. See `py/harness.py`.
+
+### Glossary terms
+
+The glossary lives in `curriculum/glossary.md`:
+
+```text
+## tuple
+cat: Collections
+match: tuple, tuples
+code: tuple
+An ordered group of values that can't be changed after it's made.
+eg: point = (3, 4)
+```
+
+`match` lists the words to underline in normal text (any case, whole words), `code` lists names to underline inside `inline code` (exact case), and `match: -` keeps a term on the Glossary page without underlining it. In each lesson, task, quiz question, hint list and notes section, only the first use of a term is underlined, so the text stays readable. The build rejects a word claimed by two terms.
 
 Then run:
 
