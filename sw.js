@@ -1,9 +1,9 @@
 /* Offline support for Python Forge.
- * - App files are cached on first visit and refreshed in the background.
+ * - App files load fresh from the network when online (so updates show up at once) and from cache offline.
  * - curriculum.json is fetched fresh when online (new challenges appear) and served from cache offline.
  * - The Python engine (vendor/pyodide, ~10 MB) is cached once and reused.
  * Bump VERSION when the list of app files changes. */
-const VERSION = "v2";
+const VERSION = "v3";
 const CACHE = "forge-" + VERSION;
 const ENGINE = "forge-engine-314.0.8";
 const APP_FILES = ["./", "index.html", "app.css", "app.js", "worker.js", "manifest.webmanifest", "curriculum.json",
@@ -31,14 +31,8 @@ async function networkFirst(req) {
     if (res.ok) cache.put(req, res.clone());
     return res;
   } catch (e) {
-    return (await cache.match(req, { ignoreSearch: true })) || Response.error();
+    return (await cache.match(req, { ignoreSearch: true })) || (req.mode === "navigate" ? (await cache.match("index.html")) || Response.error() : Response.error());
   }
-}
-async function staleWhileRevalidate(req) {
-  const cache = await caches.open(CACHE);
-  const hit = await cache.match(req, { ignoreSearch: true });
-  const update = fetch(req).then((res) => { if (res.ok) cache.put(req, res.clone()); return res; }).catch(() => null);
-  return hit || (await update) || (req.mode === "navigate" ? cache.match("index.html") : Response.error());
 }
 async function cacheFirst(req) {
   const cache = await caches.open(ENGINE);
@@ -56,7 +50,7 @@ self.addEventListener("fetch", (e) => {
   if (url.origin !== location.origin) return;               // local model servers etc. go straight to the network
   if (url.pathname.includes("/vendor/pyodide/")) { e.respondWith(cacheFirst(req)); return; }
   if (url.pathname.endsWith("/curriculum.json")) { e.respondWith(networkFirst(req)); return; }
-  e.respondWith(staleWhileRevalidate(req));
+  e.respondWith(networkFirst(req));
 });
 
 self.addEventListener("notificationclick", (e) => {

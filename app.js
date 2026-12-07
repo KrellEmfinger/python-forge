@@ -4,7 +4,7 @@
 (() => {
 "use strict";
 
-const APP_VERSION = "1.1.0";
+const APP_VERSION = "1.1.1";
 const REPO = "https://github.com/KrellEmfinger/python-forge";
 const STORE = "python-forge.v1";
 const REPEAT_DAYS = [3, 7, 21, 60, 120];
@@ -991,6 +991,13 @@ async function boot() {
 }
 if ("serviceWorker" in navigator && !ENV.desktop && /^https?:$/.test(location.protocol)) {
   window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => { /* offline mode unavailable */ }));
+  // When an updated version installs, reload once so the new app replaces the old one right away.
+  let reloaded = false;
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadController || reloaded) return;
+    reloaded = true; save(true); location.reload();
+  });
 }
 boot();
 })();
