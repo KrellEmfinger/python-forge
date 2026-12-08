@@ -3,7 +3,7 @@
  * - curriculum.json is fetched fresh when online (new challenges appear) and served from cache offline.
  * - The Python engine (vendor/pyodide, ~10 MB) is cached once and reused.
  * Bump VERSION when the list of app files changes. */
-const VERSION = "v6";
+const VERSION = "v7";
 const CACHE = "forge-" + VERSION;
 const ENGINE = "forge-engine-314.0.8";
 const APP_FILES = ["./", "index.html", "app.css", "app.js", "worker.js", "manifest.webmanifest", "curriculum.json",

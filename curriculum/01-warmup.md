@@ -384,6 +384,7 @@ Write **three functions**. Each one must `return` its answer.
 - **Takes:** some text, and `visible`, how many characters to leave showing at the end. If the caller doesn't pass `visible`, it's 4.
 - **Returns:** the text with every character **except the last `visible` ones** replaced by `*`.
 - **If** the text is `visible` characters long or shorter, return it unchanged.
+- **If** `visible` is `0`, every character becomes `*`: `mask("abc", 0)` returns `"***"`.
 - **Examples:** `mask("1234567890")` returns `"******7890"`, `mask("secret", 2)` returns `"****et"`, `mask("abc")` returns `"abc"`.
 
 --- toolbox
@@ -459,6 +460,11 @@ def test_mask_default():
     """mask() keeps the last 4 by default"""
     expect(mask("1234567890"), "******7890")
 
+def test_mask_zero():
+    """mask() with visible=0 hides everything"""
+    expect(mask("abc", 0), "***")
+    expect(mask("", 0), "")
+
 def test_mask_visible():
     """mask() honors visible= and short text"""
     expect(mask("secret", 2), "****et")
@@ -479,7 +485,8 @@ def test_mask_visible():
 - Handle the short case first: `if len(text) <= visible:` then `return text`.
 - The answer is two parts glued together: some stars, then the visible tail.
 - How many stars? Everything except the visible part: `len(text) - visible`. So the stars are `"*" * (len(text) - visible)`.
-- The tail is the last `visible` characters, `text[-visible:]`. Return the stars `+` the tail.
+- The tail is everything after the stars. Slice it from the position where the stars end: `cut = len(text) - visible`, then the tail is `text[cut:]`. Return the stars `+` the tail.
+- Careful: `text[-visible:]` looks like it does the same job, but when `visible` is 0, `-0` is just `0`, so `text[-0:]` is the **whole** text. Slicing from `cut` avoids that trap.
 
 --- solution
 def initials(full_name):
@@ -494,13 +501,14 @@ def is_palindrome(text):
 def mask(text, visible=4):
     if len(text) <= visible:
         return text
-    return "*" * (len(text) - visible) + text[-visible:]
+    cut = len(text) - visible
+    return "*" * cut + text[cut:]
 
 --- notes
 - `"".join(generator)` builds a string from pieces in one pass. It's the idiomatic alternative to `result += ...` in a loop.
 - `is_palindrome` returns the comparison itself. Writing `if a == b: return True else: return False` is the same thing in four lines.
 - Comparing lists works just like comparing strings, so the cleaned characters don't have to be joined back into a string.
-- Watch the edge case in `mask`: `text[-0:]` is the *whole* string, because `-0 == 0`. Returning early for short text also covers `visible=0`.
+- Watch the edge case in `mask`: `text[-visible:]` seems natural, but with `visible=0` it's `text[-0:]`, and since `-0 == 0` that's the *whole* string, so `mask("abc", 0)` would give `"***abc"`. Slicing from a positive position (`text[cut:]`) gives the right tail for every `visible`.
 
 === r05
 title: Decisions and loops
@@ -800,6 +808,259 @@ def collatz_steps(n):
 - `sum(1 for ...)` counts matches without a manual counter. `sum(ch in "aeiou" for ch in ...)` works too because `True` counts as 1.
 - Returning from inside a loop is the cleanest "find first" pattern. The explicit `return None` at the end documents the not-found case, even though Python would return `None` anyway.
 - The conditional expression `a if cond else b` keeps the Collatz step on one line. Use it for short choices between two values.
+
+=== r06a
+title: Loop patterns
+kind: practice
+level: 2
+skills: for, while, accumulators, best-so-far, early return, two pointers
+returns: running_max, longest_run, first_repeat, count_down_by, is_palindrome_2ptr
+summary: Five loop shapes you'll use forever: best-so-far, counting runs, find-first, while-countdown and two pointers.
+
+--- lesson
+Most loops you'll ever write are one of a handful of **patterns**. Once you can spot the pattern, the code almost writes itself. Each pattern has the same three parts:
+
+1. **Before the loop:** set up the variable(s) that will hold your answer.
+2. **Inside the loop:** look at one item and update those variables.
+3. **After the loop:** return the answer.
+
+```python
+# Pattern: "best so far"
+best = None                      # 1. set up
+for n in [4, 9, 2]:
+    if best is None or n > best: # 2. update when this item beats the best
+        best = n
+print(best)                      # 3. use the answer: 9
+```
+
+Write each function below as a plain `for` or `while` loop. No one-liners here; that's the next challenge.
+
+--- task
+Write **five functions**. Each one must `return` its answer.
+
+**1. `running_max(nums)`**
+- **Takes:** a list of numbers.
+- **Returns:** a new list the same length, where each position holds the **biggest number seen so far** (from the start up to that position).
+- **Examples:** `running_max([3, 1, 4, 1, 5])` returns `[3, 3, 4, 4, 5]`, `running_max([])` returns `[]`.
+
+**2. `longest_run(text)`**
+- **Returns:** the length of the longest stretch of the **same character repeated in a row**.
+- **Examples:** `longest_run("aaabbbbcc")` returns `4` (the four b's), `longest_run("abc")` returns `1`, `longest_run("")` returns `0`.
+
+**3. `first_repeat(items)`**
+- **Returns:** the first item that turns up **a second time**, going left to right, or `None` if nothing repeats.
+- **Examples:** `first_repeat([3, 1, 4, 1, 5, 3])` returns `1` (the second 1 comes before the second 3), `first_repeat("abc")` returns `None`.
+
+**4. `count_down_by(start, step)`**
+- **Takes:** a starting number and a positive step size.
+- **Returns:** a list that starts at `start` and keeps subtracting `step`, keeping only numbers **above 0**. Use a `while` loop.
+- **Examples:** `count_down_by(10, 3)` returns `[10, 7, 4, 1]`, `count_down_by(5, 5)` returns `[5]`, `count_down_by(0, 1)` returns `[]`.
+
+**5. Bonus: `is_palindrome_2ptr(text)`**
+- Same rules as `is_palindrome` in String toolkit: ignore anything that isn't a letter or digit, ignore case, and return `True` if it reads the same both ways.
+- **But:** don't build a cleaned or reversed copy (no `[::-1]`, no `reversed()`, no `join`). Walk two positions toward each other with a `while` loop instead (see the Toolbox).
+- **Examples:** `is_palindrome_2ptr("Never odd or even")` returns `True`, `is_palindrome_2ptr("ab")` returns `False`, `is_palindrome_2ptr("")` returns `True`.
+
+--- toolbox
+### Lists you build as you go
+`result = []` makes an empty list, and `result.append(x)` adds to the end of it. (The full lists lesson is next.)
+
+### Sets: a fast "have I seen this?"
+`seen = set()` is an empty set. `seen.add(x)` remembers `x`, and `x in seen` checks for it. Sets get a full lesson next too.
+
+```python
+seen = set()
+seen.add("a")
+print("a" in seen, "b" in seen)   # True False
+```
+
+### The bigger of two: `max(a, b)`
+
+```python
+print(max(4, 9), max(7, 2))   # 9 7
+```
+
+### Remembering the previous item
+Some patterns compare each item with the one before it. Keep it in a variable and update it at the end of every pass.
+
+```python
+previous = None
+for ch in "aab":
+    print(ch, ch == previous)
+    previous = ch
+# a False / a True / b False
+```
+
+### Two pointers
+Keep one index at the start (`left = 0`) and one at the end (`right = len(text) - 1`), then move them toward each other while `left < right`. Each pass, either skip a character you don't care about or compare the two characters and step both inward.
+
+```python
+text = "abcba"
+left, right = 0, len(text) - 1
+while left < right:
+    print(text[left], text[right])
+    left += 1
+    right -= 1
+# a a / b b
+```
+
+--- starter
+def running_max(nums):
+    pass
+
+
+def longest_run(text):
+    pass
+
+
+def first_repeat(items):
+    pass
+
+
+def count_down_by(start, step):
+    pass
+
+
+def is_palindrome_2ptr(text):
+    pass
+
+--- tests
+def test_running_max():
+    """running_max() tracks the best so far"""
+    expect(running_max([3, 1, 4, 1, 5]), [3, 3, 4, 4, 5])
+    expect(running_max([-5, -9, -2]), [-5, -5, -2])
+    expect(running_max([]), [])
+
+def test_longest_run():
+    """longest_run() counts repeated characters"""
+    expect(longest_run("aaabbbbcc"), 4)
+    expect(longest_run("abc"), 1)
+    expect(longest_run("zzz"), 3)
+    expect(longest_run(""), 0)
+
+def test_first_repeat():
+    """first_repeat() finds the first second appearance"""
+    expect(first_repeat([3, 1, 4, 1, 5, 3]), 1)
+    expect(first_repeat("abca"), "a")
+    expect(first_repeat("abc"), None)
+    expect(first_repeat([]), None)
+
+def test_count_down_by():
+    """count_down_by() steps down while above zero"""
+    expect(count_down_by(10, 3), [10, 7, 4, 1])
+    expect(count_down_by(5, 5), [5])
+    expect(count_down_by(0, 1), [])
+
+def test_two_pointer_results():
+    """is_palindrome_2ptr() gives the right answers"""
+    for text, want in [("Never odd or even", True), ("A man, a plan, a canal: Panama!", True),
+                       ("Python", False), ("ab", False), ("", True), ("a.", True), (".,!", True)]:
+        expect(is_palindrome_2ptr(text), want, repr(text))
+
+def test_two_pointer_no_copy():
+    """is_palindrome_2ptr() walks two pointers instead of copying"""
+    import ast
+    fn = next((n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "is_palindrome_2ptr"), None)
+    check(fn is not None, "is_palindrome_2ptr isn't defined")
+    body = ast.unparse(fn)
+    check("[::-1]" not in body and "reversed(" not in body and ".join(" not in body,
+          "Don't build a reversed or joined copy: walk two indexes toward each other.")
+    check(any(isinstance(n, ast.While) for n in ast.walk(fn)), "Use a while loop for the two pointers.")
+
+def test_loops_used():
+    """the first four use loops, not one-liners"""
+    import ast
+    for name in ["running_max", "longest_run", "first_repeat", "count_down_by"]:
+        fn = next((n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == name), None)
+        check(fn is not None and any(isinstance(n, (ast.For, ast.While)) for n in ast.walk(fn)),
+              f"Write {name} with a for or while loop: that's the practice here.")
+
+--- hints
+### running_max
+- Pattern: **best so far**. Before the loop: an empty `result` list and a `best` variable set to `None` (meaning "nothing seen yet").
+- For each `n`: if `best is None` or `n > best`, then `n` becomes the new `best`.
+- Either way, `result.append(best)` at the end of every pass, so every position records the best at that moment. Return `result` after the loop.
+### longest_run
+- You need three variables before the loop: `best = 0` (longest run found), `current = 0` (length of the run you're in right now) and `previous = None` (the last character).
+- For each `ch`: if it's the same as `previous`, the run continues, so `current += 1`. Otherwise a new run starts: `current = 1` and `previous = ch`.
+- After updating `current`, keep the record: `best = max(best, current)`. Return `best` after the loop. An empty string never enters the loop, so it returns 0.
+### first_repeat
+- Pattern: **find first**. Keep a `seen = set()` of items you've passed.
+- For each item: if it's already in `seen`, you've found it, so `return item` right there.
+- Otherwise `seen.add(item)` and carry on. If the loop ends, nothing repeated, so `return None`.
+### count_down_by
+- `while` is for "repeat until something changes". Here: keep going `while n > 0`.
+- Before the loop: `result = []` and `n = start`. Inside: append `n`, then `n -= step`.
+- Return `result` after the loop. When `start` is 0, the condition is false from the beginning, so you get `[]`.
+### is_palindrome_2ptr
+- Start with `left, right = 0, len(text) - 1` and loop `while left < right:`.
+- Each pass does **one** of four things: if `text[left]` isn't a letter/digit, `left += 1`; `elif` `text[right]` isn't, `right -= 1`; `elif` their lowercase versions differ, `return False`; `else` they match, so step both inward.
+- If the pointers meet or cross without a mismatch, it's a palindrome: `return True` after the loop.
+
+--- solution
+def running_max(nums):
+    result = []
+    best = None
+    for n in nums:
+        if best is None or n > best:
+            best = n
+        result.append(best)
+    return result
+
+
+def longest_run(text):
+    best = 0
+    current = 0
+    previous = None
+    for ch in text:
+        if ch == previous:
+            current += 1
+        else:
+            current = 1
+            previous = ch
+        best = max(best, current)
+    return best
+
+
+def first_repeat(items):
+    seen = set()
+    for item in items:
+        if item in seen:
+            return item
+        seen.add(item)
+    return None
+
+
+def count_down_by(start, step):
+    result = []
+    n = start
+    while n > 0:
+        result.append(n)
+        n -= step
+    return result
+
+
+def is_palindrome_2ptr(text):
+    """Compare from both ends inward, skipping non-alphanumerics, without copying."""
+    left, right = 0, len(text) - 1
+    while left < right:
+        if not text[left].isalnum():
+            left += 1
+        elif not text[right].isalnum():
+            right -= 1
+        elif text[left].lower() != text[right].lower():
+            return False
+        else:
+            left += 1
+            right -= 1
+    return True
+
+--- notes
+- Every function follows **set up → update per item → return**. When you're stuck on a loop, write those three parts as comments first and fill them in.
+- `best = None` plus `best is None or n > best` works for any numbers, including all-negative lists. Starting `best = 0` would wrongly report 0 for `[-5, -9]`.
+- In `longest_run`, `best = max(best, current)` runs on every pass, not only when a run ends. That way the last run counts too, with no extra check after the loop.
+- `first_repeat` returns from **inside** the loop. That's the cleanest "find" pattern, and the `return None` after the loop documents the not-found case.
+- Two pointers use no extra memory, while `cleaned == cleaned[::-1]` builds two copies. For short strings it doesn't matter, but the technique comes up constantly in interview-style problems.
 
 === r07
 title: Lists, tuples, dicts and sets

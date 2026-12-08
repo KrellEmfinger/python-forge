@@ -2,7 +2,7 @@
 
 A daily Python challenge that runs real Python inside the app, on your computer or your phone, online or offline.
 
-Each day Python Forge gives you one challenge from a 47-step path. Early on it's mostly **reading** (a short lesson plus a quiz). Later it's **practice** (write functions until the tests pass) and **builds** (multi-part projects). There's no time limit. A timer quietly records how long each attempt takes, and finished challenges come back as **timed repeats** so you can see yourself get faster.
+Each day Python Forge gives you one challenge from a 53-step path. Early on it's mostly **reading** (a short lesson plus a quiz). Later it's **practice** (write functions until the tests pass) and **builds** (multi-part projects). There's no time limit. A timer quietly records how long each attempt takes, and finished challenges come back as **timed repeats** so you can see yourself get faster.
 
 - **Real Python 3.14 in the app**, using [Pyodide](https://pyodide.org) (CPython compiled to WebAssembly). Nothing to install, and nothing is sent to a server.
 - **Automatic tests** for every practice and build challenge, with readable failure messages.
@@ -39,8 +39,8 @@ The app shows the same legend on the **Path** and **Progress** screens.
 
 | Stage | Challenges | Levels | Covers |
 |---|---|---|---|
-| Warm-up | 10 | 1–2 | values and types, f-strings, strings and slicing, conditions and loops, lists/tuples/dicts/sets, functions, a Gradebook build |
-| Core Python | 15 | 2–3 | comprehensions, sorting with keys, exceptions, enumerate/zip/any/all, format specs, recursion, files with pathlib, `collections`, modules, dates, an Inventory build and a Cipher kit (including Russian Cyrillic transliteration) |
+| Warm-up | 11 | 1–2 | values and types, f-strings, strings and slicing, conditions and loops, loop patterns (best-so-far, counting runs, find-first, two pointers), lists/tuples/dicts/sets, functions, a Gradebook build |
+| Core Python | 20 | 2–3 | comprehensions, loops ⇄ one-liners, nested loops and grids, tracing recursion, recursion warm-ups, recursion on nested data, sorting with keys, exceptions, enumerate/zip/any/all, format specs, recursion, files with pathlib, `collections`, modules, dates, an Inventory build and a Cipher kit (including Russian Cyrillic transliteration) |
 | Going deeper | 15 | 3–4 | classes, inheritance, dunder methods, dataclasses, iterators and generators, closures and decorators, context managers, type hints and testing (including writing tests that catch bugs), regex, JSON/CSV, a Task tracker build |
 | Builds | 7 | 4–5 | text adventure engine, log analyzer with brute-force detection, LRU cache, event bus, dice roller, expression calculator, LLM-agent tool router |
 
@@ -48,7 +48,8 @@ The app shows the same legend on the **Path** and **Progress** screens.
 
 1. **Today** shows the next unfinished challenge. It's pinned for the day, so it doesn't change after you finish it. Press **Start**.
 2. Read the lesson and the task. On a phone, switch between **Learn** and **Code** at the top.
-3. **Run ▶** (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>) runs your file as a program. **Check ✓** (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd>) runs the tests. **Review** runs the offline reviewer.
+3. **Run ▶** (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>) runs your file as a program and shows what it prints. **Try a call** runs one of your functions, e.g. `initials("grace hopper")`, and shows what it *returns*: the quickest way to see your function work. **Check ✓** (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd>) runs the tests. **Review** runs the offline reviewer.
+   - Every Python example in lessons and Toolboxes has **Try it**, which turns it into a small editor so you can change the code and re-run it.
 4. **Hints** reveal one at a time. The reference solution unlocks when you pass (you can peek earlier; the attempt is marked).
 5. When every test passes, you get your time, the reference solution with notes on *why it's written that way*, and the review buttons. Keep going with the next challenge if you like.
 6. A practice or build challenge comes back under **Due for a repeat** after 3 days, then 7, 21, 60 and 120. Repeats start from a fresh editor and are timed, and **Progress** shows first try, best and latest.

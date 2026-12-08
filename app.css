@@ -514,3 +514,22 @@ pre.code .try { position: absolute; top: 6px; right: 6px }
 .hgroup ol { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 8px }
 .hgroup li { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px }
 .hstep { display: inline-block; font-size: 12px; font-weight: 750; color: var(--blue); margin-right: 6px }
+
+/* editable Try it + Try a call */
+.tryit { border: 1px solid var(--blue); border-radius: 12px; padding: 12px; margin: 0 0 1em; display: grid; gap: 10px; background: var(--bg2) }
+.tryit-head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap }
+.tryit .editor { max-height: 340px }
+.tryit .out-body { min-height: 0; max-height: 240px }
+.callbox { display: grid; gap: 6px }
+.callrow { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 4px 4px 4px 12px; background: var(--code-bg) }
+.callrow:focus-within { border-color: var(--blue) }
+.callrow .prompt { font-family: var(--mono); color: var(--com); font-weight: 700 }
+.callrow input { flex: 1; border: 0; background: transparent; color: var(--ink); font-family: var(--mono); font-size: 16px; min-height: 36px; outline: none }
+.explain { border-left: 4px solid var(--blue); padding: 2px 12px; margin-bottom: 8px }
+.explain p { margin: 0 0 6px }
+.calls { display: grid; gap: 8px }
+.call { font-family: var(--mono); font-size: 14px; border-top: 1px dashed var(--line); padding-top: 8px }
+.call:first-child { border-top: 0; padding-top: 0 }
+.call-in { color: var(--ink2) }
+.call-out { color: var(--ok); font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere }
+.call .err { white-space: pre-wrap }

@@ -220,6 +220,444 @@ def transpose(matrix):
 - Repeated words in a dict comprehension simply overwrite the same key, which is why `"hi"` appears once.
 - Name the loop variable after what it holds (`row`, `cell`, `word`). One-letter names are fine only for tiny numeric loops.
 
+=== c02a
+title: Loops ⇄ one-liners
+kind: practice
+level: 2
+skills: for loops, comprehensions, any/all/sum, return expressions
+returns: shout_all_loop, shout_all, has_long_loop, has_long, squares_dict_loop, squares_dict, total_length_loop, total_length
+summary: Write the same thing twice, as a loop and as one return line, until the translation feels automatic.
+
+--- lesson
+## `return` works out the whole value first
+
+`return something` doesn't mean "stop right here". It means **work out the value of `something` completely, then hand it back**. Anything that *produces a value* can go after `return`, including a comprehension, which is a loop squeezed into an expression.
+
+These two functions are **the same function**:
+
+```python
+def lengths_loop(words):
+    result = []                 # set up
+    for w in words:             # loop
+        result.append(len(w))   # what each item turns into
+    return result               # hand it back
+
+def lengths(words):
+    return [len(w) for w in words]
+
+print(lengths_loop(["hi", "there"]), lengths(["hi", "there"]))   # [2, 5] [2, 5]
+```
+
+Read the comprehension as the loop with its parts **rearranged**: `[what_to_append  for item in items  if condition]`.
+
+## The four translations you'll use most
+
+| Loop that… | One-liner |
+|---|---|
+| builds a list | `return [f(x) for x in items]` |
+| builds a list but skips some | `return [f(x) for x in items if test(x)]` |
+| builds a dict | `return {k(x): v(x) for x in items}` |
+| adds things up | `return sum(f(x) for x in items)` |
+| returns True as soon as one matches | `return any(test(x) for x in items)` |
+| returns False as soon as one fails | `return all(test(x) for x in items)` |
+
+`any(...)` stops as soon as it finds a `True`, just like a loop with an early `return True`.
+
+```python
+words = ["ok", "enormous"]
+for w in words:                 # loop version of "is any word longer than 5?"
+    if len(w) > 5:
+        print("found one")
+        break
+print(any(len(w) > 5 for w in words))   # True
+```
+
+## When to stay with the loop
+
+Use the plain loop when each item needs several steps, when you need to print or change things along the way, or whenever the one-liner would be hard to read. One-liners are for **building a value**.
+
+--- task
+Each pair of functions below does the same job twice. Write the `_loop` version as a normal `for` loop (no comprehension in it), and the other as a **single `return` line**. Tests check both the answers and the shape.
+
+**1. `shout_all_loop(words)` and `shout_all(words)`**
+- **Return:** a list of the words in UPPERCASE, each with `"!"` added.
+- **Example:** `["hi", "go"]` → `["HI!", "GO!"]`
+
+**2. `has_long_loop(words, n)` and `has_long(words, n)`**
+- **Return:** `True` if **any** word is longer than `n` characters, otherwise `False`.
+- **Examples:** `(["ok", "enormous"], 5)` → `True`, `(["a", "bb"], 2)` → `False`.
+- The loop version should `return True` as soon as it finds one. The one-liner uses `any(...)`.
+
+**3. `squares_dict_loop(k)` and `squares_dict(k)`**
+- **Return:** a dict mapping each number from 1 to `k` (inclusive) to its square.
+- **Example:** `3` → `{1: 1, 2: 4, 3: 9}`, and `0` → `{}`.
+
+**4. `total_length_loop(words)` and `total_length(words)`**
+- **Return:** the total number of characters in all the words together.
+- **Example:** `["hi", "there"]` → `7`. The one-liner uses `sum(...)`.
+
+--- toolbox
+### Adding to a dict in a loop
+
+```python
+squares = {}
+for n in range(1, 3):
+    squares[n] = n * n
+print(squares)   # {1: 1, 2: 4}
+```
+
+### `sum`, `any` and `all` take a generator
+A comprehension written with round brackets, directly inside a function call, hands values to that function one at a time.
+
+```python
+print(sum(len(w) for w in ["hi", "yo"]))   # 4
+print(any(n > 2 for n in [1, 5]))          # True
+print(all(n > 2 for n in [1, 5]))          # False
+```
+
+--- starter
+def shout_all_loop(words):
+    pass
+
+
+def shout_all(words):
+    pass
+
+
+def has_long_loop(words, n):
+    pass
+
+
+def has_long(words, n):
+    pass
+
+
+def squares_dict_loop(k):
+    pass
+
+
+def squares_dict(k):
+    pass
+
+
+def total_length_loop(words):
+    pass
+
+
+def total_length(words):
+    pass
+
+--- tests
+import ast
+
+def _fn(name):
+    return next((n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == name), None)
+
+def _is_loop(name):
+    f = _fn(name)
+    comps = (ast.ListComp, ast.DictComp, ast.SetComp, ast.GeneratorExp)
+    return f is not None and any(isinstance(n, (ast.For, ast.While)) for n in ast.walk(f)) and not any(isinstance(n, comps) for n in ast.walk(f))
+
+def _is_one_liner(name):
+    f = _fn(name)
+    body = [s for s in f.body if not (isinstance(s, ast.Expr) and isinstance(s.value, ast.Constant))] if f else []
+    return len(body) == 1 and isinstance(body[0], ast.Return) and body[0].value is not None
+
+def test_shout():
+    """shout_all: both versions agree"""
+    for fn in (shout_all_loop, shout_all):
+        expect(fn(["hi", "go"]), ["HI!", "GO!"], fn.__name__)
+        expect(fn([]), [], fn.__name__)
+
+def test_has_long():
+    """has_long: both versions agree"""
+    for fn in (has_long_loop, has_long):
+        expect(fn(["ok", "enormous"], 5), True, fn.__name__)
+        expect(fn(["a", "bb"], 2), False, fn.__name__)
+        expect(fn([], 0), False, fn.__name__)
+
+def test_squares():
+    """squares_dict: both versions agree"""
+    for fn in (squares_dict_loop, squares_dict):
+        expect(fn(3), {1: 1, 2: 4, 3: 9}, fn.__name__)
+        expect(fn(0), {}, fn.__name__)
+
+def test_total_length():
+    """total_length: both versions agree"""
+    for fn in (total_length_loop, total_length):
+        expect(fn(["hi", "there"]), 7, fn.__name__)
+        expect(fn([]), 0, fn.__name__)
+
+def test_shapes():
+    """_loop versions use a loop; the others are one return line"""
+    for base in ("shout_all", "has_long", "squares_dict", "total_length"):
+        check(_is_loop(base + "_loop"), f"{base}_loop should be a plain for loop with no comprehension inside.")
+        check(_is_one_liner(base), f"{base} should be a single return line.")
+
+--- hints
+### shout_all
+- Loop version: `result = []`, then `for w in words:` with `result.append(w.upper() + "!")`, then `return result`.
+- One-liner: take the part inside `append(...)`, put it first, and put the `for` after it, all in square brackets.
+- `return [______ for w in words]`
+### has_long
+- Loop version: `for w in words:` and `if len(w) > n: return True`. After the loop, `return False`.
+- One-liner: the test inside your `if` becomes the thing `any` checks for each word.
+- `return any(len(w) > n for w in ______)`
+### squares_dict
+- Loop version: `squares = {}`, then `for i in range(1, k + 1):` with `squares[i] = i * i`, then return it.
+- One-liner: a dict comprehension has `key: value` at the front. Here the key is `i` and the value is `i * i`.
+- `return {i: ____ for i in range(1, k + 1)}`
+### total_length
+- Loop version: `total = 0`, then add `len(w)` for each word, then `return total`.
+- One-liner: `sum(...)` adds up whatever the generator produces. What should it produce for each word?
+- `return sum(______ for w in words)`
+
+--- solution
+def shout_all_loop(words):
+    result = []
+    for w in words:
+        result.append(w.upper() + "!")
+    return result
+
+
+def shout_all(words):
+    return [w.upper() + "!" for w in words]
+
+
+def has_long_loop(words, n):
+    for w in words:
+        if len(w) > n:
+            return True
+    return False
+
+
+def has_long(words, n):
+    return any(len(w) > n for w in words)
+
+
+def squares_dict_loop(k):
+    squares = {}
+    for i in range(1, k + 1):
+        squares[i] = i * i
+    return squares
+
+
+def squares_dict(k):
+    return {i: i * i for i in range(1, k + 1)}
+
+
+def total_length_loop(words):
+    total = 0
+    for w in words:
+        total += len(w)
+    return total
+
+
+def total_length(words):
+    return sum(len(w) for w in words)
+
+--- notes
+- Line the pairs up and you can see the translation rule: **the expression inside `append(...)` (or the value you add or test) moves to the front, and the `for` line moves to the back.** Everything else (the empty list, the `return`) disappears because the comprehension does it for you.
+- `has_long_loop` and `any(...)` both stop at the first match. `any` isn't slower or lazier than the loop; it *is* that loop.
+- Neither version is "better" in general. The one-liner wins when it reads like a sentence; the loop wins when there are several steps per item.
+
+=== c02b
+title: Nested loops
+kind: practice
+level: 3
+skills: nested loops, grids, pairs, enumerate, bounds checking
+returns: times_table, pairs_summing_to, find_in_grid, count_neighbors
+summary: Loops inside loops: tables, every pair, searching a grid and counting neighbors.
+
+--- lesson
+A loop inside a loop runs the **whole inner loop once for every pass of the outer loop**:
+
+```python
+for row in range(2):
+    for col in range(3):
+        print(row, col, end=" | ")
+    print()
+# 0 0 | 0 1 | 0 2 |
+# 1 0 | 1 1 | 1 2 |
+```
+
+The outer loop picks a row, and the inner loop walks every column in that row. That's how you visit every cell of a grid, every pair of items, or every combination of two things.
+
+**Grids** are usually a list of rows. With strings, `grid[r][c]` is the character in row `r`, column `c`:
+
+```python
+grid = ["#..",
+        ".#."]
+print(grid[1][1], len(grid), len(grid[0]))   # # 2 3   (rows, then columns)
+```
+
+--- task
+Write **four functions** using nested loops.
+
+**1. `times_table(n)`**
+- **Returns:** a list of `n` rows. Row number `i` (counting from 1) is the list `[i*1, i*2, …, i*n]`.
+- **Example:** `times_table(3)` returns `[[1, 2, 3], [2, 4, 6], [3, 6, 9]]`.
+
+**2. `pairs_summing_to(nums, target)`**
+- **Returns:** a list of `(a, b)` tuples for every pair of **different positions** in `nums` whose values add up to `target`. `a` comes from the earlier position. Pairs are listed in the order you'd find them going left to right.
+- **Examples:** `pairs_summing_to([1, 2, 3, 4, 5], 6)` returns `[(1, 5), (2, 4)]`, `pairs_summing_to([3, 3], 6)` returns `[(3, 3)]`, `pairs_summing_to([3], 6)` returns `[]`.
+
+**3. `find_in_grid(grid, ch)`**
+- **Takes:** a grid (a list of equal-length strings) and one character.
+- **Returns:** a list of `(row, col)` positions where `ch` appears, scanning row by row, left to right.
+- **Example:** `find_in_grid(["#..", ".#."], "#")` returns `[(0, 0), (1, 1)]`.
+
+**4. `count_neighbors(grid, r, c)`**
+- **Returns:** how many of the up-to-8 cells **touching** `(r, c)` (including diagonals, not counting the cell itself) contain `"#"`. Cells past the edge of the grid don't exist and don't count.
+- **Examples:** with `grid = ["##.", "#.#", "..."]`, `count_neighbors(grid, 1, 1)` returns `4`, and `count_neighbors(grid, 0, 0)` returns `2`.
+
+--- toolbox
+### Each item with everything after it
+`enumerate` gives the position, and slicing from `i + 1` gives everything after that position, so the inner loop never pairs an item with itself or repeats a pair.
+
+```python
+nums = ["a", "b", "c"]
+for i, x in enumerate(nums):
+    for y in nums[i + 1:]:
+        print(x, y, end="  ")
+# a b  a c  b c
+```
+
+### Row and column numbers together
+
+```python
+grid = ["ab", "cd"]
+for r, row in enumerate(grid):
+    for c, ch in enumerate(row):
+        print((r, c), ch, end="  ")
+# (0, 0) a  (0, 1) b  (1, 0) c  (1, 1) d
+```
+
+### Stepping around a cell
+The 8 neighbors are the cell's position plus every combination of -1, 0 and +1, except (0, 0).
+
+```python
+for dr in (-1, 0, 1):
+    for dc in (-1, 0, 1):
+        if (dr, dc) != (0, 0):
+            print((dr, dc), end=" ")
+```
+
+### Is a position inside the grid?
+
+```python
+grid = ["ab", "cd"]
+r, c = 2, 0
+print(0 <= r < len(grid) and 0 <= c < len(grid[0]))   # False   row 2 doesn't exist
+```
+
+--- starter
+def times_table(n):
+    pass
+
+
+def pairs_summing_to(nums, target):
+    pass
+
+
+def find_in_grid(grid, ch):
+    pass
+
+
+def count_neighbors(grid, r, c):
+    pass
+
+--- tests
+GRID = ["##.",
+        "#.#",
+        "..."]
+
+def test_times_table():
+    """times_table() builds rows of products"""
+    expect(times_table(3), [[1, 2, 3], [2, 4, 6], [3, 6, 9]])
+    expect(times_table(1), [[1]])
+    expect(times_table(0), [])
+
+def test_pairs():
+    """pairs_summing_to() finds each pair once, in order"""
+    expect(pairs_summing_to([1, 2, 3, 4, 5], 6), [(1, 5), (2, 4)])
+    expect(pairs_summing_to([3, 3], 6), [(3, 3)])
+    expect(pairs_summing_to([3], 6), [])
+    expect(pairs_summing_to([2, 4, 2], 6), [(2, 4), (4, 2)])
+
+def test_find():
+    """find_in_grid() scans row by row"""
+    expect(find_in_grid(["#..", ".#."], "#"), [(0, 0), (1, 1)])
+    expect(find_in_grid(GRID, "x"), [])
+
+def test_neighbors_middle():
+    """count_neighbors() counts all 8 directions"""
+    expect(count_neighbors(GRID, 1, 1), 4)
+
+def test_neighbors_edges():
+    """count_neighbors() ignores cells past the edge"""
+    expect(count_neighbors(GRID, 0, 0), 2)
+    expect(count_neighbors(GRID, 2, 2), 1)
+    expect(count_neighbors(GRID, 0, 2), 2)
+
+--- hints
+### times_table
+- The outer loop picks the row number `i` from 1 to `n`. The inner loop picks the column number `j` from 1 to `n`.
+- Build each row as its own list: inside the outer loop, `row = []`, then the inner loop appends `i * j`, then append `row` to the table.
+- Or as a nested comprehension: `[[i * j for j in range(1, n + 1)] for i in range(1, ____)]`.
+### pairs_summing_to
+- You need every pair of **different** positions, each pair once. The Toolbox shows the `enumerate` plus `nums[i + 1:]` trick.
+- `for i, a in enumerate(nums):` then `for b in nums[i + 1:]:`. Now `a` is always the earlier one.
+- Inside: `if a + b == target: pairs.append((a, b))`. Return `pairs` after both loops.
+### find_in_grid
+- Two loops with `enumerate`, the outer over rows and the inner over characters in the row, give you `r`, `c` and the character together.
+- `if cell == ch: found.append((r, c))`.
+### count_neighbors
+- Loop `dr` over `(-1, 0, 1)` and `dc` over `(-1, 0, 1)`, and skip the pair `(0, 0)` because that's the cell itself.
+- The neighbor's position is `nr, nc = r + dr, c + dc`. Check it's inside the grid before looking: `0 <= nr < len(grid) and 0 <= nc < len(grid[0])`.
+- If it's inside and `grid[nr][nc] == "#"`, add 1 to a counter. Return the counter after both loops.
+
+--- solution
+def times_table(n):
+    return [[i * j for j in range(1, n + 1)] for i in range(1, n + 1)]
+
+
+def pairs_summing_to(nums, target):
+    pairs = []
+    for i, a in enumerate(nums):
+        for b in nums[i + 1:]:
+            if a + b == target:
+                pairs.append((a, b))
+    return pairs
+
+
+def find_in_grid(grid, ch):
+    found = []
+    for r, row in enumerate(grid):
+        for c, cell in enumerate(row):
+            if cell == ch:
+                found.append((r, c))
+    return found
+
+
+def count_neighbors(grid, r, c):
+    """Count '#' cells among the up-to-8 cells around (r, c)."""
+    count = 0
+    for dr in (-1, 0, 1):
+        for dc in (-1, 0, 1):
+            if (dr, dc) == (0, 0):
+                continue
+            nr, nc = r + dr, c + dc
+            if 0 <= nr < len(grid) and 0 <= nc < len(grid[0]) and grid[nr][nc] == "#":
+                count += 1
+    return count
+
+--- notes
+- Nested loops multiply: 10 rows × 10 columns is 100 passes, and every pair of 1,000 items is about 500,000. Fine for small data, but this is why "compare everything with everything" gets slow on big inputs.
+- `nums[i + 1:]` is the cleanest way to visit each pair once without index arithmetic. It makes a small copy each time; for huge lists you'd loop over `range(i + 1, len(nums))` instead.
+- The bounds check comes **before** `grid[nr][nc]`, and `and` stops at the first false part, so the lookup never runs for positions outside the grid. Negative indexes are the sneaky case: `grid[-1]` doesn't raise an error, it quietly gives you the last row, which is why the check has `0 <=` too.
+- `count_neighbors` is the heart of Conway's Game of Life. Count neighbors for every cell and apply a rule, and you have a famous simulation. Try it in the Playground.
+
 === c03
 title: Sorting like a pro
 kind: practice
@@ -1066,6 +1504,331 @@ if __name__ == "__main__":
 - A small inner `render` function removes duplication between the header and body lines.
 - The standard library already has `textwrap.wrap(text, width)`. Writing your own once shows you exactly what it does. In real code, use the library.
 
+=== c08a
+title: Tracing recursion
+kind: read
+level: 2
+skills: recursion, call stack, base case, tracing
+summary: Follow a recursive function call by call, and see what each call waits for and what comes back.
+
+--- lesson
+## A function can call itself
+
+Recursion sounds like magic, but Python treats it exactly like calling any other function. When a function calls itself, Python:
+
+1. **pauses** the current call right where it is,
+2. starts a **brand-new copy** of the function with the new argument,
+3. waits for that copy to `return`,
+4. then **resumes** the paused call, using the returned value.
+
+Each paused call keeps its **own** variables. They don't overwrite each other.
+
+```python
+def total(n):
+    if n == 0:              # base case: simple enough to answer directly
+        return 0
+    return n + total(n - 1) # smaller problem, then finish the work
+
+print(total(3))   # 6
+```
+
+## Trace it like a stack of notes
+
+Write each call on a new line, indented under the one waiting for it. Go **down** until you hit the base case, then come back **up**, filling in the blanks:
+
+| Call | Needs | Waits for | Gets back | Returns |
+|---|---|---|---|---|
+| `total(3)` | `3 + total(2)` | `total(2)` | 3 | **6** |
+| `total(2)` | `2 + total(1)` | `total(1)` | 1 | 3 |
+| `total(1)` | `1 + total(0)` | `total(0)` | 0 | 1 |
+| `total(0)` | base case | nothing | | **0** |
+
+Read it bottom-up: `total(0)` returns 0, so `total(1)` can finish with `1 + 0 = 1`, then `total(2)` with `2 + 1 = 3`, then `total(3)` with `3 + 3 = 6`.
+
+## Before or after the recursive call?
+
+Code **before** the recursive call runs on the way **down**. Code **after** it runs on the way back **up**, in reverse order. Press **Try it** on both and compare:
+
+```python
+def down(n):
+    if n == 0:
+        return
+    print("going down", n)
+    down(n - 1)
+
+def up(n):
+    if n == 0:
+        return
+    up(n - 1)
+    print("coming up", n)
+
+down(3)
+up(3)
+```
+
+## The two rules
+
+- **A base case** that returns without recursing. Without one, the calls never stop and Python gives up with a `RecursionError` (after about 1000 calls).
+- **Every recursive call must get closer to the base case**, e.g. `n - 1`, a shorter string or a smaller list.
+
+> When you write recursion, trust the smaller call. Assume `total(n - 1)` already gives the right answer, and only ask yourself how to use it to answer for `n`.
+
+--- quiz
+?! What does this print?
+```python
+def f(n):
+    if n == 0:
+        return 0
+    return n + f(n - 1)
+print(f(4))
+```
+- 4
+- 0
+* 10
+> 4 + 3 + 2 + 1 + 0 = 10. Each call adds its own `n` to whatever the smaller call returns.
+
+? How many times does `f` run in total for `f(4)`, counting the first call?
+- 4
+* 5
+- 1
+> `f(4)`, `f(3)`, `f(2)`, `f(1)` and `f(0)`. The base case is a call too.
+
+?! What does this print?
+```python
+def down(n):
+    if n == 0:
+        return
+    print(n, end=" ")
+    down(n - 1)
+down(3)
+```
+* 3 2 1
+- 1 2 3
+- 3 2 1 0
+> The print comes **before** the recursive call, so each number prints on the way down. `down(0)` returns before printing anything.
+
+?! What does this print?
+```python
+def up(n):
+    if n == 0:
+        return
+    up(n - 1)
+    print(n, end=" ")
+up(3)
+```
+- 3 2 1
+* 1 2 3
+- 0 1 2 3
+> The print comes **after** the recursive call, so `up(3)` waits for `up(2)`, which waits for `up(1)`… The deepest call prints first, on the way back up.
+
+?! What does this print?
+```python
+def digits(n):
+    if n < 10:
+        return [n]
+    return digits(n // 10) + [n % 10]
+print(digits(472))
+```
+- [2, 7, 4]
+* [4, 7, 2]
+- [472]
+> `digits(472)` waits for `digits(47)`, which waits for `digits(4)`, which returns `[4]`. On the way back up, each call adds its own last digit: `[4] + [7]`, then `[4, 7] + [2]`.
+
+?! What does this print?
+```python
+def forever(n):
+    return forever(n + 1)
+try:
+    forever(0)
+except RecursionError:
+    print("too deep")
+```
+- 0
+* too deep
+- nothing, it runs forever
+> There's no base case, so the calls pile up until Python stops them with a `RecursionError`.
+
+=== c08b
+title: Recursion warm-ups
+kind: practice
+level: 2
+skills: recursion, base cases, slicing
+returns: countdown, power, reverse, list_sum, is_pal
+summary: Five small recursive functions: count down, powers, reversing, summing and palindromes.
+
+--- task
+Write **five recursive functions**: each one must **call itself** (a test checks). No loops needed.
+
+**1. `countdown(n)`**
+- **Returns:** a list from `n` down to 1. `countdown(0)` returns `[]`.
+- **Example:** `countdown(4)` returns `[4, 3, 2, 1]`.
+
+**2. `power(base, exp)`**
+- **Takes:** a number and a whole-number exponent, 0 or more.
+- **Returns:** `base` multiplied by itself `exp` times. Anything to the power 0 is `1`. Don't use `**` or `pow()`.
+- **Examples:** `power(2, 5)` returns `32`, `power(7, 0)` returns `1`.
+
+**3. `reverse(text)`**
+- **Returns:** the text backwards. Don't use `[::-1]` or `reversed()`.
+- **Examples:** `reverse("forge")` returns `"egrof"`, `reverse("")` returns `""`.
+
+**4. `list_sum(nums)`**
+- **Returns:** the total of a list of numbers. Don't use `sum()`.
+- **Examples:** `list_sum([4, 5, 6])` returns `15`, `list_sum([])` returns `0`.
+
+**5. `is_pal(text)`**
+- **Returns:** `True` if the text reads exactly the same backwards (case and spaces count here), otherwise `False`.
+- **Examples:** `is_pal("racecar")` returns `True`, `is_pal("abca")` returns `False`, `is_pal("")` returns `True`.
+
+--- toolbox
+### First, rest and middle of a sequence
+Slicing gives you "a smaller version of the same problem", which is exactly what recursion needs.
+
+```python
+word = "forge"
+print(word[0], word[1:])    # f orge     first letter, then the rest
+print(word[-1], word[1:-1]) # e org      last letter, then the middle
+nums = [4, 5, 6]
+print(nums[0], nums[1:])    # 4 [5, 6]
+```
+
+### Joining lists with `+`
+`[4] + [3, 2]` makes a new list `[4, 3, 2]`, which is handy for building a list on the way back up.
+
+```python
+print([4] + [3, 2, 1])   # [4, 3, 2, 1]
+```
+
+### The recipe
+1. **Base case:** what's the smallest input you can answer straight away? (0, an empty string, an empty list…)
+2. **Recursive case:** assume the function already works on a smaller input. How do you turn that answer into the answer for this input?
+
+--- starter
+def countdown(n):
+    pass
+
+
+def power(base, exp):
+    pass
+
+
+def reverse(text):
+    pass
+
+
+def list_sum(nums):
+    pass
+
+
+def is_pal(text):
+    pass
+
+--- tests
+import ast
+
+def _calls_itself(name):
+    fn = next((n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == name), None)
+    return fn is not None and any(isinstance(c, ast.Call) and getattr(c.func, "id", "") == name for c in ast.walk(fn))
+
+def _body(name):
+    fn = next((n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == name), None)
+    return ast.unparse(fn) if fn else ""
+
+def test_countdown():
+    """countdown() lists n down to 1"""
+    expect(countdown(4), [4, 3, 2, 1])
+    expect(countdown(1), [1])
+    expect(countdown(0), [])
+
+def test_power():
+    """power() multiplies repeatedly"""
+    expect(power(2, 5), 32)
+    expect(power(7, 0), 1)
+    expect(power(-3, 3), -27)
+    check("**" not in _body("power") and "pow(" not in _body("power"), "Build power from multiplication, not ** or pow().")
+
+def test_reverse():
+    """reverse() flips the text"""
+    expect(reverse("forge"), "egrof")
+    expect(reverse("a"), "a")
+    expect(reverse(""), "")
+    check("[::-1]" not in _body("reverse") and "reversed(" not in _body("reverse"), "Reverse it recursively, without [::-1] or reversed().")
+
+def test_list_sum():
+    """list_sum() adds up a list"""
+    expect(list_sum([4, 5, 6]), 15)
+    expect(list_sum([]), 0)
+    check("sum(" not in _body("list_sum").replace("list_sum(", ""), "Add it up recursively, without sum().")
+
+def test_is_pal():
+    """is_pal() checks both ends inward"""
+    for text, want in [("racecar", True), ("abba", True), ("abca", False), ("", True), ("a", True), ("Aa", False)]:
+        expect(is_pal(text), want, repr(text))
+
+def test_all_recursive():
+    """every function calls itself"""
+    for name in ["countdown", "power", "reverse", "list_sum", "is_pal"]:
+        check(_calls_itself(name), f"{name} should call itself (be recursive).")
+
+--- hints
+### countdown
+- Base case: when `n` is 0 there's nothing to count, so `return []`.
+- Trust the smaller call: `countdown(n - 1)` already gives `[n-1, …, 1]`. You just need to put `n` in front.
+- `return [n] + countdown(______)`
+### power
+- Base case: anything to the power 0 is 1, so `if exp == 0: return 1`.
+- 2⁵ is 2 × 2⁴. In general `base` to the power `exp` is `base` times `base` to the power `exp - 1`.
+- `return base * power(base, ______)`
+### reverse
+- Base case: an empty string reversed is itself, so `if text == "": return ""` (or `if not text`).
+- Take the first letter off: `text[0]` and the rest `text[1:]`. Reverse the rest (trust it!), then where should the first letter go?
+- `return reverse(text[1:]) + ______`
+### list_sum
+- Base case: an empty list adds up to 0.
+- The total is the first number plus the total of the rest: `nums[0]` plus `list_sum(nums[1:])`.
+### is_pal
+- Base case: a string of length 0 or 1 is always a palindrome, so `if len(text) <= 1: return True`.
+- If the first and last characters differ, it can't be a palindrome: `return False`.
+- Otherwise the answer depends only on the middle part. `return is_pal(text[1:-1])`
+
+--- solution
+def countdown(n):
+    if n == 0:
+        return []
+    return [n] + countdown(n - 1)
+
+
+def power(base, exp):
+    if exp == 0:
+        return 1
+    return base * power(base, exp - 1)
+
+
+def reverse(text):
+    if not text:
+        return ""
+    return reverse(text[1:]) + text[0]
+
+
+def list_sum(nums):
+    if not nums:
+        return 0
+    return nums[0] + list_sum(nums[1:])
+
+
+def is_pal(text):
+    if len(text) <= 1:
+        return True
+    if text[0] != text[-1]:
+        return False
+    return is_pal(text[1:-1])
+
+--- notes
+- Every solution has the same two-part shape: **base case first, then one line that trusts a smaller call.** If you can name the base case and the "smaller version", the code is nearly done.
+- `reverse` puts the first letter at the **end**: `reverse("orge") + "f"`. Getting that order right is what makes recursion "click".
+- These are practice versions. In real code you'd write `text[::-1]`, `sum(nums)` and `base ** exp`, because Python's built-ins are faster and can't hit the recursion limit. Recursion earns its keep on **nested** data, which is next.
+- `is_pal` returns `False` as soon as the ends don't match, so it can stop early, just like a loop with an early return.
+
 === c09
 title: Recursion
 kind: practice
@@ -1249,6 +2012,262 @@ def stair_ways(n):
 - `max(..., default=0)` handles the empty list without a special `if`.
 - `@cache` remembers results by argument, so the naive exponential recursion becomes linear. Without it, `stair_ways(80)` would take longer than the universe has existed. That's the core idea of dynamic programming.
 - Recursion shines on tree-shaped data like `flatten_deep`. For plain counting, a loop is simpler and avoids the recursion limit.
+
+=== c09a
+title: Recursion on real data
+kind: practice
+level: 3
+skills: recursion, nested dicts, isinstance, tree walking
+returns: total_size, count_files, find_path, tree_lines, largest_file
+summary: Walk a nested folder structure: sizes, counts, searching, printing a tree and finding the biggest file.
+
+--- lesson
+Recursion really shines on **nested** data, where you don't know in advance how deep things go: folders inside folders, comments with replies, JSON from an API, a family tree.
+
+Here a **folder** is a dict. Each key is a name. Its value is either a **number** (a file and its size in KB) or **another dict** (a subfolder):
+
+```python
+DISK = {
+    "notes.txt": 120,
+    "photos": {
+        "cat.jpg": 3000,
+        "trip": {"a.jpg": 2000, "b.jpg": 2500},
+    },
+    "todo.md": 40,
+}
+print(DISK["photos"]["trip"]["b.jpg"])   # 2500
+```
+
+Every function below has the same shape: **loop over this folder's entries; handle a file directly; for a subfolder, call yourself and use the answer.** The base case is hidden in that shape: a folder with no subfolders never recurses.
+
+--- task
+Write **five recursive functions** that work on folders like `DISK` above.
+
+**1. `total_size(folder)`**: **returns** the sum of all file sizes, at every depth. `total_size(DISK)` returns `7660`.
+
+**2. `count_files(folder)`**: **returns** how many files there are in total (subfolders don't count as files). `count_files(DISK)` returns `5`.
+
+**3. `find_path(folder, filename)`**
+- **Returns:** the path to the first file with that name, with names joined by `"/"`, searching in the folder's order. Return `None` if it isn't anywhere.
+- **Examples:** `find_path(DISK, "b.jpg")` returns `"photos/trip/b.jpg"`, `find_path(DISK, "todo.md")` returns `"todo.md"`, `find_path(DISK, "x.png")` returns `None`.
+
+**4. `tree_lines(folder, depth=0)`**
+- **Returns:** a list of text lines drawing the folder as a tree, in the folder's order:
+  - a file is `"name (size)"`
+  - a subfolder is `"name/"`, followed by its own lines
+  - every line is indented by **2 spaces per level** of depth
+- **Example:** `tree_lines(DISK)` returns `["notes.txt (120)", "photos/", "  cat.jpg (3000)", "  trip/", "    a.jpg (2000)", "    b.jpg (2500)", "todo.md (40)"]`
+
+**5. `largest_file(folder)`**
+- **Returns:** a tuple `(path, size)` for the biggest file anywhere, with the path written as in `find_path`. If several share the biggest size, return the first one found. An empty folder returns `None`.
+- **Example:** `largest_file(DISK)` returns `("photos/cat.jpg", 3000)`.
+
+--- toolbox
+### File or folder? `isinstance`
+
+```python
+for name, value in {"a.txt": 5, "sub": {}}.items():
+    print(name, isinstance(value, dict))   # a.txt False / sub True
+```
+
+### Building a path as you go down
+Pass the path so far into the recursive call, or add the folder name to the front of whatever the call returns.
+
+```python
+print("photos" + "/" + "trip/b.jpg")   # photos/trip/b.jpg
+```
+
+### Adding a list's items to another list: `.extend`
+
+```python
+lines = ["a"]
+lines.extend(["b", "c"])
+print(lines)   # ['a', 'b', 'c']
+```
+
+### Comparing tuples by one part
+`max(pairs, key=lambda p: p[1])` picks the pair whose second part is biggest, and keeps the first one on a tie.
+
+```python
+print(max([("a", 3), ("b", 9), ("c", 9)], key=lambda p: p[1]))   # ('b', 9)
+```
+
+--- starter
+DISK = {
+    "notes.txt": 120,
+    "photos": {
+        "cat.jpg": 3000,
+        "trip": {"a.jpg": 2000, "b.jpg": 2500},
+    },
+    "todo.md": 40,
+}
+
+
+def total_size(folder):
+    pass
+
+
+def count_files(folder):
+    pass
+
+
+def find_path(folder, filename):
+    pass
+
+
+def tree_lines(folder, depth=0):
+    pass
+
+
+def largest_file(folder):
+    pass
+
+
+if __name__ == "__main__":
+    print("\n".join(tree_lines(DISK)))
+
+--- tests
+import ast
+
+DISK2 = {
+    "notes.txt": 120,
+    "photos": {"cat.jpg": 3000, "trip": {"a.jpg": 2000, "b.jpg": 2500}},
+    "todo.md": 40,
+}
+DEEP = {"a": {"b": {"c": {"d": {"deep.bin": 7}}}}, "empty": {}}
+
+def _calls_itself(name):
+    fn = next((n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == name), None)
+    return fn is not None and any(isinstance(c, ast.Call) and getattr(c.func, "id", "") == name for c in ast.walk(fn))
+
+def test_total_size():
+    """total_size() adds files at every depth"""
+    expect(total_size(DISK2), 7660)
+    expect(total_size(DEEP), 7)
+    expect(total_size({}), 0)
+
+def test_count_files():
+    """count_files() counts files, not folders"""
+    expect(count_files(DISK2), 5)
+    expect(count_files(DEEP), 1)
+    expect(count_files({"empty": {}}), 0)
+
+def test_find_path():
+    """find_path() builds the path to a file"""
+    expect(find_path(DISK2, "b.jpg"), "photos/trip/b.jpg")
+    expect(find_path(DISK2, "todo.md"), "todo.md")
+    expect(find_path(DEEP, "deep.bin"), "a/b/c/d/deep.bin")
+    expect(find_path(DISK2, "x.png"), None)
+
+def test_tree_lines():
+    """tree_lines() indents 2 spaces per level"""
+    expect(tree_lines(DISK2), ["notes.txt (120)", "photos/", "  cat.jpg (3000)", "  trip/",
+                              "    a.jpg (2000)", "    b.jpg (2500)", "todo.md (40)"])
+    expect(tree_lines({"empty": {}}), ["empty/"])
+
+def test_largest_file():
+    """largest_file() finds the biggest file and its path"""
+    expect(largest_file(DISK2), ("photos/cat.jpg", 3000))
+    expect(largest_file(DEEP), ("a/b/c/d/deep.bin", 7))
+    expect(largest_file({"x": 5, "y": 5}), ("x", 5))
+    expect(largest_file({"empty": {}}), None)
+
+def test_recursive():
+    """the folder-walking functions call themselves"""
+    for name in ["total_size", "count_files", "find_path", "tree_lines", "largest_file"]:
+        check(_calls_itself(name), f"{name} should call itself to handle subfolders.")
+
+--- hints
+### total_size
+- Start with `total = 0` and loop `for name, value in folder.items():`.
+- A file (`not isinstance(value, dict)`) adds its size directly: `total += value`.
+- A subfolder adds **its** total, which is exactly what `total_size(value)` returns. Trust it! Return `total` after the loop.
+### count_files
+- Same shape as `total_size`, but a file adds `1` instead of its size.
+- A subfolder adds `count_files(______)`.
+### find_path
+- Loop over the entries. If `name == filename` and it's a file, the path is just `name`, so return it.
+- If it's a subfolder, ask the subfolder: `found = find_path(value, filename)`. If that isn't `None`, the answer is this folder's name in front: `return name + "/" + found`.
+- If the loop finishes without returning, it's not in here: `return None`.
+### tree_lines
+- Start with `lines = []` and `pad = "  " * depth`.
+- File: `lines.append(f"{pad}{name} ({value})")`. Subfolder: append `f"{pad}{name}/"`, then add all of the subfolder's lines one level deeper: `lines.extend(tree_lines(value, depth + 1))`.
+- Return `lines` after the loop.
+### largest_file
+- Keep `best = None` (meaning "nothing found yet"). For a file, the candidate is `(name, value)`. For a subfolder, the candidate is what `largest_file(value)` returns, with `name + "/"` added to the front of its path (skip it if it's `None`).
+- Replace `best` only when it's `None` or the candidate's size is **strictly** bigger: `candidate[1] > best[1]`. "Strictly" keeps the first one on ties.
+- Return `best` after the loop.
+
+--- solution
+DISK = {
+    "notes.txt": 120,
+    "photos": {
+        "cat.jpg": 3000,
+        "trip": {"a.jpg": 2000, "b.jpg": 2500},
+    },
+    "todo.md": 40,
+}
+
+
+def total_size(folder):
+    total = 0
+    for value in folder.values():
+        total += total_size(value) if isinstance(value, dict) else value
+    return total
+
+
+def count_files(folder):
+    count = 0
+    for value in folder.values():
+        count += count_files(value) if isinstance(value, dict) else 1
+    return count
+
+
+def find_path(folder, filename):
+    for name, value in folder.items():
+        if isinstance(value, dict):
+            found = find_path(value, filename)
+            if found is not None:
+                return name + "/" + found
+        elif name == filename:
+            return name
+    return None
+
+
+def tree_lines(folder, depth=0):
+    lines = []
+    pad = "  " * depth
+    for name, value in folder.items():
+        if isinstance(value, dict):
+            lines.append(f"{pad}{name}/")
+            lines.extend(tree_lines(value, depth + 1))
+        else:
+            lines.append(f"{pad}{name} ({value})")
+    return lines
+
+
+def largest_file(folder):
+    """(path, size) of the biggest file, first one on ties, or None if there are no files."""
+    best = None
+    for name, value in folder.items():
+        if isinstance(value, dict):
+            inner = largest_file(value)
+            candidate = (name + "/" + inner[0], inner[1]) if inner else None
+        else:
+            candidate = (name, value)
+        if candidate and (best is None or candidate[1] > best[1]):
+            best = candidate
+    return best
+
+
+if __name__ == "__main__":
+    print("\n".join(tree_lines(DISK)))
+
+--- notes
+- All five functions share one skeleton: **loop over entries → file: handle directly → folder: recurse and combine.** Learn the skeleton and you can answer almost any question about nested data.
+- There's no explicit `if ...: return` base case at the top. The base case is a folder with **no subfolders**: the loop finishes without recursing. An empty dict is the smallest case of all.
+- `find_path` and `largest_file` build the path on the way **back up**, putting each folder's name in front of the answer from below. `tree_lines` passes `depth` **down** instead. Both directions are common, so pick whichever keeps the code simplest.
+- Real-world version: `pathlib.Path.iterdir()` and `os.walk()` walk real folders, and `json.load` gives you nested dicts and lists from APIs. The same skeleton works on all of them.
 
 === c10
 title: Files with pathlib

@@ -257,11 +257,11 @@
    ],
    "summary": "Write initials(), is_palindrome() and mask() with string methods and slicing.",
    "lesson": "",
-   "task": "<p>Write <strong>three functions</strong>. Each one must <code>return</code> its answer.</p>\n<p><strong>1. <code>initials(full_name)</code></strong></p>\n<ul><li><strong>Takes:</strong> a person's full name as text, like <code>&quot;grace brewster hopper&quot;</code>. There may be extra spaces before, after or between the words.</li><li><strong>Returns:</strong> the first letter of each word, <strong>uppercased</strong>, each followed by a dot, all joined with no spaces.</li><li><strong>Examples:</strong> <code>initials(&quot;grace brewster hopper&quot;)</code> returns <code>&quot;G.B.H.&quot;</code>, <code>initials(&quot;  alan   turing &quot;)</code> returns <code>&quot;A.T.&quot;</code>, <code>initials(&quot;guido&quot;)</code> returns <code>&quot;G.&quot;</code></li></ul>\n<p><strong>2. <code>is_palindrome(text)</code></strong></p>\n<ul><li><strong>Takes:</strong> any text.</li><li><strong>Does:</strong> ignores everything that isn't a letter or a digit (spaces, commas, <code>!</code> …) and ignores upper/lower case.</li><li><strong>Returns:</strong> <code>True</code> if what's left reads the same forwards and backwards, otherwise <code>False</code>.</li><li><strong>Examples:</strong> <code>is_palindrome(&quot;Never odd or even&quot;)</code> returns <code>True</code>, <code>is_palindrome(&quot;A man, a plan, a canal: Panama!&quot;)</code> returns <code>True</code>, <code>is_palindrome(&quot;Python&quot;)</code> returns <code>False</code>.</li></ul>\n<p><strong>3. <code>mask(text, visible=4)</code></strong></p>\n<ul><li><strong>Takes:</strong> some text, and <code>visible</code>, how many characters to leave showing at the end. If the caller doesn't pass <code>visible</code>, it's 4.</li><li><strong>Returns:</strong> the text with every character <strong>except the last <code>visible</code> ones</strong> replaced by <code>*</code>.</li><li><strong>If</strong> the text is <code>visible</code> characters long or shorter, return it unchanged.</li><li><strong>Examples:</strong> <code>mask(&quot;1234567890&quot;)</code> returns <code>&quot;******7890&quot;</code>, <code>mask(&quot;secret&quot;, 2)</code> returns <code>&quot;****et&quot;</code>, <code>mask(&quot;abc&quot;)</code> returns <code>&quot;abc&quot;</code>.</li></ul>",
+   "task": "<p>Write <strong>three functions</strong>. Each one must <code>return</code> its answer.</p>\n<p><strong>1. <code>initials(full_name)</code></strong></p>\n<ul><li><strong>Takes:</strong> a person's full name as text, like <code>&quot;grace brewster hopper&quot;</code>. There may be extra spaces before, after or between the words.</li><li><strong>Returns:</strong> the first letter of each word, <strong>uppercased</strong>, each followed by a dot, all joined with no spaces.</li><li><strong>Examples:</strong> <code>initials(&quot;grace brewster hopper&quot;)</code> returns <code>&quot;G.B.H.&quot;</code>, <code>initials(&quot;  alan   turing &quot;)</code> returns <code>&quot;A.T.&quot;</code>, <code>initials(&quot;guido&quot;)</code> returns <code>&quot;G.&quot;</code></li></ul>\n<p><strong>2. <code>is_palindrome(text)</code></strong></p>\n<ul><li><strong>Takes:</strong> any text.</li><li><strong>Does:</strong> ignores everything that isn't a letter or a digit (spaces, commas, <code>!</code> …) and ignores upper/lower case.</li><li><strong>Returns:</strong> <code>True</code> if what's left reads the same forwards and backwards, otherwise <code>False</code>.</li><li><strong>Examples:</strong> <code>is_palindrome(&quot;Never odd or even&quot;)</code> returns <code>True</code>, <code>is_palindrome(&quot;A man, a plan, a canal: Panama!&quot;)</code> returns <code>True</code>, <code>is_palindrome(&quot;Python&quot;)</code> returns <code>False</code>.</li></ul>\n<p><strong>3. <code>mask(text, visible=4)</code></strong></p>\n<ul><li><strong>Takes:</strong> some text, and <code>visible</code>, how many characters to leave showing at the end. If the caller doesn't pass <code>visible</code>, it's 4.</li><li><strong>Returns:</strong> the text with every character <strong>except the last <code>visible</code> ones</strong> replaced by <code>*</code>.</li><li><strong>If</strong> the text is <code>visible</code> characters long or shorter, return it unchanged.</li><li><strong>If</strong> <code>visible</code> is <code>0</code>, every character becomes <code>*</code>: <code>mask(&quot;abc&quot;, 0)</code> returns <code>&quot;***&quot;</code>.</li><li><strong>Examples:</strong> <code>mask(&quot;1234567890&quot;)</code> returns <code>&quot;******7890&quot;</code>, <code>mask(&quot;secret&quot;, 2)</code> returns <code>&quot;****et&quot;</code>, <code>mask(&quot;abc&quot;)</code> returns <code>&quot;abc&quot;</code>.</li></ul>",
    "starter": "def initials(full_name):\n    pass\n\n\ndef is_palindrome(text):\n    pass\n\n\ndef mask(text, visible=4):\n    pass\n",
-   "tests": "def test_initials():\n    \"\"\"initials() of a three-part name\"\"\"\n    expect(initials(\"grace brewster hopper\"), \"G.B.H.\")\n\ndef test_initials_spacing():\n    \"\"\"initials() ignores extra spaces\"\"\"\n    expect(initials(\"  alan   turing \"), \"A.T.\")\n    expect(initials(\"guido\"), \"G.\")\n\ndef test_palindrome_true():\n    \"\"\"is_palindrome() ignores case, spaces and punctuation\"\"\"\n    expect(is_palindrome(\"Never odd or even\"), True)\n    expect(is_palindrome(\"A man, a plan, a canal: Panama!\"), True)\n    expect(is_palindrome(\"12321\"), True)\n\ndef test_palindrome_false():\n    \"\"\"is_palindrome() rejects non-palindromes\"\"\"\n    expect(is_palindrome(\"Python\"), False)\n    expect(is_palindrome(\"ab\"), False)\n\ndef test_mask_default():\n    \"\"\"mask() keeps the last 4 by default\"\"\"\n    expect(mask(\"1234567890\"), \"******7890\")\n\ndef test_mask_visible():\n    \"\"\"mask() honors visible= and short text\"\"\"\n    expect(mask(\"secret\", 2), \"****et\")\n    expect(mask(\"abc\"), \"abc\")\n    expect(mask(\"abcd\"), \"abcd\")\n",
-   "solution": "def initials(full_name):\n    return \"\".join(word[0].upper() + \".\" for word in full_name.split())\n\n\ndef is_palindrome(text):\n    cleaned = [ch.lower() for ch in text if ch.isalnum()]\n    return cleaned == cleaned[::-1]\n\n\ndef mask(text, visible=4):\n    if len(text) <= visible:\n        return text\n    return \"*\" * (len(text) - visible) + text[-visible:]\n",
-   "notes": "<ul><li><code>&quot;&quot;.join(generator)</code> builds a string from pieces in one pass. It's the idiomatic alternative to <code>result += ...</code> in a loop.</li><li><code>is_palindrome</code> returns the comparison itself. Writing <code>if a == b: return True else: return False</code> is the same thing in four lines.</li><li>Comparing lists works just like comparing strings, so the cleaned characters don't have to be joined back into a string.</li><li>Watch the edge case in <code>mask</code>: <code>text[-0:]</code> is the <em>whole</em> string, because <code>-0 == 0</code>. Returning early for short text also covers <code>visible=0</code>.</li></ul>",
+   "tests": "def test_initials():\n    \"\"\"initials() of a three-part name\"\"\"\n    expect(initials(\"grace brewster hopper\"), \"G.B.H.\")\n\ndef test_initials_spacing():\n    \"\"\"initials() ignores extra spaces\"\"\"\n    expect(initials(\"  alan   turing \"), \"A.T.\")\n    expect(initials(\"guido\"), \"G.\")\n\ndef test_palindrome_true():\n    \"\"\"is_palindrome() ignores case, spaces and punctuation\"\"\"\n    expect(is_palindrome(\"Never odd or even\"), True)\n    expect(is_palindrome(\"A man, a plan, a canal: Panama!\"), True)\n    expect(is_palindrome(\"12321\"), True)\n\ndef test_palindrome_false():\n    \"\"\"is_palindrome() rejects non-palindromes\"\"\"\n    expect(is_palindrome(\"Python\"), False)\n    expect(is_palindrome(\"ab\"), False)\n\ndef test_mask_default():\n    \"\"\"mask() keeps the last 4 by default\"\"\"\n    expect(mask(\"1234567890\"), \"******7890\")\n\ndef test_mask_zero():\n    \"\"\"mask() with visible=0 hides everything\"\"\"\n    expect(mask(\"abc\", 0), \"***\")\n    expect(mask(\"\", 0), \"\")\n\ndef test_mask_visible():\n    \"\"\"mask() honors visible= and short text\"\"\"\n    expect(mask(\"secret\", 2), \"****et\")\n    expect(mask(\"abc\"), \"abc\")\n    expect(mask(\"abcd\"), \"abcd\")\n",
+   "solution": "def initials(full_name):\n    return \"\".join(word[0].upper() + \".\" for word in full_name.split())\n\n\ndef is_palindrome(text):\n    cleaned = [ch.lower() for ch in text if ch.isalnum()]\n    return cleaned == cleaned[::-1]\n\n\ndef mask(text, visible=4):\n    if len(text) <= visible:\n        return text\n    cut = len(text) - visible\n    return \"*\" * cut + text[cut:]\n",
+   "notes": "<ul><li><code>&quot;&quot;.join(generator)</code> builds a string from pieces in one pass. It's the idiomatic alternative to <code>result += ...</code> in a loop.</li><li><code>is_palindrome</code> returns the comparison itself. Writing <code>if a == b: return True else: return False</code> is the same thing in four lines.</li><li>Comparing lists works just like comparing strings, so the cleaned characters don't have to be joined back into a string.</li><li>Watch the edge case in <code>mask</code>: <code>text[-visible:]</code> seems natural, but with <code>visible=0</code> it's <code>text[-0:]</code>, and since <code>-0 == 0</code> that's the <em>whole</em> string, so <code>mask(&quot;abc&quot;, 0)</code> would give <code>&quot;***abc&quot;</code>. Slicing from a positive position (<code>text[cut:]</code>) gives the right tail for every <code>visible</code>.</li></ul>",
    "hints": [
     {
      "part": "initials",
@@ -286,12 +286,13 @@
       "Handle the short case first: <code>if len(text) &lt;= visible:</code> then <code>return text</code>.",
       "The answer is two parts glued together: some stars, then the visible tail.",
       "How many stars? Everything except the visible part: <code>len(text) - visible</code>. So the stars are <code>&quot;*&quot; * (len(text) - visible)</code>.",
-      "The tail is the last <code>visible</code> characters, <code>text[-visible:]</code>. Return the stars <code>+</code> the tail."
+      "The tail is everything after the stars. Slice it from the position where the stars end: <code>cut = len(text) - visible</code>, then the tail is <code>text[cut:]</code>. Return the stars <code>+</code> the tail.",
+      "Careful: <code>text[-visible:]</code> looks like it does the same job, but when <code>visible</code> is 0, <code>-0</code> is just <code>0</code>, so <code>text[-0:]</code> is the <strong>whole</strong> text. Slicing from <code>cut</code> avoids that trap."
      ]
     }
    ],
    "toolbox": "<h4>Uppercase one letter: <code>.upper()</code></h4>\n<p>Every string has <code>.upper()</code> and <code>.lower()</code>. They return a new string and leave the original as it was.</p>\n<pre class=\"code\" data-lang=\"python\"><code>word = &quot;grace&quot;\nprint(word[0])           # g\nprint(word[0].upper())   # G</code></pre>\n<h4>Building a string from pieces</h4>\n<p>Make an empty list, <code>.append()</code> each piece to it in a loop, then glue the pieces together with <code>&quot;&quot;.join(...)</code>. The text before <code>.join</code> goes <strong>between</strong> the pieces, and <code>&quot;&quot;</code> means nothing goes between them.</p>\n<pre class=\"code\" data-lang=\"python\"><code>pieces = []\nfor word in [&quot;red&quot;, &quot;green&quot;]:\n    pieces.append(word[0] + &quot;!&quot;)\nprint(&quot;&quot;.join(pieces))    # r!g!</code></pre>\n<h4>Letter or digit? <code>.isalnum()</code></h4>\n<p><code>ch.isalnum()</code> is <code>True</code> when <code>ch</code> is a letter or a digit, and <code>False</code> for spaces and punctuation.</p>\n<pre class=\"code\" data-lang=\"python\"><code>print(&quot;a&quot;.isalnum(), &quot;7&quot;.isalnum(), &quot; &quot;.isalnum(), &quot;,&quot;.isalnum())   # True True False False</code></pre>\n<h4>The last few characters: <code>text[-n:]</code></h4>\n<p>A negative start in a slice counts from the end, so <code>text[-3:]</code> is the last three characters. <code>&quot;*&quot; * 5</code> repeats a string.</p>\n<pre class=\"code\" data-lang=\"python\"><code>code = &quot;ABCDEFG&quot;\nprint(code[-3:])    # EFG\nprint(&quot;*&quot; * 4)      # ****</code></pre>",
-   "test_count": 6
+   "test_count": 7
   },
   {
    "id": "r05",
@@ -431,9 +432,83 @@
    "test_count": 6
   },
   {
-   "id": "r07",
+   "id": "r06a",
    "phase": "warmup",
    "order": 7,
+   "title": "Loop patterns",
+   "kind": "practice",
+   "level": 2,
+   "skills": [
+    "for",
+    "while",
+    "accumulators",
+    "best-so-far",
+    "early return",
+    "two pointers"
+   ],
+   "returns": [
+    "running_max",
+    "longest_run",
+    "first_repeat",
+    "count_down_by",
+    "is_palindrome_2ptr"
+   ],
+   "summary": "Five loop shapes you'll use forever: best-so-far, counting runs, find-first, while-countdown and two pointers.",
+   "lesson": "<p>Most loops you'll ever write are one of a handful of <strong>patterns</strong>. Once you can spot the pattern, the code almost writes itself. Each pattern has the same three parts:</p>\n<ol><li><strong>Before the loop:</strong> set up the variable(s) that will hold your answer.</li><li><strong>Inside the loop:</strong> look at one item and update those variables.</li><li><strong>After the loop:</strong> return the answer.</li></ol>\n<pre class=\"code\" data-lang=\"python\"><code># Pattern: &quot;best so far&quot;\nbest = None                      # 1. set up\nfor n in [4, 9, 2]:\n    if best is None or n &gt; best: # 2. update when this item beats the best\n        best = n\nprint(best)                      # 3. use the answer: 9</code></pre>\n<p>Write each function below as a plain <code>for</code> or <code>while</code> loop. No one-liners here; that's the next challenge.</p>",
+   "task": "<p>Write <strong>five functions</strong>. Each one must <code>return</code> its answer.</p>\n<p><strong>1. <code>running_max(nums)</code></strong></p>\n<ul><li><strong>Takes:</strong> a list of numbers.</li><li><strong>Returns:</strong> a new list the same length, where each position holds the <strong>biggest number seen so far</strong> (from the start up to that position).</li><li><strong>Examples:</strong> <code>running_max([3, 1, 4, 1, 5])</code> returns <code>[3, 3, 4, 4, 5]</code>, <code>running_max([])</code> returns <code>[]</code>.</li></ul>\n<p><strong>2. <code>longest_run(text)</code></strong></p>\n<ul><li><strong>Returns:</strong> the length of the longest stretch of the <strong>same character repeated in a row</strong>.</li><li><strong>Examples:</strong> <code>longest_run(&quot;aaabbbbcc&quot;)</code> returns <code>4</code> (the four b's), <code>longest_run(&quot;abc&quot;)</code> returns <code>1</code>, <code>longest_run(&quot;&quot;)</code> returns <code>0</code>.</li></ul>\n<p><strong>3. <code>first_repeat(items)</code></strong></p>\n<ul><li><strong>Returns:</strong> the first item that turns up <strong>a second time</strong>, going left to right, or <code>None</code> if nothing repeats.</li><li><strong>Examples:</strong> <code>first_repeat([3, 1, 4, 1, 5, 3])</code> returns <code>1</code> (the second 1 comes before the second 3), <code>first_repeat(&quot;abc&quot;)</code> returns <code>None</code>.</li></ul>\n<p><strong>4. <code>count_down_by(start, step)</code></strong></p>\n<ul><li><strong>Takes:</strong> a starting number and a positive step size.</li><li><strong>Returns:</strong> a list that starts at <code>start</code> and keeps subtracting <code>step</code>, keeping only numbers <strong>above 0</strong>. Use a <code>while</code> loop.</li><li><strong>Examples:</strong> <code>count_down_by(10, 3)</code> returns <code>[10, 7, 4, 1]</code>, <code>count_down_by(5, 5)</code> returns <code>[5]</code>, <code>count_down_by(0, 1)</code> returns <code>[]</code>.</li></ul>\n<p><strong>5. Bonus: <code>is_palindrome_2ptr(text)</code></strong></p>\n<ul><li>Same rules as <code>is_palindrome</code> in String toolkit: ignore anything that isn't a letter or digit, ignore case, and return <code>True</code> if it reads the same both ways.</li><li><strong>But:</strong> don't build a cleaned or reversed copy (no <code>[::-1]</code>, no <code>reversed()</code>, no <code>join</code>). Walk two positions toward each other with a <code>while</code> loop instead (see the Toolbox).</li><li><strong>Examples:</strong> <code>is_palindrome_2ptr(&quot;Never odd or even&quot;)</code> returns <code>True</code>, <code>is_palindrome_2ptr(&quot;ab&quot;)</code> returns <code>False</code>, <code>is_palindrome_2ptr(&quot;&quot;)</code> returns <code>True</code>.</li></ul>",
+   "starter": "def running_max(nums):\n    pass\n\n\ndef longest_run(text):\n    pass\n\n\ndef first_repeat(items):\n    pass\n\n\ndef count_down_by(start, step):\n    pass\n\n\ndef is_palindrome_2ptr(text):\n    pass\n",
+   "tests": "def test_running_max():\n    \"\"\"running_max() tracks the best so far\"\"\"\n    expect(running_max([3, 1, 4, 1, 5]), [3, 3, 4, 4, 5])\n    expect(running_max([-5, -9, -2]), [-5, -5, -2])\n    expect(running_max([]), [])\n\ndef test_longest_run():\n    \"\"\"longest_run() counts repeated characters\"\"\"\n    expect(longest_run(\"aaabbbbcc\"), 4)\n    expect(longest_run(\"abc\"), 1)\n    expect(longest_run(\"zzz\"), 3)\n    expect(longest_run(\"\"), 0)\n\ndef test_first_repeat():\n    \"\"\"first_repeat() finds the first second appearance\"\"\"\n    expect(first_repeat([3, 1, 4, 1, 5, 3]), 1)\n    expect(first_repeat(\"abca\"), \"a\")\n    expect(first_repeat(\"abc\"), None)\n    expect(first_repeat([]), None)\n\ndef test_count_down_by():\n    \"\"\"count_down_by() steps down while above zero\"\"\"\n    expect(count_down_by(10, 3), [10, 7, 4, 1])\n    expect(count_down_by(5, 5), [5])\n    expect(count_down_by(0, 1), [])\n\ndef test_two_pointer_results():\n    \"\"\"is_palindrome_2ptr() gives the right answers\"\"\"\n    for text, want in [(\"Never odd or even\", True), (\"A man, a plan, a canal: Panama!\", True),\n                       (\"Python\", False), (\"ab\", False), (\"\", True), (\"a.\", True), (\".,!\", True)]:\n        expect(is_palindrome_2ptr(text), want, repr(text))\n\ndef test_two_pointer_no_copy():\n    \"\"\"is_palindrome_2ptr() walks two pointers instead of copying\"\"\"\n    import ast\n    fn = next((n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == \"is_palindrome_2ptr\"), None)\n    check(fn is not None, \"is_palindrome_2ptr isn't defined\")\n    body = ast.unparse(fn)\n    check(\"[::-1]\" not in body and \"reversed(\" not in body and \".join(\" not in body,\n          \"Don't build a reversed or joined copy: walk two indexes toward each other.\")\n    check(any(isinstance(n, ast.While) for n in ast.walk(fn)), \"Use a while loop for the two pointers.\")\n\ndef test_loops_used():\n    \"\"\"the first four use loops, not one-liners\"\"\"\n    import ast\n    for name in [\"running_max\", \"longest_run\", \"first_repeat\", \"count_down_by\"]:\n        fn = next((n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == name), None)\n        check(fn is not None and any(isinstance(n, (ast.For, ast.While)) for n in ast.walk(fn)),\n              f\"Write {name} with a for or while loop: that's the practice here.\")\n",
+   "solution": "def running_max(nums):\n    result = []\n    best = None\n    for n in nums:\n        if best is None or n > best:\n            best = n\n        result.append(best)\n    return result\n\n\ndef longest_run(text):\n    best = 0\n    current = 0\n    previous = None\n    for ch in text:\n        if ch == previous:\n            current += 1\n        else:\n            current = 1\n            previous = ch\n        best = max(best, current)\n    return best\n\n\ndef first_repeat(items):\n    seen = set()\n    for item in items:\n        if item in seen:\n            return item\n        seen.add(item)\n    return None\n\n\ndef count_down_by(start, step):\n    result = []\n    n = start\n    while n > 0:\n        result.append(n)\n        n -= step\n    return result\n\n\ndef is_palindrome_2ptr(text):\n    \"\"\"Compare from both ends inward, skipping non-alphanumerics, without copying.\"\"\"\n    left, right = 0, len(text) - 1\n    while left < right:\n        if not text[left].isalnum():\n            left += 1\n        elif not text[right].isalnum():\n            right -= 1\n        elif text[left].lower() != text[right].lower():\n            return False\n        else:\n            left += 1\n            right -= 1\n    return True\n",
+   "notes": "<ul><li>Every function follows <strong>set up → update per item → return</strong>. When you're stuck on a loop, write those three parts as comments first and fill them in.</li><li><code>best = None</code> plus <code>best is None or n &gt; best</code> works for any numbers, including all-negative lists. Starting <code>best = 0</code> would wrongly report 0 for <code>[-5, -9]</code>.</li><li>In <code>longest_run</code>, <code>best = max(best, current)</code> runs on every pass, not only when a run ends. That way the last run counts too, with no extra check after the loop.</li><li><code>first_repeat</code> returns from <strong>inside</strong> the loop. That's the cleanest \"find\" pattern, and the <code>return None</code> after the loop documents the not-found case.</li><li>Two pointers use no extra memory, while <code>cleaned == cleaned[::-1]</code> builds two copies. For short strings it doesn't matter, but the technique comes up constantly in interview-style problems.</li></ul>",
+   "hints": [
+    {
+     "part": "running_max",
+     "items": [
+      "Pattern: <strong>best so far</strong>. Before the loop: an empty <code>result</code> list and a <code>best</code> variable set to <code>None</code> (meaning \"nothing seen yet\").",
+      "For each <code>n</code>: if <code>best is None</code> or <code>n &gt; best</code>, then <code>n</code> becomes the new <code>best</code>.",
+      "Either way, <code>result.append(best)</code> at the end of every pass, so every position records the best at that moment. Return <code>result</code> after the loop."
+     ]
+    },
+    {
+     "part": "longest_run",
+     "items": [
+      "You need three variables before the loop: <code>best = 0</code> (longest run found), <code>current = 0</code> (length of the run you're in right now) and <code>previous = None</code> (the last character).",
+      "For each <code>ch</code>: if it's the same as <code>previous</code>, the run continues, so <code>current += 1</code>. Otherwise a new run starts: <code>current = 1</code> and <code>previous = ch</code>.",
+      "After updating <code>current</code>, keep the record: <code>best = max(best, current)</code>. Return <code>best</code> after the loop. An empty string never enters the loop, so it returns 0."
+     ]
+    },
+    {
+     "part": "first_repeat",
+     "items": [
+      "Pattern: <strong>find first</strong>. Keep a <code>seen = set()</code> of items you've passed.",
+      "For each item: if it's already in <code>seen</code>, you've found it, so <code>return item</code> right there.",
+      "Otherwise <code>seen.add(item)</code> and carry on. If the loop ends, nothing repeated, so <code>return None</code>."
+     ]
+    },
+    {
+     "part": "count_down_by",
+     "items": [
+      "<code>while</code> is for \"repeat until something changes\". Here: keep going <code>while n &gt; 0</code>.",
+      "Before the loop: <code>result = []</code> and <code>n = start</code>. Inside: append <code>n</code>, then <code>n -= step</code>.",
+      "Return <code>result</code> after the loop. When <code>start</code> is 0, the condition is false from the beginning, so you get <code>[]</code>."
+     ]
+    },
+    {
+     "part": "is_palindrome_2ptr",
+     "items": [
+      "Start with <code>left, right = 0, len(text) - 1</code> and loop <code>while left &lt; right:</code>.",
+      "Each pass does <strong>one</strong> of four things: if <code>text[left]</code> isn't a letter/digit, <code>left += 1</code>; <code>elif</code> <code>text[right]</code> isn't, <code>right -= 1</code>; <code>elif</code> their lowercase versions differ, <code>return False</code>; <code>else</code> they match, so step both inward.",
+      "If the pointers meet or cross without a mismatch, it's a palindrome: <code>return True</code> after the loop."
+     ]
+    }
+   ],
+   "toolbox": "<h4>Lists you build as you go</h4>\n<p><code>result = []</code> makes an empty list, and <code>result.append(x)</code> adds to the end of it. (The full lists lesson is next.)</p>\n<h4>Sets: a fast \"have I seen this?\"</h4>\n<p><code>seen = set()</code> is an empty set. <code>seen.add(x)</code> remembers <code>x</code>, and <code>x in seen</code> checks for it. Sets get a full lesson next too.</p>\n<pre class=\"code\" data-lang=\"python\"><code>seen = set()\nseen.add(&quot;a&quot;)\nprint(&quot;a&quot; in seen, &quot;b&quot; in seen)   # True False</code></pre>\n<h4>The bigger of two: <code>max(a, b)</code></h4>\n<pre class=\"code\" data-lang=\"python\"><code>print(max(4, 9), max(7, 2))   # 9 7</code></pre>\n<h4>Remembering the previous item</h4>\n<p>Some patterns compare each item with the one before it. Keep it in a variable and update it at the end of every pass.</p>\n<pre class=\"code\" data-lang=\"python\"><code>previous = None\nfor ch in &quot;aab&quot;:\n    print(ch, ch == previous)\n    previous = ch\n# a False / a True / b False</code></pre>\n<h4>Two pointers</h4>\n<p>Keep one index at the start (<code>left = 0</code>) and one at the end (<code>right = len(text) - 1</code>), then move them toward each other while <code>left &lt; right</code>. Each pass, either skip a character you don't care about or compare the two characters and step both inward.</p>\n<pre class=\"code\" data-lang=\"python\"><code>text = &quot;abcba&quot;\nleft, right = 0, len(text) - 1\nwhile left &lt; right:\n    print(text[left], text[right])\n    left += 1\n    right -= 1\n# a a / b b</code></pre>",
+   "test_count": 7
+  },
+  {
+   "id": "r07",
+   "phase": "warmup",
+   "order": 8,
    "title": "Lists, tuples, dicts and sets",
    "kind": "read",
    "level": 1,
@@ -505,7 +580,7 @@
   {
    "id": "r08",
    "phase": "warmup",
-   "order": 8,
+   "order": 9,
    "title": "Collection drills",
    "kind": "practice",
    "level": 2,
@@ -568,7 +643,7 @@
   {
    "id": "r09",
    "phase": "warmup",
-   "order": 9,
+   "order": 10,
    "title": "Functions in depth",
    "kind": "read",
    "level": 2,
@@ -639,7 +714,7 @@
   {
    "id": "r10",
    "phase": "warmup",
-   "order": 10,
+   "order": 11,
    "title": "Gradebook",
    "kind": "build",
    "level": 2,
@@ -705,7 +780,7 @@
   {
    "id": "c01",
    "phase": "core",
-   "order": 11,
+   "order": 12,
    "title": "Comprehensions",
    "kind": "read",
    "level": 2,
@@ -774,7 +849,7 @@
   {
    "id": "c02",
    "phase": "core",
-   "order": 12,
+   "order": 13,
    "title": "Comprehension drills",
    "kind": "practice",
    "level": 2,
@@ -834,9 +909,139 @@
    "test_count": 5
   },
   {
+   "id": "c02a",
+   "phase": "core",
+   "order": 14,
+   "title": "Loops ⇄ one-liners",
+   "kind": "practice",
+   "level": 2,
+   "skills": [
+    "for loops",
+    "comprehensions",
+    "any/all/sum",
+    "return expressions"
+   ],
+   "returns": [
+    "shout_all_loop",
+    "shout_all",
+    "has_long_loop",
+    "has_long",
+    "squares_dict_loop",
+    "squares_dict",
+    "total_length_loop",
+    "total_length"
+   ],
+   "summary": "Write the same thing twice, as a loop and as one return line, until the translation feels automatic.",
+   "lesson": "<h3><code>return</code> works out the whole value first</h3>\n<p><code>return something</code> doesn't mean \"stop right here\". It means <strong>work out the value of <code>something</code> completely, then hand it back</strong>. Anything that <em>produces a value</em> can go after <code>return</code>, including a comprehension, which is a loop squeezed into an expression.</p>\n<p>These two functions are <strong>the same function</strong>:</p>\n<pre class=\"code\" data-lang=\"python\"><code>def lengths_loop(words):\n    result = []                 # set up\n    for w in words:             # loop\n        result.append(len(w))   # what each item turns into\n    return result               # hand it back\n\ndef lengths(words):\n    return [len(w) for w in words]\n\nprint(lengths_loop([&quot;hi&quot;, &quot;there&quot;]), lengths([&quot;hi&quot;, &quot;there&quot;]))   # [2, 5] [2, 5]</code></pre>\n<p>Read the comprehension as the loop with its parts <strong>rearranged</strong>: <code>[what_to_append  for item in items  if condition]</code>.</p>\n<h3>The four translations you'll use most</h3>\n<div class=\"scroll\"><table><thead><tr><th>Loop that…</th><th>One-liner</th></tr></thead><tbody><tr><td>builds a list</td><td><code>return [f(x) for x in items]</code></td></tr><tr><td>builds a list but skips some</td><td><code>return [f(x) for x in items if test(x)]</code></td></tr><tr><td>builds a dict</td><td><code>return {k(x): v(x) for x in items}</code></td></tr><tr><td>adds things up</td><td><code>return sum(f(x) for x in items)</code></td></tr><tr><td>returns True as soon as one matches</td><td><code>return any(test(x) for x in items)</code></td></tr><tr><td>returns False as soon as one fails</td><td><code>return all(test(x) for x in items)</code></td></tr></tbody></table></div>\n<p><code>any(...)</code> stops as soon as it finds a <code>True</code>, just like a loop with an early <code>return True</code>.</p>\n<pre class=\"code\" data-lang=\"python\"><code>words = [&quot;ok&quot;, &quot;enormous&quot;]\nfor w in words:                 # loop version of &quot;is any word longer than 5?&quot;\n    if len(w) &gt; 5:\n        print(&quot;found one&quot;)\n        break\nprint(any(len(w) &gt; 5 for w in words))   # True</code></pre>\n<h3>When to stay with the loop</h3>\n<p>Use the plain loop when each item needs several steps, when you need to print or change things along the way, or whenever the one-liner would be hard to read. One-liners are for <strong>building a value</strong>.</p>",
+   "task": "<p>Each pair of functions below does the same job twice. Write the <code>_loop</code> version as a normal <code>for</code> loop (no comprehension in it), and the other as a <strong>single <code>return</code> line</strong>. Tests check both the answers and the shape.</p>\n<p><strong>1. <code>shout_all_loop(words)</code> and <code>shout_all(words)</code></strong></p>\n<ul><li><strong>Return:</strong> a list of the words in UPPERCASE, each with <code>&quot;!&quot;</code> added.</li><li><strong>Example:</strong> <code>[&quot;hi&quot;, &quot;go&quot;]</code> → <code>[&quot;HI!&quot;, &quot;GO!&quot;]</code></li></ul>\n<p><strong>2. <code>has_long_loop(words, n)</code> and <code>has_long(words, n)</code></strong></p>\n<ul><li><strong>Return:</strong> <code>True</code> if <strong>any</strong> word is longer than <code>n</code> characters, otherwise <code>False</code>.</li><li><strong>Examples:</strong> <code>([&quot;ok&quot;, &quot;enormous&quot;], 5)</code> → <code>True</code>, <code>([&quot;a&quot;, &quot;bb&quot;], 2)</code> → <code>False</code>.</li><li>The loop version should <code>return True</code> as soon as it finds one. The one-liner uses <code>any(...)</code>.</li></ul>\n<p><strong>3. <code>squares_dict_loop(k)</code> and <code>squares_dict(k)</code></strong></p>\n<ul><li><strong>Return:</strong> a dict mapping each number from 1 to <code>k</code> (inclusive) to its square.</li><li><strong>Example:</strong> <code>3</code> → <code>{1: 1, 2: 4, 3: 9}</code>, and <code>0</code> → <code>{}</code>.</li></ul>\n<p><strong>4. <code>total_length_loop(words)</code> and <code>total_length(words)</code></strong></p>\n<ul><li><strong>Return:</strong> the total number of characters in all the words together.</li><li><strong>Example:</strong> <code>[&quot;hi&quot;, &quot;there&quot;]</code> → <code>7</code>. The one-liner uses <code>sum(...)</code>.</li></ul>",
+   "starter": "def shout_all_loop(words):\n    pass\n\n\ndef shout_all(words):\n    pass\n\n\ndef has_long_loop(words, n):\n    pass\n\n\ndef has_long(words, n):\n    pass\n\n\ndef squares_dict_loop(k):\n    pass\n\n\ndef squares_dict(k):\n    pass\n\n\ndef total_length_loop(words):\n    pass\n\n\ndef total_length(words):\n    pass\n",
+   "tests": "import ast\n\ndef _fn(name):\n    return next((n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == name), None)\n\ndef _is_loop(name):\n    f = _fn(name)\n    comps = (ast.ListComp, ast.DictComp, ast.SetComp, ast.GeneratorExp)\n    return f is not None and any(isinstance(n, (ast.For, ast.While)) for n in ast.walk(f)) and not any(isinstance(n, comps) for n in ast.walk(f))\n\ndef _is_one_liner(name):\n    f = _fn(name)\n    body = [s for s in f.body if not (isinstance(s, ast.Expr) and isinstance(s.value, ast.Constant))] if f else []\n    return len(body) == 1 and isinstance(body[0], ast.Return) and body[0].value is not None\n\ndef test_shout():\n    \"\"\"shout_all: both versions agree\"\"\"\n    for fn in (shout_all_loop, shout_all):\n        expect(fn([\"hi\", \"go\"]), [\"HI!\", \"GO!\"], fn.__name__)\n        expect(fn([]), [], fn.__name__)\n\ndef test_has_long():\n    \"\"\"has_long: both versions agree\"\"\"\n    for fn in (has_long_loop, has_long):\n        expect(fn([\"ok\", \"enormous\"], 5), True, fn.__name__)\n        expect(fn([\"a\", \"bb\"], 2), False, fn.__name__)\n        expect(fn([], 0), False, fn.__name__)\n\ndef test_squares():\n    \"\"\"squares_dict: both versions agree\"\"\"\n    for fn in (squares_dict_loop, squares_dict):\n        expect(fn(3), {1: 1, 2: 4, 3: 9}, fn.__name__)\n        expect(fn(0), {}, fn.__name__)\n\ndef test_total_length():\n    \"\"\"total_length: both versions agree\"\"\"\n    for fn in (total_length_loop, total_length):\n        expect(fn([\"hi\", \"there\"]), 7, fn.__name__)\n        expect(fn([]), 0, fn.__name__)\n\ndef test_shapes():\n    \"\"\"_loop versions use a loop; the others are one return line\"\"\"\n    for base in (\"shout_all\", \"has_long\", \"squares_dict\", \"total_length\"):\n        check(_is_loop(base + \"_loop\"), f\"{base}_loop should be a plain for loop with no comprehension inside.\")\n        check(_is_one_liner(base), f\"{base} should be a single return line.\")\n",
+   "solution": "def shout_all_loop(words):\n    result = []\n    for w in words:\n        result.append(w.upper() + \"!\")\n    return result\n\n\ndef shout_all(words):\n    return [w.upper() + \"!\" for w in words]\n\n\ndef has_long_loop(words, n):\n    for w in words:\n        if len(w) > n:\n            return True\n    return False\n\n\ndef has_long(words, n):\n    return any(len(w) > n for w in words)\n\n\ndef squares_dict_loop(k):\n    squares = {}\n    for i in range(1, k + 1):\n        squares[i] = i * i\n    return squares\n\n\ndef squares_dict(k):\n    return {i: i * i for i in range(1, k + 1)}\n\n\ndef total_length_loop(words):\n    total = 0\n    for w in words:\n        total += len(w)\n    return total\n\n\ndef total_length(words):\n    return sum(len(w) for w in words)\n",
+   "notes": "<ul><li>Line the pairs up and you can see the translation rule: <strong>the expression inside <code>append(...)</code> (or the value you add or test) moves to the front, and the <code>for</code> line moves to the back.</strong> Everything else (the empty list, the <code>return</code>) disappears because the comprehension does it for you.</li><li><code>has_long_loop</code> and <code>any(...)</code> both stop at the first match. <code>any</code> isn't slower or lazier than the loop; it <em>is</em> that loop.</li><li>Neither version is \"better\" in general. The one-liner wins when it reads like a sentence; the loop wins when there are several steps per item.</li></ul>",
+   "hints": [
+    {
+     "part": "shout_all",
+     "items": [
+      "Loop version: <code>result = []</code>, then <code>for w in words:</code> with <code>result.append(w.upper() + &quot;!&quot;)</code>, then <code>return result</code>.",
+      "One-liner: take the part inside <code>append(...)</code>, put it first, and put the <code>for</code> after it, all in square brackets.",
+      "<code>return [______ for w in words]</code>"
+     ]
+    },
+    {
+     "part": "has_long",
+     "items": [
+      "Loop version: <code>for w in words:</code> and <code>if len(w) &gt; n: return True</code>. After the loop, <code>return False</code>.",
+      "One-liner: the test inside your <code>if</code> becomes the thing <code>any</code> checks for each word.",
+      "<code>return any(len(w) &gt; n for w in ______)</code>"
+     ]
+    },
+    {
+     "part": "squares_dict",
+     "items": [
+      "Loop version: <code>squares = {}</code>, then <code>for i in range(1, k + 1):</code> with <code>squares[i] = i * i</code>, then return it.",
+      "One-liner: a dict comprehension has <code>key: value</code> at the front. Here the key is <code>i</code> and the value is <code>i * i</code>.",
+      "<code>return {i: ____ for i in range(1, k + 1)}</code>"
+     ]
+    },
+    {
+     "part": "total_length",
+     "items": [
+      "Loop version: <code>total = 0</code>, then add <code>len(w)</code> for each word, then <code>return total</code>.",
+      "One-liner: <code>sum(...)</code> adds up whatever the generator produces. What should it produce for each word?",
+      "<code>return sum(______ for w in words)</code>"
+     ]
+    }
+   ],
+   "toolbox": "<h4>Adding to a dict in a loop</h4>\n<pre class=\"code\" data-lang=\"python\"><code>squares = {}\nfor n in range(1, 3):\n    squares[n] = n * n\nprint(squares)   # {1: 1, 2: 4}</code></pre>\n<h4><code>sum</code>, <code>any</code> and <code>all</code> take a generator</h4>\n<p>A comprehension written with round brackets, directly inside a function call, hands values to that function one at a time.</p>\n<pre class=\"code\" data-lang=\"python\"><code>print(sum(len(w) for w in [&quot;hi&quot;, &quot;yo&quot;]))   # 4\nprint(any(n &gt; 2 for n in [1, 5]))          # True\nprint(all(n &gt; 2 for n in [1, 5]))          # False</code></pre>",
+   "test_count": 5
+  },
+  {
+   "id": "c02b",
+   "phase": "core",
+   "order": 15,
+   "title": "Nested loops",
+   "kind": "practice",
+   "level": 3,
+   "skills": [
+    "nested loops",
+    "grids",
+    "pairs",
+    "enumerate",
+    "bounds checking"
+   ],
+   "returns": [
+    "times_table",
+    "pairs_summing_to",
+    "find_in_grid",
+    "count_neighbors"
+   ],
+   "summary": "Loops inside loops: tables, every pair, searching a grid and counting neighbors.",
+   "lesson": "<p>A loop inside a loop runs the <strong>whole inner loop once for every pass of the outer loop</strong>:</p>\n<pre class=\"code\" data-lang=\"python\"><code>for row in range(2):\n    for col in range(3):\n        print(row, col, end=&quot; | &quot;)\n    print()\n# 0 0 | 0 1 | 0 2 |\n# 1 0 | 1 1 | 1 2 |</code></pre>\n<p>The outer loop picks a row, and the inner loop walks every column in that row. That's how you visit every cell of a grid, every pair of items, or every combination of two things.</p>\n<p><strong>Grids</strong> are usually a list of rows. With strings, <code>grid[r][c]</code> is the character in row <code>r</code>, column <code>c</code>:</p>\n<pre class=\"code\" data-lang=\"python\"><code>grid = [&quot;#..&quot;,\n        &quot;.#.&quot;]\nprint(grid[1][1], len(grid), len(grid[0]))   # # 2 3   (rows, then columns)</code></pre>",
+   "task": "<p>Write <strong>four functions</strong> using nested loops.</p>\n<p><strong>1. <code>times_table(n)</code></strong></p>\n<ul><li><strong>Returns:</strong> a list of <code>n</code> rows. Row number <code>i</code> (counting from 1) is the list <code>[i*1, i*2, …, i*n]</code>.</li><li><strong>Example:</strong> <code>times_table(3)</code> returns <code>[[1, 2, 3], [2, 4, 6], [3, 6, 9]]</code>.</li></ul>\n<p><strong>2. <code>pairs_summing_to(nums, target)</code></strong></p>\n<ul><li><strong>Returns:</strong> a list of <code>(a, b)</code> tuples for every pair of <strong>different positions</strong> in <code>nums</code> whose values add up to <code>target</code>. <code>a</code> comes from the earlier position. Pairs are listed in the order you'd find them going left to right.</li><li><strong>Examples:</strong> <code>pairs_summing_to([1, 2, 3, 4, 5], 6)</code> returns <code>[(1, 5), (2, 4)]</code>, <code>pairs_summing_to([3, 3], 6)</code> returns <code>[(3, 3)]</code>, <code>pairs_summing_to([3], 6)</code> returns <code>[]</code>.</li></ul>\n<p><strong>3. <code>find_in_grid(grid, ch)</code></strong></p>\n<ul><li><strong>Takes:</strong> a grid (a list of equal-length strings) and one character.</li><li><strong>Returns:</strong> a list of <code>(row, col)</code> positions where <code>ch</code> appears, scanning row by row, left to right.</li><li><strong>Example:</strong> <code>find_in_grid([&quot;#..&quot;, &quot;.#.&quot;], &quot;#&quot;)</code> returns <code>[(0, 0), (1, 1)]</code>.</li></ul>\n<p><strong>4. <code>count_neighbors(grid, r, c)</code></strong></p>\n<ul><li><strong>Returns:</strong> how many of the up-to-8 cells <strong>touching</strong> <code>(r, c)</code> (including diagonals, not counting the cell itself) contain <code>&quot;#&quot;</code>. Cells past the edge of the grid don't exist and don't count.</li><li><strong>Examples:</strong> with <code>grid = [&quot;##.&quot;, &quot;#.#&quot;, &quot;...&quot;]</code>, <code>count_neighbors(grid, 1, 1)</code> returns <code>4</code>, and <code>count_neighbors(grid, 0, 0)</code> returns <code>2</code>.</li></ul>",
+   "starter": "def times_table(n):\n    pass\n\n\ndef pairs_summing_to(nums, target):\n    pass\n\n\ndef find_in_grid(grid, ch):\n    pass\n\n\ndef count_neighbors(grid, r, c):\n    pass\n",
+   "tests": "GRID = [\"##.\",\n        \"#.#\",\n        \"...\"]\n\ndef test_times_table():\n    \"\"\"times_table() builds rows of products\"\"\"\n    expect(times_table(3), [[1, 2, 3], [2, 4, 6], [3, 6, 9]])\n    expect(times_table(1), [[1]])\n    expect(times_table(0), [])\n\ndef test_pairs():\n    \"\"\"pairs_summing_to() finds each pair once, in order\"\"\"\n    expect(pairs_summing_to([1, 2, 3, 4, 5], 6), [(1, 5), (2, 4)])\n    expect(pairs_summing_to([3, 3], 6), [(3, 3)])\n    expect(pairs_summing_to([3], 6), [])\n    expect(pairs_summing_to([2, 4, 2], 6), [(2, 4), (4, 2)])\n\ndef test_find():\n    \"\"\"find_in_grid() scans row by row\"\"\"\n    expect(find_in_grid([\"#..\", \".#.\"], \"#\"), [(0, 0), (1, 1)])\n    expect(find_in_grid(GRID, \"x\"), [])\n\ndef test_neighbors_middle():\n    \"\"\"count_neighbors() counts all 8 directions\"\"\"\n    expect(count_neighbors(GRID, 1, 1), 4)\n\ndef test_neighbors_edges():\n    \"\"\"count_neighbors() ignores cells past the edge\"\"\"\n    expect(count_neighbors(GRID, 0, 0), 2)\n    expect(count_neighbors(GRID, 2, 2), 1)\n    expect(count_neighbors(GRID, 0, 2), 2)\n",
+   "solution": "def times_table(n):\n    return [[i * j for j in range(1, n + 1)] for i in range(1, n + 1)]\n\n\ndef pairs_summing_to(nums, target):\n    pairs = []\n    for i, a in enumerate(nums):\n        for b in nums[i + 1:]:\n            if a + b == target:\n                pairs.append((a, b))\n    return pairs\n\n\ndef find_in_grid(grid, ch):\n    found = []\n    for r, row in enumerate(grid):\n        for c, cell in enumerate(row):\n            if cell == ch:\n                found.append((r, c))\n    return found\n\n\ndef count_neighbors(grid, r, c):\n    \"\"\"Count '#' cells among the up-to-8 cells around (r, c).\"\"\"\n    count = 0\n    for dr in (-1, 0, 1):\n        for dc in (-1, 0, 1):\n            if (dr, dc) == (0, 0):\n                continue\n            nr, nc = r + dr, c + dc\n            if 0 <= nr < len(grid) and 0 <= nc < len(grid[0]) and grid[nr][nc] == \"#\":\n                count += 1\n    return count\n",
+   "notes": "<ul><li>Nested loops multiply: 10 rows × 10 columns is 100 passes, and every pair of 1,000 items is about 500,000. Fine for small data, but this is why \"compare everything with everything\" gets slow on big inputs.</li><li><code>nums[i + 1:]</code> is the cleanest way to visit each pair once without index arithmetic. It makes a small copy each time; for huge lists you'd loop over <code>range(i + 1, len(nums))</code> instead.</li><li>The bounds check comes <strong>before</strong> <code>grid[nr][nc]</code>, and <code>and</code> stops at the first false part, so the lookup never runs for positions outside the grid. Negative indexes are the sneaky case: <code>grid[-1]</code> doesn't raise an error, it quietly gives you the last row, which is why the check has <code>0 &lt;=</code> too.</li><li><code>count_neighbors</code> is the heart of Conway's Game of Life. Count neighbors for every cell and apply a rule, and you have a famous simulation. Try it in the Playground.</li></ul>",
+   "hints": [
+    {
+     "part": "times_table",
+     "items": [
+      "The outer loop picks the row number <code>i</code> from 1 to <code>n</code>. The inner loop picks the column number <code>j</code> from 1 to <code>n</code>.",
+      "Build each row as its own list: inside the outer loop, <code>row = []</code>, then the inner loop appends <code>i * j</code>, then append <code>row</code> to the table.",
+      "Or as a nested comprehension: <code>[[i * j for j in range(1, n + 1)] for i in range(1, ____)]</code>."
+     ]
+    },
+    {
+     "part": "pairs_summing_to",
+     "items": [
+      "You need every pair of <strong>different</strong> positions, each pair once. The Toolbox shows the <code>enumerate</code> plus <code>nums[i + 1:]</code> trick.",
+      "<code>for i, a in enumerate(nums):</code> then <code>for b in nums[i + 1:]:</code>. Now <code>a</code> is always the earlier one.",
+      "Inside: <code>if a + b == target: pairs.append((a, b))</code>. Return <code>pairs</code> after both loops."
+     ]
+    },
+    {
+     "part": "find_in_grid",
+     "items": [
+      "Two loops with <code>enumerate</code>, the outer over rows and the inner over characters in the row, give you <code>r</code>, <code>c</code> and the character together.",
+      "<code>if cell == ch: found.append((r, c))</code>."
+     ]
+    },
+    {
+     "part": "count_neighbors",
+     "items": [
+      "Loop <code>dr</code> over <code>(-1, 0, 1)</code> and <code>dc</code> over <code>(-1, 0, 1)</code>, and skip the pair <code>(0, 0)</code> because that's the cell itself.",
+      "The neighbor's position is <code>nr, nc = r + dr, c + dc</code>. Check it's inside the grid before looking: <code>0 &lt;= nr &lt; len(grid) and 0 &lt;= nc &lt; len(grid[0])</code>.",
+      "If it's inside and <code>grid[nr][nc] == &quot;#&quot;</code>, add 1 to a counter. Return the counter after both loops."
+     ]
+    }
+   ],
+   "toolbox": "<h4>Each item with everything after it</h4>\n<p><code>enumerate</code> gives the position, and slicing from <code>i + 1</code> gives everything after that position, so the inner loop never pairs an item with itself or repeats a pair.</p>\n<pre class=\"code\" data-lang=\"python\"><code>nums = [&quot;a&quot;, &quot;b&quot;, &quot;c&quot;]\nfor i, x in enumerate(nums):\n    for y in nums[i + 1:]:\n        print(x, y, end=&quot;  &quot;)\n# a b  a c  b c</code></pre>\n<h4>Row and column numbers together</h4>\n<pre class=\"code\" data-lang=\"python\"><code>grid = [&quot;ab&quot;, &quot;cd&quot;]\nfor r, row in enumerate(grid):\n    for c, ch in enumerate(row):\n        print((r, c), ch, end=&quot;  &quot;)\n# (0, 0) a  (0, 1) b  (1, 0) c  (1, 1) d</code></pre>\n<h4>Stepping around a cell</h4>\n<p>The 8 neighbors are the cell's position plus every combination of -1, 0 and +1, except (0, 0).</p>\n<pre class=\"code\" data-lang=\"python\"><code>for dr in (-1, 0, 1):\n    for dc in (-1, 0, 1):\n        if (dr, dc) != (0, 0):\n            print((dr, dc), end=&quot; &quot;)</code></pre>\n<h4>Is a position inside the grid?</h4>\n<pre class=\"code\" data-lang=\"python\"><code>grid = [&quot;ab&quot;, &quot;cd&quot;]\nr, c = 2, 0\nprint(0 &lt;= r &lt; len(grid) and 0 &lt;= c &lt; len(grid[0]))   # False   row 2 doesn&#x27;t exist</code></pre>",
+   "test_count": 5
+  },
+  {
    "id": "c03",
    "phase": "core",
-   "order": 13,
+   "order": 16,
    "title": "Sorting like a pro",
    "kind": "practice",
    "level": 3,
@@ -898,7 +1103,7 @@
   {
    "id": "c04",
    "phase": "core",
-   "order": 14,
+   "order": 17,
    "title": "Errors and exceptions",
    "kind": "read",
    "level": 2,
@@ -968,7 +1173,7 @@
   {
    "id": "c05",
    "phase": "core",
-   "order": 15,
+   "order": 18,
    "title": "Safe parsing",
    "kind": "practice",
    "level": 3,
@@ -1020,7 +1225,7 @@
   {
    "id": "c06",
    "phase": "core",
-   "order": 16,
+   "order": 19,
    "title": "enumerate, zip, any, all",
    "kind": "practice",
    "level": 2,
@@ -1089,7 +1294,7 @@
   {
    "id": "c07",
    "phase": "core",
-   "order": 17,
+   "order": 20,
    "title": "Text processing and format specs",
    "kind": "read",
    "level": 2,
@@ -1158,7 +1363,7 @@
   {
    "id": "c08",
    "phase": "core",
-   "order": 18,
+   "order": 21,
    "title": "Text layout",
    "kind": "practice",
    "level": 3,
@@ -1203,9 +1408,158 @@
    "test_count": 5
   },
   {
+   "id": "c08a",
+   "phase": "core",
+   "order": 22,
+   "title": "Tracing recursion",
+   "kind": "read",
+   "level": 2,
+   "skills": [
+    "recursion",
+    "call stack",
+    "base case",
+    "tracing"
+   ],
+   "returns": [],
+   "summary": "Follow a recursive function call by call, and see what each call waits for and what comes back.",
+   "lesson": "<h3>A function can call itself</h3>\n<p>Recursion sounds like magic, but Python treats it exactly like calling any other function. When a function calls itself, Python:</p>\n<ol><li><strong>pauses</strong> the current call right where it is,</li><li>starts a <strong>brand-new copy</strong> of the function with the new argument,</li><li>waits for that copy to <code>return</code>,</li><li>then <strong>resumes</strong> the paused call, using the returned value.</li></ol>\n<p>Each paused call keeps its <strong>own</strong> variables. They don't overwrite each other.</p>\n<pre class=\"code\" data-lang=\"python\"><code>def total(n):\n    if n == 0:              # base case: simple enough to answer directly\n        return 0\n    return n + total(n - 1) # smaller problem, then finish the work\n\nprint(total(3))   # 6</code></pre>\n<h3>Trace it like a stack of notes</h3>\n<p>Write each call on a new line, indented under the one waiting for it. Go <strong>down</strong> until you hit the base case, then come back <strong>up</strong>, filling in the blanks:</p>\n<div class=\"scroll\"><table><thead><tr><th>Call</th><th>Needs</th><th>Waits for</th><th>Gets back</th><th>Returns</th></tr></thead><tbody><tr><td><code>total(3)</code></td><td><code>3 + total(2)</code></td><td><code>total(2)</code></td><td>3</td><td><strong>6</strong></td></tr><tr><td><code>total(2)</code></td><td><code>2 + total(1)</code></td><td><code>total(1)</code></td><td>1</td><td>3</td></tr><tr><td><code>total(1)</code></td><td><code>1 + total(0)</code></td><td><code>total(0)</code></td><td>0</td><td>1</td></tr><tr><td><code>total(0)</code></td><td>base case</td><td>nothing</td><td></td><td><strong>0</strong></td></tr></tbody></table></div>\n<p>Read it bottom-up: <code>total(0)</code> returns 0, so <code>total(1)</code> can finish with <code>1 + 0 = 1</code>, then <code>total(2)</code> with <code>2 + 1 = 3</code>, then <code>total(3)</code> with <code>3 + 3 = 6</code>.</p>\n<h3>Before or after the recursive call?</h3>\n<p>Code <strong>before</strong> the recursive call runs on the way <strong>down</strong>. Code <strong>after</strong> it runs on the way back <strong>up</strong>, in reverse order. Press <strong>Try it</strong> on both and compare:</p>\n<pre class=\"code\" data-lang=\"python\"><code>def down(n):\n    if n == 0:\n        return\n    print(&quot;going down&quot;, n)\n    down(n - 1)\n\ndef up(n):\n    if n == 0:\n        return\n    up(n - 1)\n    print(&quot;coming up&quot;, n)\n\ndown(3)\nup(3)</code></pre>\n<h3>The two rules</h3>\n<ul><li><strong>A base case</strong> that returns without recursing. Without one, the calls never stop and Python gives up with a <code>RecursionError</code> (after about 1000 calls).</li><li><strong>Every recursive call must get closer to the base case</strong>, e.g. <code>n - 1</code>, a shorter string or a smaller list.</li></ul>\n<aside class=\"callout\">When you write recursion, trust the smaller call. Assume <code>total(n - 1)</code> already gives the right answer, and only ask yourself how to use it to answer for <code>n</code>.</aside>",
+   "quiz": [
+    {
+     "q": "<p>What does this print?</p>\n<pre class=\"code\" data-lang=\"python\"><code>def f(n):\n    if n == 0:\n        return 0\n    return n + f(n - 1)\nprint(f(4))</code></pre>",
+     "options": [
+      "4",
+      "0",
+      "10"
+     ],
+     "answer": 2,
+     "why": "<p>4 + 3 + 2 + 1 + 0 = 10. Each call adds its own <code>n</code> to whatever the smaller call returns.</p>"
+    },
+    {
+     "q": "<p>How many times does <code>f</code> run in total for <code>f(4)</code>, counting the first call?</p>",
+     "options": [
+      "4",
+      "5",
+      "1"
+     ],
+     "answer": 1,
+     "why": "<p><code>f(4)</code>, <code>f(3)</code>, <code>f(2)</code>, <code>f(1)</code> and <code>f(0)</code>. The base case is a call too.</p>"
+    },
+    {
+     "q": "<p>What does this print?</p>\n<pre class=\"code\" data-lang=\"python\"><code>def down(n):\n    if n == 0:\n        return\n    print(n, end=&quot; &quot;)\n    down(n - 1)\ndown(3)</code></pre>",
+     "options": [
+      "3 2 1",
+      "1 2 3",
+      "3 2 1 0"
+     ],
+     "answer": 0,
+     "why": "<p>The print comes <strong>before</strong> the recursive call, so each number prints on the way down. <code>down(0)</code> returns before printing anything.</p>"
+    },
+    {
+     "q": "<p>What does this print?</p>\n<pre class=\"code\" data-lang=\"python\"><code>def up(n):\n    if n == 0:\n        return\n    up(n - 1)\n    print(n, end=&quot; &quot;)\nup(3)</code></pre>",
+     "options": [
+      "3 2 1",
+      "1 2 3",
+      "0 1 2 3"
+     ],
+     "answer": 1,
+     "why": "<p>The print comes <strong>after</strong> the recursive call, so <code>up(3)</code> waits for <code>up(2)</code>, which waits for <code>up(1)</code>… The deepest call prints first, on the way back up.</p>"
+    },
+    {
+     "q": "<p>What does this print?</p>\n<pre class=\"code\" data-lang=\"python\"><code>def digits(n):\n    if n &lt; 10:\n        return [n]\n    return digits(n // 10) + [n % 10]\nprint(digits(472))</code></pre>",
+     "options": [
+      "[2, 7, 4]",
+      "[4, 7, 2]",
+      "[472]"
+     ],
+     "answer": 1,
+     "why": "<p><code>digits(472)</code> waits for <code>digits(47)</code>, which waits for <code>digits(4)</code>, which returns <code>[4]</code>. On the way back up, each call adds its own last digit: <code>[4] + [7]</code>, then <code>[4, 7] + [2]</code>.</p>"
+    },
+    {
+     "q": "<p>What does this print?</p>\n<pre class=\"code\" data-lang=\"python\"><code>def forever(n):\n    return forever(n + 1)\ntry:\n    forever(0)\nexcept RecursionError:\n    print(&quot;too deep&quot;)</code></pre>",
+     "options": [
+      "0",
+      "too deep",
+      "nothing, it runs forever"
+     ],
+     "answer": 1,
+     "why": "<p>There's no base case, so the calls pile up until Python stops them with a <code>RecursionError</code>.</p>"
+    }
+   ]
+  },
+  {
+   "id": "c08b",
+   "phase": "core",
+   "order": 23,
+   "title": "Recursion warm-ups",
+   "kind": "practice",
+   "level": 2,
+   "skills": [
+    "recursion",
+    "base cases",
+    "slicing"
+   ],
+   "returns": [
+    "countdown",
+    "power",
+    "reverse",
+    "list_sum",
+    "is_pal"
+   ],
+   "summary": "Five small recursive functions: count down, powers, reversing, summing and palindromes.",
+   "lesson": "",
+   "task": "<p>Write <strong>five recursive functions</strong>: each one must <strong>call itself</strong> (a test checks). No loops needed.</p>\n<p><strong>1. <code>countdown(n)</code></strong></p>\n<ul><li><strong>Returns:</strong> a list from <code>n</code> down to 1. <code>countdown(0)</code> returns <code>[]</code>.</li><li><strong>Example:</strong> <code>countdown(4)</code> returns <code>[4, 3, 2, 1]</code>.</li></ul>\n<p><strong>2. <code>power(base, exp)</code></strong></p>\n<ul><li><strong>Takes:</strong> a number and a whole-number exponent, 0 or more.</li><li><strong>Returns:</strong> <code>base</code> multiplied by itself <code>exp</code> times. Anything to the power 0 is <code>1</code>. Don't use <code>**</code> or <code>pow()</code>.</li><li><strong>Examples:</strong> <code>power(2, 5)</code> returns <code>32</code>, <code>power(7, 0)</code> returns <code>1</code>.</li></ul>\n<p><strong>3. <code>reverse(text)</code></strong></p>\n<ul><li><strong>Returns:</strong> the text backwards. Don't use <code>[::-1]</code> or <code>reversed()</code>.</li><li><strong>Examples:</strong> <code>reverse(&quot;forge&quot;)</code> returns <code>&quot;egrof&quot;</code>, <code>reverse(&quot;&quot;)</code> returns <code>&quot;&quot;</code>.</li></ul>\n<p><strong>4. <code>list_sum(nums)</code></strong></p>\n<ul><li><strong>Returns:</strong> the total of a list of numbers. Don't use <code>sum()</code>.</li><li><strong>Examples:</strong> <code>list_sum([4, 5, 6])</code> returns <code>15</code>, <code>list_sum([])</code> returns <code>0</code>.</li></ul>\n<p><strong>5. <code>is_pal(text)</code></strong></p>\n<ul><li><strong>Returns:</strong> <code>True</code> if the text reads exactly the same backwards (case and spaces count here), otherwise <code>False</code>.</li><li><strong>Examples:</strong> <code>is_pal(&quot;racecar&quot;)</code> returns <code>True</code>, <code>is_pal(&quot;abca&quot;)</code> returns <code>False</code>, <code>is_pal(&quot;&quot;)</code> returns <code>True</code>.</li></ul>",
+   "starter": "def countdown(n):\n    pass\n\n\ndef power(base, exp):\n    pass\n\n\ndef reverse(text):\n    pass\n\n\ndef list_sum(nums):\n    pass\n\n\ndef is_pal(text):\n    pass\n",
+   "tests": "import ast\n\ndef _calls_itself(name):\n    fn = next((n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == name), None)\n    return fn is not None and any(isinstance(c, ast.Call) and getattr(c.func, \"id\", \"\") == name for c in ast.walk(fn))\n\ndef _body(name):\n    fn = next((n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == name), None)\n    return ast.unparse(fn) if fn else \"\"\n\ndef test_countdown():\n    \"\"\"countdown() lists n down to 1\"\"\"\n    expect(countdown(4), [4, 3, 2, 1])\n    expect(countdown(1), [1])\n    expect(countdown(0), [])\n\ndef test_power():\n    \"\"\"power() multiplies repeatedly\"\"\"\n    expect(power(2, 5), 32)\n    expect(power(7, 0), 1)\n    expect(power(-3, 3), -27)\n    check(\"**\" not in _body(\"power\") and \"pow(\" not in _body(\"power\"), \"Build power from multiplication, not ** or pow().\")\n\ndef test_reverse():\n    \"\"\"reverse() flips the text\"\"\"\n    expect(reverse(\"forge\"), \"egrof\")\n    expect(reverse(\"a\"), \"a\")\n    expect(reverse(\"\"), \"\")\n    check(\"[::-1]\" not in _body(\"reverse\") and \"reversed(\" not in _body(\"reverse\"), \"Reverse it recursively, without [::-1] or reversed().\")\n\ndef test_list_sum():\n    \"\"\"list_sum() adds up a list\"\"\"\n    expect(list_sum([4, 5, 6]), 15)\n    expect(list_sum([]), 0)\n    check(\"sum(\" not in _body(\"list_sum\").replace(\"list_sum(\", \"\"), \"Add it up recursively, without sum().\")\n\ndef test_is_pal():\n    \"\"\"is_pal() checks both ends inward\"\"\"\n    for text, want in [(\"racecar\", True), (\"abba\", True), (\"abca\", False), (\"\", True), (\"a\", True), (\"Aa\", False)]:\n        expect(is_pal(text), want, repr(text))\n\ndef test_all_recursive():\n    \"\"\"every function calls itself\"\"\"\n    for name in [\"countdown\", \"power\", \"reverse\", \"list_sum\", \"is_pal\"]:\n        check(_calls_itself(name), f\"{name} should call itself (be recursive).\")\n",
+   "solution": "def countdown(n):\n    if n == 0:\n        return []\n    return [n] + countdown(n - 1)\n\n\ndef power(base, exp):\n    if exp == 0:\n        return 1\n    return base * power(base, exp - 1)\n\n\ndef reverse(text):\n    if not text:\n        return \"\"\n    return reverse(text[1:]) + text[0]\n\n\ndef list_sum(nums):\n    if not nums:\n        return 0\n    return nums[0] + list_sum(nums[1:])\n\n\ndef is_pal(text):\n    if len(text) <= 1:\n        return True\n    if text[0] != text[-1]:\n        return False\n    return is_pal(text[1:-1])\n",
+   "notes": "<ul><li>Every solution has the same two-part shape: <strong>base case first, then one line that trusts a smaller call.</strong> If you can name the base case and the \"smaller version\", the code is nearly done.</li><li><code>reverse</code> puts the first letter at the <strong>end</strong>: <code>reverse(&quot;orge&quot;) + &quot;f&quot;</code>. Getting that order right is what makes recursion \"click\".</li><li>These are practice versions. In real code you'd write <code>text[::-1]</code>, <code>sum(nums)</code> and <code>base ** exp</code>, because Python's built-ins are faster and can't hit the recursion limit. Recursion earns its keep on <strong>nested</strong> data, which is next.</li><li><code>is_pal</code> returns <code>False</code> as soon as the ends don't match, so it can stop early, just like a loop with an early return.</li></ul>",
+   "hints": [
+    {
+     "part": "countdown",
+     "items": [
+      "Base case: when <code>n</code> is 0 there's nothing to count, so <code>return []</code>.",
+      "Trust the smaller call: <code>countdown(n - 1)</code> already gives <code>[n-1, …, 1]</code>. You just need to put <code>n</code> in front.",
+      "<code>return [n] + countdown(______)</code>"
+     ]
+    },
+    {
+     "part": "power",
+     "items": [
+      "Base case: anything to the power 0 is 1, so <code>if exp == 0: return 1</code>.",
+      "2⁵ is 2 × 2⁴. In general <code>base</code> to the power <code>exp</code> is <code>base</code> times <code>base</code> to the power <code>exp - 1</code>.",
+      "<code>return base * power(base, ______)</code>"
+     ]
+    },
+    {
+     "part": "reverse",
+     "items": [
+      "Base case: an empty string reversed is itself, so <code>if text == &quot;&quot;: return &quot;&quot;</code> (or <code>if not text</code>).",
+      "Take the first letter off: <code>text[0]</code> and the rest <code>text[1:]</code>. Reverse the rest (trust it!), then where should the first letter go?",
+      "<code>return reverse(text[1:]) + ______</code>"
+     ]
+    },
+    {
+     "part": "list_sum",
+     "items": [
+      "Base case: an empty list adds up to 0.",
+      "The total is the first number plus the total of the rest: <code>nums[0]</code> plus <code>list_sum(nums[1:])</code>."
+     ]
+    },
+    {
+     "part": "is_pal",
+     "items": [
+      "Base case: a string of length 0 or 1 is always a palindrome, so <code>if len(text) &lt;= 1: return True</code>.",
+      "If the first and last characters differ, it can't be a palindrome: <code>return False</code>.",
+      "Otherwise the answer depends only on the middle part. <code>return is_pal(text[1:-1])</code>"
+     ]
+    }
+   ],
+   "toolbox": "<h4>First, rest and middle of a sequence</h4>\n<p>Slicing gives you \"a smaller version of the same problem\", which is exactly what recursion needs.</p>\n<pre class=\"code\" data-lang=\"python\"><code>word = &quot;forge&quot;\nprint(word[0], word[1:])    # f orge     first letter, then the rest\nprint(word[-1], word[1:-1]) # e org      last letter, then the middle\nnums = [4, 5, 6]\nprint(nums[0], nums[1:])    # 4 [5, 6]</code></pre>\n<h4>Joining lists with <code>+</code></h4>\n<p><code>[4] + [3, 2]</code> makes a new list <code>[4, 3, 2]</code>, which is handy for building a list on the way back up.</p>\n<pre class=\"code\" data-lang=\"python\"><code>print([4] + [3, 2, 1])   # [4, 3, 2, 1]</code></pre>\n<h4>The recipe</h4>\n<ol><li><strong>Base case:</strong> what's the smallest input you can answer straight away? (0, an empty string, an empty list…)</li><li><strong>Recursive case:</strong> assume the function already works on a smaller input. How do you turn that answer into the answer for this input?</li></ol>",
+   "test_count": 6
+  },
+  {
    "id": "c09",
    "phase": "core",
-   "order": 19,
+   "order": 24,
    "title": "Recursion",
    "kind": "practice",
    "level": 3,
@@ -1267,9 +1621,80 @@
    "test_count": 6
   },
   {
+   "id": "c09a",
+   "phase": "core",
+   "order": 25,
+   "title": "Recursion on real data",
+   "kind": "practice",
+   "level": 3,
+   "skills": [
+    "recursion",
+    "nested dicts",
+    "isinstance",
+    "tree walking"
+   ],
+   "returns": [
+    "total_size",
+    "count_files",
+    "find_path",
+    "tree_lines",
+    "largest_file"
+   ],
+   "summary": "Walk a nested folder structure: sizes, counts, searching, printing a tree and finding the biggest file.",
+   "lesson": "<p>Recursion really shines on <strong>nested</strong> data, where you don't know in advance how deep things go: folders inside folders, comments with replies, JSON from an API, a family tree.</p>\n<p>Here a <strong>folder</strong> is a dict. Each key is a name. Its value is either a <strong>number</strong> (a file and its size in KB) or <strong>another dict</strong> (a subfolder):</p>\n<pre class=\"code\" data-lang=\"python\"><code>DISK = {\n    &quot;notes.txt&quot;: 120,\n    &quot;photos&quot;: {\n        &quot;cat.jpg&quot;: 3000,\n        &quot;trip&quot;: {&quot;a.jpg&quot;: 2000, &quot;b.jpg&quot;: 2500},\n    },\n    &quot;todo.md&quot;: 40,\n}\nprint(DISK[&quot;photos&quot;][&quot;trip&quot;][&quot;b.jpg&quot;])   # 2500</code></pre>\n<p>Every function below has the same shape: <strong>loop over this folder's entries; handle a file directly; for a subfolder, call yourself and use the answer.</strong> The base case is hidden in that shape: a folder with no subfolders never recurses.</p>",
+   "task": "<p>Write <strong>five recursive functions</strong> that work on folders like <code>DISK</code> above.</p>\n<p><strong>1. <code>total_size(folder)</code></strong>: <strong>returns</strong> the sum of all file sizes, at every depth. <code>total_size(DISK)</code> returns <code>7660</code>.</p>\n<p><strong>2. <code>count_files(folder)</code></strong>: <strong>returns</strong> how many files there are in total (subfolders don't count as files). <code>count_files(DISK)</code> returns <code>5</code>.</p>\n<p><strong>3. <code>find_path(folder, filename)</code></strong></p>\n<ul><li><strong>Returns:</strong> the path to the first file with that name, with names joined by <code>&quot;/&quot;</code>, searching in the folder's order. Return <code>None</code> if it isn't anywhere.</li><li><strong>Examples:</strong> <code>find_path(DISK, &quot;b.jpg&quot;)</code> returns <code>&quot;photos/trip/b.jpg&quot;</code>, <code>find_path(DISK, &quot;todo.md&quot;)</code> returns <code>&quot;todo.md&quot;</code>, <code>find_path(DISK, &quot;x.png&quot;)</code> returns <code>None</code>.</li></ul>\n<p><strong>4. <code>tree_lines(folder, depth=0)</code></strong></p>\n<ul><li><strong>Returns:</strong> a list of text lines drawing the folder as a tree, in the folder's order:<ul><li>a file is <code>&quot;name (size)&quot;</code></li><li>a subfolder is <code>&quot;name/&quot;</code>, followed by its own lines</li><li>every line is indented by <strong>2 spaces per level</strong> of depth</li></ul></li><li><strong>Example:</strong> <code>tree_lines(DISK)</code> returns <code>[&quot;notes.txt (120)&quot;, &quot;photos/&quot;, &quot;  cat.jpg (3000)&quot;, &quot;  trip/&quot;, &quot;    a.jpg (2000)&quot;, &quot;    b.jpg (2500)&quot;, &quot;todo.md (40)&quot;]</code></li></ul>\n<p><strong>5. <code>largest_file(folder)</code></strong></p>\n<ul><li><strong>Returns:</strong> a tuple <code>(path, size)</code> for the biggest file anywhere, with the path written as in <code>find_path</code>. If several share the biggest size, return the first one found. An empty folder returns <code>None</code>.</li><li><strong>Example:</strong> <code>largest_file(DISK)</code> returns <code>(&quot;photos/cat.jpg&quot;, 3000)</code>.</li></ul>",
+   "starter": "DISK = {\n    \"notes.txt\": 120,\n    \"photos\": {\n        \"cat.jpg\": 3000,\n        \"trip\": {\"a.jpg\": 2000, \"b.jpg\": 2500},\n    },\n    \"todo.md\": 40,\n}\n\n\ndef total_size(folder):\n    pass\n\n\ndef count_files(folder):\n    pass\n\n\ndef find_path(folder, filename):\n    pass\n\n\ndef tree_lines(folder, depth=0):\n    pass\n\n\ndef largest_file(folder):\n    pass\n\n\nif __name__ == \"__main__\":\n    print(\"\\n\".join(tree_lines(DISK)))\n",
+   "tests": "import ast\n\nDISK2 = {\n    \"notes.txt\": 120,\n    \"photos\": {\"cat.jpg\": 3000, \"trip\": {\"a.jpg\": 2000, \"b.jpg\": 2500}},\n    \"todo.md\": 40,\n}\nDEEP = {\"a\": {\"b\": {\"c\": {\"d\": {\"deep.bin\": 7}}}}, \"empty\": {}}\n\ndef _calls_itself(name):\n    fn = next((n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == name), None)\n    return fn is not None and any(isinstance(c, ast.Call) and getattr(c.func, \"id\", \"\") == name for c in ast.walk(fn))\n\ndef test_total_size():\n    \"\"\"total_size() adds files at every depth\"\"\"\n    expect(total_size(DISK2), 7660)\n    expect(total_size(DEEP), 7)\n    expect(total_size({}), 0)\n\ndef test_count_files():\n    \"\"\"count_files() counts files, not folders\"\"\"\n    expect(count_files(DISK2), 5)\n    expect(count_files(DEEP), 1)\n    expect(count_files({\"empty\": {}}), 0)\n\ndef test_find_path():\n    \"\"\"find_path() builds the path to a file\"\"\"\n    expect(find_path(DISK2, \"b.jpg\"), \"photos/trip/b.jpg\")\n    expect(find_path(DISK2, \"todo.md\"), \"todo.md\")\n    expect(find_path(DEEP, \"deep.bin\"), \"a/b/c/d/deep.bin\")\n    expect(find_path(DISK2, \"x.png\"), None)\n\ndef test_tree_lines():\n    \"\"\"tree_lines() indents 2 spaces per level\"\"\"\n    expect(tree_lines(DISK2), [\"notes.txt (120)\", \"photos/\", \"  cat.jpg (3000)\", \"  trip/\",\n                              \"    a.jpg (2000)\", \"    b.jpg (2500)\", \"todo.md (40)\"])\n    expect(tree_lines({\"empty\": {}}), [\"empty/\"])\n\ndef test_largest_file():\n    \"\"\"largest_file() finds the biggest file and its path\"\"\"\n    expect(largest_file(DISK2), (\"photos/cat.jpg\", 3000))\n    expect(largest_file(DEEP), (\"a/b/c/d/deep.bin\", 7))\n    expect(largest_file({\"x\": 5, \"y\": 5}), (\"x\", 5))\n    expect(largest_file({\"empty\": {}}), None)\n\ndef test_recursive():\n    \"\"\"the folder-walking functions call themselves\"\"\"\n    for name in [\"total_size\", \"count_files\", \"find_path\", \"tree_lines\", \"largest_file\"]:\n        check(_calls_itself(name), f\"{name} should call itself to handle subfolders.\")\n",
+   "solution": "DISK = {\n    \"notes.txt\": 120,\n    \"photos\": {\n        \"cat.jpg\": 3000,\n        \"trip\": {\"a.jpg\": 2000, \"b.jpg\": 2500},\n    },\n    \"todo.md\": 40,\n}\n\n\ndef total_size(folder):\n    total = 0\n    for value in folder.values():\n        total += total_size(value) if isinstance(value, dict) else value\n    return total\n\n\ndef count_files(folder):\n    count = 0\n    for value in folder.values():\n        count += count_files(value) if isinstance(value, dict) else 1\n    return count\n\n\ndef find_path(folder, filename):\n    for name, value in folder.items():\n        if isinstance(value, dict):\n            found = find_path(value, filename)\n            if found is not None:\n                return name + \"/\" + found\n        elif name == filename:\n            return name\n    return None\n\n\ndef tree_lines(folder, depth=0):\n    lines = []\n    pad = \"  \" * depth\n    for name, value in folder.items():\n        if isinstance(value, dict):\n            lines.append(f\"{pad}{name}/\")\n            lines.extend(tree_lines(value, depth + 1))\n        else:\n            lines.append(f\"{pad}{name} ({value})\")\n    return lines\n\n\ndef largest_file(folder):\n    \"\"\"(path, size) of the biggest file, first one on ties, or None if there are no files.\"\"\"\n    best = None\n    for name, value in folder.items():\n        if isinstance(value, dict):\n            inner = largest_file(value)\n            candidate = (name + \"/\" + inner[0], inner[1]) if inner else None\n        else:\n            candidate = (name, value)\n        if candidate and (best is None or candidate[1] > best[1]):\n            best = candidate\n    return best\n\n\nif __name__ == \"__main__\":\n    print(\"\\n\".join(tree_lines(DISK)))\n",
+   "notes": "<ul><li>All five functions share one skeleton: <strong>loop over entries → file: handle directly → folder: recurse and combine.</strong> Learn the skeleton and you can answer almost any question about nested data.</li><li>There's no explicit <code>if ...: return</code> base case at the top. The base case is a folder with <strong>no subfolders</strong>: the loop finishes without recursing. An empty dict is the smallest case of all.</li><li><code>find_path</code> and <code>largest_file</code> build the path on the way <strong>back up</strong>, putting each folder's name in front of the answer from below. <code>tree_lines</code> passes <code>depth</code> <strong>down</strong> instead. Both directions are common, so pick whichever keeps the code simplest.</li><li>Real-world version: <code>pathlib.Path.iterdir()</code> and <code>os.walk()</code> walk real folders, and <code>json.load</code> gives you nested dicts and lists from APIs. The same skeleton works on all of them.</li></ul>",
+   "hints": [
+    {
+     "part": "total_size",
+     "items": [
+      "Start with <code>total = 0</code> and loop <code>for name, value in folder.items():</code>.",
+      "A file (<code>not isinstance(value, dict)</code>) adds its size directly: <code>total += value</code>.",
+      "A subfolder adds <strong>its</strong> total, which is exactly what <code>total_size(value)</code> returns. Trust it! Return <code>total</code> after the loop."
+     ]
+    },
+    {
+     "part": "count_files",
+     "items": [
+      "Same shape as <code>total_size</code>, but a file adds <code>1</code> instead of its size.",
+      "A subfolder adds <code>count_files(______)</code>."
+     ]
+    },
+    {
+     "part": "find_path",
+     "items": [
+      "Loop over the entries. If <code>name == filename</code> and it's a file, the path is just <code>name</code>, so return it.",
+      "If it's a subfolder, ask the subfolder: <code>found = find_path(value, filename)</code>. If that isn't <code>None</code>, the answer is this folder's name in front: <code>return name + &quot;/&quot; + found</code>.",
+      "If the loop finishes without returning, it's not in here: <code>return None</code>."
+     ]
+    },
+    {
+     "part": "tree_lines",
+     "items": [
+      "Start with <code>lines = []</code> and <code>pad = &quot;  &quot; * depth</code>.",
+      "File: <code>lines.append(f&quot;{pad}{name} ({value})&quot;)</code>. Subfolder: append <code>f&quot;{pad}{name}/&quot;</code>, then add all of the subfolder's lines one level deeper: <code>lines.extend(tree_lines(value, depth + 1))</code>.",
+      "Return <code>lines</code> after the loop."
+     ]
+    },
+    {
+     "part": "largest_file",
+     "items": [
+      "Keep <code>best = None</code> (meaning \"nothing found yet\"). For a file, the candidate is <code>(name, value)</code>. For a subfolder, the candidate is what <code>largest_file(value)</code> returns, with <code>name + &quot;/&quot;</code> added to the front of its path (skip it if it's <code>None</code>).",
+      "Replace <code>best</code> only when it's <code>None</code> or the candidate's size is <strong>strictly</strong> bigger: <code>candidate[1] &gt; best[1]</code>. \"Strictly\" keeps the first one on ties.",
+      "Return <code>best</code> after the loop."
+     ]
+    }
+   ],
+   "toolbox": "<h4>File or folder? <code>isinstance</code></h4>\n<pre class=\"code\" data-lang=\"python\"><code>for name, value in {&quot;a.txt&quot;: 5, &quot;sub&quot;: {}}.items():\n    print(name, isinstance(value, dict))   # a.txt False / sub True</code></pre>\n<h4>Building a path as you go down</h4>\n<p>Pass the path so far into the recursive call, or add the folder name to the front of whatever the call returns.</p>\n<pre class=\"code\" data-lang=\"python\"><code>print(&quot;photos&quot; + &quot;/&quot; + &quot;trip/b.jpg&quot;)   # photos/trip/b.jpg</code></pre>\n<h4>Adding a list's items to another list: <code>.extend</code></h4>\n<pre class=\"code\" data-lang=\"python\"><code>lines = [&quot;a&quot;]\nlines.extend([&quot;b&quot;, &quot;c&quot;])\nprint(lines)   # [&#x27;a&#x27;, &#x27;b&#x27;, &#x27;c&#x27;]</code></pre>\n<h4>Comparing tuples by one part</h4>\n<p><code>max(pairs, key=lambda p: p[1])</code> picks the pair whose second part is biggest, and keeps the first one on a tie.</p>\n<pre class=\"code\" data-lang=\"python\"><code>print(max([(&quot;a&quot;, 3), (&quot;b&quot;, 9), (&quot;c&quot;, 9)], key=lambda p: p[1]))   # (&#x27;b&#x27;, 9)</code></pre>",
+   "test_count": 6
+  },
+  {
    "id": "c10",
    "phase": "core",
-   "order": 20,
+   "order": 26,
    "title": "Files with pathlib",
    "kind": "practice",
    "level": 3,
@@ -1329,7 +1754,7 @@
   {
    "id": "c11",
    "phase": "core",
-   "order": 21,
+   "order": 27,
    "title": "collections power tools",
    "kind": "practice",
    "level": 3,
@@ -1383,7 +1808,7 @@
   {
    "id": "c12",
    "phase": "core",
-   "order": 22,
+   "order": 28,
    "title": "Inventory system",
    "kind": "build",
    "level": 3,
@@ -1452,7 +1877,7 @@
   {
    "id": "c13",
    "phase": "core",
-   "order": 23,
+   "order": 29,
    "title": "Modules and the standard library",
    "kind": "read",
    "level": 2,
@@ -1523,7 +1948,7 @@
   {
    "id": "c14",
    "phase": "core",
-   "order": 24,
+   "order": 30,
    "title": "Dates and times",
    "kind": "practice",
    "level": 3,
@@ -1584,7 +2009,7 @@
   {
    "id": "c15",
    "phase": "core",
-   "order": 25,
+   "order": 31,
    "title": "Cipher kit",
    "kind": "build",
    "level": 3,
@@ -1639,7 +2064,7 @@
   {
    "id": "d01",
    "phase": "depth",
-   "order": 26,
+   "order": 32,
    "title": "Classes and objects",
    "kind": "read",
    "level": 3,
@@ -1701,7 +2126,7 @@
   {
    "id": "d02",
    "phase": "depth",
-   "order": 27,
+   "order": 33,
    "title": "Bank account class",
    "kind": "practice",
    "level": 3,
@@ -1765,7 +2190,7 @@
   {
    "id": "d03",
    "phase": "depth",
-   "order": 28,
+   "order": 34,
    "title": "Inheritance and polymorphism",
    "kind": "practice",
    "level": 3,
@@ -1825,7 +2250,7 @@
   {
    "id": "d04",
    "phase": "depth",
-   "order": 29,
+   "order": 35,
    "title": "Dunder methods, properties and dataclasses",
    "kind": "read",
    "level": 3,
@@ -1887,7 +2312,7 @@
   {
    "id": "d05",
    "phase": "depth",
-   "order": 30,
+   "order": 36,
    "title": "Vector and Point",
    "kind": "practice",
    "level": 4,
@@ -1950,7 +2375,7 @@
   {
    "id": "d06",
    "phase": "depth",
-   "order": 31,
+   "order": 37,
    "title": "Iterators and generators",
    "kind": "read",
    "level": 3,
@@ -2010,7 +2435,7 @@
   {
    "id": "d07",
    "phase": "depth",
-   "order": 32,
+   "order": 38,
    "title": "Generator drills",
    "kind": "practice",
    "level": 3,
@@ -2073,7 +2498,7 @@
   {
    "id": "d08",
    "phase": "depth",
-   "order": 33,
+   "order": 39,
    "title": "Closures and decorators",
    "kind": "read",
    "level": 4,
@@ -2134,7 +2559,7 @@
   {
    "id": "d09",
    "phase": "depth",
-   "order": 34,
+   "order": 40,
    "title": "Decorator workshop",
    "kind": "practice",
    "level": 4,
@@ -2195,7 +2620,7 @@
   {
    "id": "d10",
    "phase": "depth",
-   "order": 35,
+   "order": 41,
    "title": "Context managers",
    "kind": "practice",
    "level": 4,
@@ -2245,7 +2670,7 @@
   {
    "id": "d11",
    "phase": "depth",
-   "order": 36,
+   "order": 42,
    "title": "Type hints, docstrings and tests",
    "kind": "read",
    "level": 3,
@@ -2308,7 +2733,7 @@
   {
    "id": "d12",
    "phase": "depth",
-   "order": 37,
+   "order": 43,
    "title": "Write the tests",
    "kind": "practice",
    "level": 4,
@@ -2343,7 +2768,7 @@
   {
    "id": "d13",
    "phase": "depth",
-   "order": 38,
+   "order": 44,
    "title": "Regular expressions",
    "kind": "practice",
    "level": 4,
@@ -2407,7 +2832,7 @@
   {
    "id": "d14",
    "phase": "depth",
-   "order": 39,
+   "order": 45,
    "title": "JSON and CSV",
    "kind": "practice",
    "level": 3,
@@ -2461,7 +2886,7 @@
   {
    "id": "d15",
    "phase": "depth",
-   "order": 40,
+   "order": 46,
    "title": "Task tracker",
    "kind": "build",
    "level": 4,
@@ -2525,7 +2950,7 @@
   {
    "id": "b01",
    "phase": "builds",
-   "order": 41,
+   "order": 47,
    "title": "Text adventure engine",
    "kind": "build",
    "level": 4,
@@ -2593,7 +3018,7 @@
   {
    "id": "b02",
    "phase": "builds",
-   "order": 42,
+   "order": 48,
    "title": "Log analyzer",
    "kind": "build",
    "level": 4,
@@ -2651,7 +3076,7 @@
   {
    "id": "b03",
    "phase": "builds",
-   "order": 43,
+   "order": 49,
    "title": "LRU cache from scratch",
    "kind": "build",
    "level": 4,
@@ -2710,7 +3135,7 @@
   {
    "id": "b04",
    "phase": "builds",
-   "order": 44,
+   "order": 50,
    "title": "Event bus",
    "kind": "build",
    "level": 4,
@@ -2769,7 +3194,7 @@
   {
    "id": "b05",
    "phase": "builds",
-   "order": 45,
+   "order": 51,
    "title": "Dice roller",
    "kind": "build",
    "level": 4,
@@ -2824,7 +3249,7 @@
   {
    "id": "b06",
    "phase": "builds",
-   "order": 46,
+   "order": 52,
    "title": "Expression calculator",
    "kind": "build",
    "level": 5,
@@ -2891,7 +3316,7 @@
   {
    "id": "b07",
    "phase": "builds",
-   "order": 47,
+   "order": 53,
    "title": "Agent tool router",
    "kind": "build",
    "level": 5,

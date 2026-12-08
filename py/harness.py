@@ -231,6 +231,44 @@ def run_tests(code, tests):
     return result
 
 
+def run_call(code, expr, stdin=""):
+    """Load the learner's code (without running its __main__ demo), then evaluate one
+    expression typed into the "Try a call" box. Returns {stdout, error, value}."""
+    lines = stdin.splitlines() if isinstance(stdin, str) else list(stdin)
+    out = io.StringIO()
+    result = {"stdout": "", "error": None, "value": None}
+    try:
+        compiled = _compile(code)
+    except SyntaxError as e:
+        result["error"] = _describe_error(e)
+        return result
+    ns = _fresh_ns("__forge__", lines)
+    try:
+        with contextlib.redirect_stdout(out):
+            exec(compiled, ns)
+    except BaseException as e:  # noqa: BLE001
+        result["error"] = _describe_error(e)
+        result["error"]["text"] = "Your code stopped before the call could run: " + result["error"]["text"]
+        result["stdout"] = _clip(out.getvalue())
+        return result
+    out = io.StringIO()
+    try:
+        try:
+            compiled_expr = compile(expr, "<call>", "eval")
+            is_expr = True
+        except SyntaxError:
+            compiled_expr = compile(expr, "<call>", "exec")
+            is_expr = False
+        with contextlib.redirect_stdout(out):
+            value = eval(compiled_expr, ns) if is_expr else exec(compiled_expr, ns)
+        if is_expr:
+            result["value"] = _repr(value)
+    except BaseException as e:  # noqa: BLE001
+        result["error"] = _describe_error(e)
+    result["stdout"] = _clip(out.getvalue())
+    return result
+
+
 def run_quiz_snippet(code):
     """Run a short snippet and return its printed output (used by 'Try it' in lessons)."""
     return run_code(code)

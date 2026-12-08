@@ -45,11 +45,12 @@ self.onmessage = async ({ data }) => {
   const { id, op } = data;
   try {
     const py = await ready;
-    py.globals.set("ARGS", py.toPy({ code: data.code || "", tests: data.tests || "", stdin: data.stdin || "", returns: data.returns || [] }));
+    py.globals.set("ARGS", py.toPy({ code: data.code || "", tests: data.tests || "", stdin: data.stdin || "", returns: data.returns || [], expr: data.expr || "" }));
     let src;
     if (op === "run") src = "json.dumps(harness.run_code(ARGS['code'], ARGS['stdin']))";
     else if (op === "test") src = "json.dumps(harness.run_tests(ARGS['code'], ARGS['tests']))";
     else if (op === "review") src = "json.dumps(review.review(ARGS['code'], ARGS['returns']))";
+    else if (op === "call") src = "json.dumps(harness.run_call(ARGS['code'], ARGS['expr'], ARGS['stdin']))";
     else throw new Error("unknown op " + op);
     const result = JSON.parse(py.runPython(src));
     self.postMessage({ id, ok: true, result });

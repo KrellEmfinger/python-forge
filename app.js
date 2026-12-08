@@ -4,7 +4,7 @@
 (() => {
 "use strict";
 
-const APP_VERSION = "1.4.0";
+const APP_VERSION = "1.5.0";
 const REPO = "https://github.com/KrellEmfinger/python-forge";
 const STORE = "python-forge.v1";
 const REPEAT_DAYS = [3, 7, 21, 60, 120];
@@ -317,7 +317,7 @@ function highlight(code) {
 }
 
 /* ---------------------------------------------------------------- editor */
-function makeEditor(host, { value = "", onChange, onRun, onCheck, label = "Python code" } = {}) {
+function makeEditor(host, { value = "", onChange, onRun, onCheck, label = "Python code", minHeight = 260 } = {}) {
   host.innerHTML = `<div class="editor" style="--fs:${S.settings.fontSize}px"><div class="gutter" aria-hidden="true"></div><div class="area"><pre aria-hidden="true"><code></code></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="${esc(label)}"></textarea></div></div>
   <div class="keys" aria-label="Code keys">${["⇥", "⇤", ":", "(", ")", "[", "]", "{", "}", '"', "'", "=", "_", "#", ".", ",", "+", "-", "*", "<", ">"].map((k) => `<button type="button" data-k="${esc(k)}">${esc(k)}</button>`).join("")}</div>`;
   const ta = $("textarea", host), code = $("pre code", host), pre = $("pre", host), gutter = $(".gutter", host);
@@ -328,7 +328,7 @@ function makeEditor(host, { value = "", onChange, onRun, onCheck, label = "Pytho
     const n = ta.value.split("\n").length;
     gutter.innerHTML = Array.from({ length: n }, (_, i) => (i + 1 === errLine ? `<b>${i + 1}</b>` : i + 1)).join("\n");
     ta.style.height = "auto"; ta.style.width = "100%";
-    ta.style.height = Math.max(260, ta.scrollHeight) + "px";
+    ta.style.height = Math.max(minHeight, ta.scrollHeight) + "px";
     if (ta.scrollWidth > ta.clientWidth) ta.style.width = ta.scrollWidth + 2 + "px";
   }
   function reveal() {
@@ -463,27 +463,41 @@ function enhanceCode(root) {
   for (const pre of $$("pre.code", root)) {
     const codeEl = $("code", pre);
     const raw = codeEl.textContent;
-    if (pre.dataset.lang === "python" || pre.dataset.lang === "py") {
-      codeEl.innerHTML = highlight(raw);
-      const btn = Object.assign(document.createElement("button"), { className: "btn ghost sm try", type: "button", textContent: "Try it" });
-      btn.addEventListener("click", async () => {
-        let out = pre.nextElementSibling;
-        if (!out || !out.classList.contains("tryout")) {
-          out = Object.assign(document.createElement("div"), { className: "out tryout" });
-          out.innerHTML = `<div class="out-body"><pre class="term"></pre></div><div class="row" style="padding:0 14px 10px"><button class="btn ghost sm" type="button">Open in Playground</button></div>`;
-          pre.after(out);
-          $("button", out).addEventListener("click", () => { S.play.code = raw + "\n"; save(); location.hash = "#play"; });
-        }
-        const term = $("pre", out);
-        term.textContent = Py.ready ? "Running…" : "Loading Python… (first time only)";
-        try {
-          const r = await Py.call("run", { code: raw, stdin: "" }, RUN_TIMEOUT);
-          term.innerHTML = esc(r.stdout || (r.error ? "" : "(no output)")) + (r.error ? `<span class="err">${esc(r.error.text)}</span>` : "");
-        } catch (e) { term.innerHTML = `<span class="err">${esc(e.timeout ? "Stopped after 10 s." : e.message)}</span>`; }
-      });
-      pre.prepend(btn);
-    }
+    if (pre.dataset.lang !== "python" && pre.dataset.lang !== "py") continue;
+    codeEl.innerHTML = highlight(raw);
+    const btn = Object.assign(document.createElement("button"), { className: "btn ghost sm try", type: "button", textContent: "Try it" });
+    btn.addEventListener("click", () => openTryIt(pre, raw));
+    pre.prepend(btn);
   }
+}
+/* Turn an example into a small editor you can change and run. */
+function openTryIt(pre, raw) {
+  const box = Object.assign(document.createElement("div"), { className: "tryit" });
+  box.innerHTML = `<div class="tryit-head"><b>Try it</b><span class="muted small">Change anything, then Run (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>).</span></div>
+    <div class="tryit-ed"></div>
+    <div class="toolbar"><button class="btn sm" type="button" data-a="run">Run ▶</button><button class="btn ghost sm" type="button" data-a="reset">Reset</button><button class="btn ghost sm" type="button" data-a="play">Open in Playground</button><span class="sp"></span><button class="btn ghost sm" type="button" data-a="close">Close</button></div>
+    <div class="out"><div class="out-body"><pre class="term"></pre></div></div>`;
+  pre.replaceWith(box);
+  const term = $("pre.term", box);
+  const go = async () => {
+    term.innerHTML = `<span class="muted">${Py.ready ? "Running…" : "Loading Python… (first time only)"}</span>`;
+    try {
+      const r = await Py.call("run", { code: ed.get(), stdin: "" }, RUN_TIMEOUT);
+      term.innerHTML = esc(r.stdout) + (r.error ? `<span class="err">${esc(r.error.text)}${r.error.line ? ` (line ${r.error.line})` : ""}</span>` : "") +
+        (!r.stdout && !r.error ? `<span class="muted">(Nothing was printed. Wrap a value in print(...) to see it.)</span>` : "");
+      ed.mark(r.error?.line);
+    } catch (e) { term.innerHTML = `<span class="err">${esc(e.timeout ? "Stopped after 10 seconds. Is there an infinite loop?" : e.message)}</span>`; }
+  };
+  const ed = makeEditor($(".tryit-ed", box), { value: raw, onRun: go, label: "Example code", minHeight: 0 });
+  box.addEventListener("click", (e) => {
+    const a = e.target.closest("[data-a]")?.dataset.a;
+    if (a === "run") go();
+    else if (a === "reset") { ed.set(raw); go(); }
+    else if (a === "play") { S.play.code = ed.get() + "\n"; save(); location.hash = "#play"; }
+    else if (a === "close") { box.replaceWith(pre); }
+  });
+  go();
+  ed.focus();
 }
 
 /* ---------------------------------------------------------------- timer */
@@ -625,6 +639,8 @@ function viewChallenge(id, repeat) {
     : `<div id="won"></div><div id="ed"></div>
       <div class="toolbar"><button class="btn" id="runBtn" type="button" title="Ctrl+Enter">Run ▶</button><button class="btn ok" id="checkBtn" type="button" title="Ctrl+Shift+Enter">Check ✓</button><button class="btn ghost" id="reviewBtn" type="button">Review</button><span class="sp"></span><button class="btn ghost sm" id="resetBtn" type="button">Reset</button></div>
       <div id="resetConfirm"></div>
+      <form class="callbox" id="callForm" autocomplete="off"><label for="callIn"><b>Try a call</b> <span class="muted small">run one of your functions and see what it returns</span></label>
+        <div class="callrow"><span class="prompt">&gt;&gt;&gt;</span><input id="callIn" type="text" spellcheck="false" autocapitalize="off"><button class="btn sm" type="submit">Call</button></div></form>
       <details class="stdin"><summary class="small">Input for <code>input()</code> (one line per call)</summary><textarea class="plain" id="stdin" spellcheck="false"></textarea></details>
       <div class="out"><div class="out-tabs" role="group" aria-label="Results"><button type="button" data-tab="out">Output</button><button type="button" data-tab="tests">Tests</button><button type="button" data-tab="review">Review</button></div><div class="out-body" id="outBody" aria-live="polite"></div></div>`;
   return `<div class="cv"><div class="chead"><a class="btn ghost sm" href="#path" aria-label="Back to the path">←</a>${kindTag(c.kind)}<div class="grow"><h1>${esc(c.title)}</h1><div class="row small" style="margin-top:4px">${levelTag(c.level)}${chips(c.skills)}</div></div>
@@ -653,6 +669,16 @@ function bindChallenge() {
   $("#stdin").value = p.stdin || "";
   $("#stdin").addEventListener("input", (e) => { p.stdin = e.target.value; save(); });
   $("#runBtn").addEventListener("click", run);
+  const example = exampleCall(c);
+  $("#callIn").placeholder = example;
+  CV.calls = [];
+  CV.callHist = []; CV.callPos = 0;
+  $("#callForm").addEventListener("submit", (e) => { e.preventDefault(); tryCall(); });
+  $("#callIn").addEventListener("keydown", (e) => {
+    if (e.key === "Tab" && !e.target.value) { e.preventDefault(); e.target.value = example; }
+    if (e.key === "ArrowUp" && CV.callHist.length) { e.preventDefault(); CV.callPos = Math.max(0, CV.callPos - 1); e.target.value = CV.callHist[CV.callPos]; }
+    if (e.key === "ArrowDown" && CV.callHist.length) { e.preventDefault(); CV.callPos = Math.min(CV.callHist.length, CV.callPos + 1); e.target.value = CV.callHist[CV.callPos] || ""; }
+  });
   $("#checkBtn").addEventListener("click", check);
   $("#reviewBtn").addEventListener("click", review);
   $("#resetBtn").addEventListener("click", () => {
@@ -711,6 +737,32 @@ async function run() {
   } catch (e) { CV.last = { ...CV.last, run: { stdout: "", error: { text: e.timeout ? "Stopped after 10 seconds. Is there an infinite loop?" : e.message } } }; }
   setBusy(false); CV.tab = "out"; paintOut();
 }
+/* A sample call from the task text, like initials("grace brewster hopper"). */
+function exampleCall(c) {
+  const names = c.returns.length ? c.returns : [...(c.starter || "").matchAll(/^def (\w+)\(/gm)].map((m) => m[1]);
+  const decode = (h) => { const t = document.createElement("textarea"); t.innerHTML = h; return t.value; };
+  const codes = [...(c.task || "").matchAll(/<code>(.*?)<\/code>/g)].map((m) => decode(m[1]).trim());
+  for (const name of names) {
+    const hit = codes.find((t) => t.startsWith(name + "(") && t.endsWith(")") && /["'\d\[]/.test(t));
+    if (hit) return hit;
+  }
+  return names[0] ? `${names[0]}(...)` : "";
+}
+async function tryCall() {
+  const input = $("#callIn"), expr = input.value.trim() || input.placeholder;
+  if (!expr || expr.endsWith("(...)")) { input.focus(); return; }
+  CV.callHist.push(expr); CV.callPos = CV.callHist.length; input.value = "";
+  CV.calls.push({ expr, pending: true });
+  CV.tab = "out"; paintOut();
+  const entry = CV.calls.at(-1);
+  try {
+    const r = await Py.call("call", { code: CV.editor.get(), expr, stdin: P(CV.c.id).stdin || "" }, RUN_TIMEOUT);
+    Object.assign(entry, { pending: false, ...r });
+    CV.editor.mark(r.error?.line);
+  } catch (e) { Object.assign(entry, { pending: false, error: { text: e.timeout ? "Stopped after 10 seconds. Is there an infinite loop?" : e.message } }); }
+  paintOut();
+  input.focus();
+}
 async function check() {
   if (!CV?.editor) return;
   const { c } = CV, code = CV.editor.get();
@@ -740,9 +792,16 @@ function paintOut(loading) {
   if (loading) { body.innerHTML = `<p class="muted">${esc(loading)}</p><p class="muted small" data-engine></p>`; refreshEngineStatus(); return; }
   const L = CV.last || {};
   if (CV.tab === "out") {
-    const r = L.run;
-    body.innerHTML = r ? `<pre class="term">${esc(r.stdout)}${r.error ? `<span class="err">${esc(r.error.text)}${r.error.line ? ` (line ${r.error.line})` : ""}</span>` : ""}${!r.stdout && !r.error ? '<span class="muted">(no output)</span>' : ""}</pre>`
-      : `<p class="muted">Press <b>Run</b> to execute your file as a program, or <b>Check</b> to run the tests.</p><p class="muted small" data-engine></p>`;
+    const r = L.run, example = exampleCall(CV.c);
+    const runHtml = !r ? "" : (r.stdout || r.error)
+      ? `<pre class="term">${esc(r.stdout)}${r.error ? `<span class="err">${esc(r.error.text)}${r.error.line ? ` (line ${r.error.line})` : ""}</span>` : ""}</pre>`
+      : `<div class="explain"><p><b>Your code ran without errors, but it didn't print anything.</b></p>
+         <p>That's normal here: <code>def</code> only <em>teaches</em> Python a function. Nothing inside it runs until something <em>calls</em> it, and a returned value is only shown if you print it.</p>
+         <p>To see your function work, use <b>Try a call</b> above${example ? `, for example <code>${esc(example)}</code>` : ""}, or add a line like <code>print(${esc(example || "my_function(...)")})</code> at the bottom of your code. Press <b>Check</b> to run the tests.</p></div>`;
+    const calls = (CV.calls || []).map((k) => `<div class="call"><div class="call-in">&gt;&gt;&gt; ${esc(k.expr)}</div>${k.pending ? `<div class="muted">${Py.ready ? "Running…" : "Loading Python…"}</div>` : `${k.stdout ? `<pre class="term">${esc(k.stdout)}</pre>` : ""}${k.error ? `<div class="err">${esc(k.error.text)}${k.error.type === "NameError" ? `<div class="muted small">That name doesn't exist in your code yet. Write the function in the editor first, or check the spelling.</div>` : ""}</div>` : k.value !== null && k.value !== undefined ? `<div class="call-out">${esc(k.value)}</div>` : ""}`}</div>`).join("");
+    body.innerHTML = r || calls ? runHtml + (calls ? `<div class="calls">${calls}</div>` : "")
+      : `<p class="muted"><b>Run</b> runs your whole file as a program and shows what it prints. <b>Try a call</b> runs one of your functions and shows what it returns. <b>Check</b> runs the tests.</p><p class="muted small" data-engine></p>`;
+    body.scrollTop = body.scrollHeight;
   } else if (CV.tab === "tests") {
     const r = L.test;
     if (!r) body.innerHTML = `<p class="muted">Press <b>Check</b> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd>) to run the ${CV.c.test_count} tests.</p>`;
