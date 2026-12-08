@@ -61,5 +61,14 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
-      - id: deployment
+      # GitHub's publish step sometimes fails on its side; wait and try again once.
+      - id: first_try
         uses: actions/deploy-pages@v5
+        continue-on-error: true
+      - if: steps.first_try.outcome == 'failure'
+        run: sleep 45
+      - id: second_try
+        if: steps.first_try.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+      - id: deployment
+        run: echo "page_url=${{ steps.second_try.outputs.page_url || steps.first_try.outputs.page_url }}" >> "$GITHUB_OUTPUT"
